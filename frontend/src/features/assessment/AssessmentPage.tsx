@@ -10,10 +10,13 @@ import {
   Compass,
   FileCheck2,
   Loader2,
+  Info,
+  Lock,
   MapPin,
   MapPinned,
   Route,
   ShoppingBag,
+  Sparkles,
   Store,
   User,
   UserRoundCheck,
@@ -32,11 +35,12 @@ import { RadioGroup } from '@/components/ui/radio-group'
 import { ChoiceCard } from './ChoiceCard'
 import { NOT_SURE, NotSureHelper, answerOwner, helperAfterPick, type HelperAnswer } from './NotSureHelper'
 import { RouteProgress } from './RouteProgress'
+import { applySuggestions, EMPTY_SUGGESTIONS, readSuggestions, type SuggestedField, type Suggestions } from './extraction'
 
 type Field = 'businessName' | 'businessType' | 'categoryId' | 'registrationStatus'
 type Values = Record<Field, string>
 
-const STEPS = ['intro', 'name', 'type', 'category', 'status', 'review'] as const
+const STEPS = ['intro', 'describe', 'name', 'type', 'category', 'status', 'review'] as const
 type Step = (typeof STEPS)[number]
 
 const PROGRESS_LABELS = ['Name', 'Type', 'Category', 'Status', 'Review']
@@ -104,7 +108,7 @@ function FieldError({ id, message }: { id: string; message: string }) {
 }
 
 function firstFocusable(root: HTMLElement | null) {
-  return root?.querySelector<HTMLElement>('input, [role="radio"]') ?? null
+  return root?.querySelector<HTMLElement>('input, textarea, [role="radio"]') ?? null
 }
 
 // No exit animation: with mode="wait" it delayed every new screen. The enter slide still shows direction.
@@ -118,11 +122,13 @@ function StepFrame({
   title,
   dir,
   focusField,
+  lead,
   children,
 }: {
   title: string
   dir: number
   focusField: boolean
+  lead?: React.ReactNode
   children: React.ReactNode
 }) {
   const rootRef = useRef<HTMLDivElement>(null)
@@ -134,6 +140,7 @@ function StepFrame({
 
   return (
     <motion.div ref={rootRef} custom={dir} variants={slide} initial="enter" animate="center">
+      {lead}
       <h1 ref={headingRef} tabIndex={-1} className="mb-2 text-2xl font-bold text-navy outline-none">
         {title}
       </h1>
@@ -172,6 +179,14 @@ export function AssessmentPage() {
   })
 
   const [prefilled, setPrefilled] = useState(false)
+  const [description, setDescription] = useState('')
+  const [descriptionError, setDescriptionError] = useState(false)
+  const descriptionRef = useRef<HTMLTextAreaElement>(null)
+  const [extracting, setExtracting] = useState(false)
+  const [suggestions, setSuggestions] = useState<Suggestions>(EMPTY_SUGGESTIONS)
+  const [extractionAttempted, setExtractionAttempted] = useState(false)
+  const manual = useRef<Partial<Record<SuggestedField, boolean>>>({})
+  const extraction = useRef<{ controller: AbortController; timer: ReturnType<typeof setTimeout> } | null>(null)
   if (profile && !prefilled) {
     setPrefilled(true)
     setValues({
@@ -195,10 +210,21 @@ export function AssessmentPage() {
   const requested = params.get('step')
   const requestedStep = STEPS.find((s) => s === requested)
   let step: Step = requestedStep ?? (profile ? 'review' : 'intro')
-  if (profile && step === 'intro') step = 'review'
+  if (profile && (step === 'intro' || step === 'describe')) step = 'review'
   const missing = !values.businessType ? 'type' : !values.categoryId ? 'category' : !values.registrationStatus ? 'status' : null
   if (missing && STEPS.indexOf(step) > STEPS.indexOf(missing)) step = missing
   const stepIndex = STEPS.indexOf(step)
+
+  useEffect(() => {
+    return () => {
+      const active = extraction.current
+      extraction.current = null
+      if (active) {
+        clearTimeout(active.timer)
+        active.controller.abort()
+      }
+    }
+  }, [step])
 
   const urlOutOfSync = requested !== step && !(requested === null && step === 'intro')
   useEffect(() => {
@@ -215,6 +241,7 @@ export function AssessmentPage() {
   if (travel.index !== stepIndex) {
     setTravel({ index: stepIndex, dir: stepIndex > travel.index ? 1 : -1 })
     setHelper(null)
+    setExtracting(false)
   }
 
   function go(to: Step, replace = false) {
@@ -243,7 +270,100 @@ export function AssessmentPage() {
   }
 
   function setValue(field: Field, value: string) {
+    if (field === 'businessType' || field === 'categoryId') manual.current[field] = true
     setValues((prev) => ({ ...prev, [field]: value }))
+  }
+
+  function finishExtraction(result: Suggestions, attempted: boolean) {
+    returnToReview.current = false
+    setSuggestions(result)
+    setExtractionAttempted(attempted)
+    setValues((prev) => applySuggestions(prev, result, manual.current))
+    clearError('businessType')
+    clearError('categoryId')
+    setExtracting(false)
+    go('name')
+  }
+
+  function skipDescription() {
+    const active = extraction.current
+    extraction.current = null
+    if (active) {
+      clearTimeout(active.timer)
+      active.controller.abort()
+    }
+    finishExtraction(EMPTY_SUGGESTIONS, false)
+  }
+
+  function extractDescription(event: React.FormEvent) {
+    event.preventDefault()
+    if (extraction.current || !options) return
+    if (!description.trim()) {
+      setDescriptionError(true)
+      descriptionRef.current?.focus()
+      return
+    }
+    setDescriptionError(false)
+    setExtracting(true)
+    const controller = new AbortController()
+    const finish = (result: Suggestions) => {
+      if (extraction.current?.controller !== controller) return
+      clearTimeout(extraction.current.timer)
+      extraction.current = null
+      finishExtraction(result, true)
+    }
+    const timer = setTimeout(() => {
+      controller.abort()
+      finish(EMPTY_SUGGESTIONS)
+    }, 20_000)
+    extraction.current = { controller, timer }
+    void apiFetch<unknown>('/api/assistant/extract', {
+      method: 'POST',
+      body: JSON.stringify({ description }),
+      signal: controller.signal,
+    }).then(
+      (result) => finish(readSuggestions(result, options)),
+      () => finish(EMPTY_SUGGESTIONS),
+    )
+  }
+
+  function suggestionHint(field: SuggestedField) {
+    if (suggestions[field]) {
+      return (
+        <p className="mt-4 flex items-center gap-3 rounded-xl border-2 border-gold bg-gold/20 px-3 py-2.5 text-sm text-navy">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-gold">
+            <Sparkles className="size-4" aria-hidden="true" />
+          </span>
+          <span><strong>Suggested from your description.</strong> You can change it.</span>
+        </p>
+      )
+    }
+    if (!extractionAttempted || values[field]) return null
+    return (
+      <div className="mt-4 flex items-start gap-3 rounded-xl border border-cream-deep bg-cream px-3 py-2.5 text-sm text-navy">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white text-brand">
+          <Info className="size-4" aria-hidden="true" />
+        </span>
+        <div>
+          <p>We couldn't tell from your description. Please choose below.</p>
+          {field === 'businessType' && (
+            <button
+              type="button"
+              className="flex min-h-11 items-center gap-1.5 rounded text-left font-semibold text-brand focus-visible:outline-2 focus-visible:outline-navy"
+              onClick={() => {
+                setValue('businessType', '')
+                setHelper('ask')
+                clearError('businessType')
+                requestAnimationFrame(() => document.getElementById('helper-q')?.focus())
+              }}
+            >
+              <CircleHelp className="size-4 shrink-0" aria-hidden="true" />
+              Not sure? Answer one question
+            </button>
+          )}
+        </div>
+      </div>
+    )
   }
 
   function fieldError(field: Field, v: Values) {
@@ -329,6 +449,10 @@ export function AssessmentPage() {
         <RadioGroup
           className={`mt-6 grid grid-cols-1 gap-3 ${cols}`}
           value={field === 'businessType' && notSurePicked ? NOT_SURE : values[field]}
+          onClickCapture={(event) => {
+            // Radix does not fire onValueChange when the already selected card is clicked.
+            if ((field === 'businessType' || field === 'categoryId') && (event.target as HTMLElement).closest('[role="radio"]')) manual.current[field] = true
+          }}
           onValueChange={(value) => {
             if (value === NOT_SURE) {
               setValue(field, '')
@@ -417,12 +541,96 @@ export function AssessmentPage() {
             <p className="mt-4 text-center text-xs text-muted-foreground">About 1 minute · Pasig City only</p>
             <Actions>
               <Tap>
-                <Button type="button" className={BUTTON_PRIMARY} onClick={() => go('name')}>
+                <Button type="button" className={BUTTON_PRIMARY} onClick={() => go('describe')}>
                   Let's go
                   <ArrowRight className="size-4" aria-hidden="true" />
                 </Button>
               </Tap>
             </Actions>
+          </StepFrame>
+        )
+
+      case 'describe':
+        return (
+          <StepFrame
+            key={step} title="Tell us about your business." dir={travel.dir} focusField={false}
+            lead={
+              <div className="mb-4 flex flex-wrap items-center gap-3">
+                <span className="flex size-12 items-center justify-center rounded-2xl bg-gold text-navy shadow-lg shadow-gold/40">
+                  <Sparkles aria-hidden="true" />
+                </span>
+                <span className="rounded-full bg-cream-deep px-3 py-1 text-xs font-semibold text-navy">Optional · saves you time</span>
+              </div>
+            }
+          >
+            <form onSubmit={extractDescription} noValidate>
+              <p id="describe-help" className="text-sm text-muted-foreground">
+                Write it in your own words, in English, Tagalog, or Taglish. We'll use it to fill in your business type and category. You can change them after.
+              </p>
+              <p className="mt-4 text-sm font-semibold text-navy">A good description says:</p>
+              <ul className="mt-2 flex flex-wrap gap-2 text-[13px] font-semibold text-navy">
+                <li className="flex items-center gap-1.5 rounded-full border border-cream-deep bg-cream px-3 py-1.5">
+                  <ShoppingBag className="size-4 text-brand" aria-hidden="true" />What you sell or do
+                </li>
+                <li className="flex items-center gap-1.5 rounded-full border border-cream-deep bg-cream px-3 py-1.5">
+                  <Users className="size-4 text-brand" aria-hidden="true" />Who owns it
+                </li>
+              </ul>
+              <label htmlFor="describe" className="mt-5 mb-2 block text-sm font-semibold text-navy">What does your business do, and who owns it?</label>
+              <textarea
+                ref={descriptionRef} id="describe" rows={5} maxLength={1000} value={description} readOnly={extracting}
+                onChange={(event) => {
+                  setDescription(event.target.value)
+                  setDescriptionError(false)
+                }}
+                placeholder="e.g. Nagtitinda ako ng lutong ulam sa harap ng bahay namin. Ako lang ang may-ari."
+                aria-invalid={descriptionError}
+                aria-describedby={`describe-help describe-count${descriptionError ? ' describe-error' : ''}`}
+                className={`min-h-38 w-full resize-y rounded-2xl border-2 bg-cream px-3.5 py-3 text-base text-navy transition-colors focus-visible:bg-white focus-visible:outline-none focus-visible:ring-4 ${descriptionError ? 'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20' : 'border-cream-deep focus-visible:border-navy focus-visible:ring-gold/45'} ${extracting ? 'opacity-75' : ''}`}
+              />
+              <div className="mt-2 h-1 overflow-hidden rounded-full bg-cream-deep" aria-hidden="true">
+                <div className="h-full bg-gold" style={{ width: `${description.length / 10}%` }} />
+              </div>
+              <div className="mt-2 flex flex-wrap items-start justify-between gap-2">
+                <p className="flex min-w-0 flex-1 items-start gap-1.5 rounded-lg bg-brand/6 px-2.5 py-1 text-xs text-navy">
+                  <Lock className="mt-0.5 size-3.5 shrink-0 text-brand" aria-hidden="true" />
+                  AI uses your description to suggest answers. We don’t save it to your business profile.
+                </p>
+                <span id="describe-count" className={`shrink-0 text-xs tabular-nums ${description.length === 1000 ? 'font-bold text-navy' : 'text-muted-foreground'}`}>
+                  {description.length} / 1000
+                </span>
+              </div>
+              {descriptionError && (
+                <p id="describe-error" role="alert" className="mt-3 flex items-center gap-2 rounded-xl border border-destructive/25 bg-destructive/6 px-3 py-2 text-sm font-medium text-destructive">
+                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-destructive text-white">
+                    <AlertCircle className="size-4" aria-hidden="true" />
+                  </span>
+                  Write a few words about your business, or skip this.
+                </p>
+              )}
+              <div role="status">
+                {extracting && (
+                  <div className="relative mt-4 flex items-center gap-3 overflow-hidden rounded-2xl border border-cream-deep bg-cream p-4 text-navy">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gold motion-safe:animate-[reading-pulse_1.6s_ease-in-out_infinite]">
+                      <Sparkles className="size-5" aria-hidden="true" />
+                    </span>
+                    <p className="text-sm">
+                      <strong>Reading what you wrote…</strong>
+                      <span className="block text-[13px] text-muted-foreground">This takes a few seconds.</span>
+                    </p>
+                    <div className="absolute bottom-0 left-0 h-[3px] w-1/3 bg-gold motion-safe:animate-[reading-sweep_1.4s_linear_infinite]" aria-hidden="true" />
+                  </div>
+                )}
+              </div>
+              <Actions>
+                <Button type="button" variant="secondary" className="h-12 min-h-12 flex-1 rounded-xl text-[15px]" onClick={skipDescription}>
+                  Skip, I'll choose myself
+                </Button>
+                <Button type="submit" disabled={extracting} className={`${BUTTON_PRIMARY} min-h-12 focus-visible:ring-navy/40`}>
+                  Fill in my answers<ArrowRight className="size-4" aria-hidden="true" />
+                </Button>
+              </Actions>
+            </form>
           </StepFrame>
         )
 
@@ -465,6 +673,7 @@ export function AssessmentPage() {
           <StepFrame key={step} title="What type of business is it?" dir={travel.dir} focusField={focusField}>
             <form onSubmit={submitStep('businessType')} noValidate>
               <p className="text-sm text-muted-foreground">Choose the structure that best fits how you run your business.</p>
+              {suggestionHint('businessType')}
               {choiceGroup(
                 'businessType',
                 'Business type',
@@ -477,6 +686,7 @@ export function AssessmentPage() {
                       icon={TYPE_ICONS[type] ?? User}
                       title={type}
                       description={TYPE_DESCRIPTIONS[type]}
+                      tag={suggestions.businessType === type ? 'Suggested' : undefined}
                       selected={values.businessType === type}
                       index={i}
                       invalid={!!errors.businessType}
@@ -517,6 +727,7 @@ export function AssessmentPage() {
               <p className="text-sm text-muted-foreground">
                 Pick the category that best describes what your business does. This helps us find the right permits for you.
               </p>
+              {suggestionHint('categoryId')}
               {choiceGroup(
                 'categoryId',
                 'Business category',
@@ -528,6 +739,7 @@ export function AssessmentPage() {
                     icon={CATEGORY_ICONS[cat.name] ?? Store}
                     title={cat.name}
                     description={cat.description ?? undefined}
+                    tag={suggestions.categoryId === cat.id ? 'Suggested' : undefined}
                     selected={values.categoryId === cat.id}
                     index={i}
                     invalid={!!errors.categoryId}
@@ -686,7 +898,7 @@ export function AssessmentPage() {
 
         {ready && (
           <>
-            {step !== 'intro' && <RouteProgress labels={PROGRESS_LABELS} current={stepIndex - 1} />}
+            {step !== 'intro' && step !== 'describe' && <RouteProgress labels={PROGRESS_LABELS} current={stepIndex - 2} />}
             <div className="-mx-1 overflow-x-clip px-1 pb-1">
               <AnimatePresence mode="wait" custom={travel.dir}>
                 {renderStep()}

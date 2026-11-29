@@ -52,7 +52,7 @@ export function NotSureHelper({ answer, onAnswer }: { answer: HelperAnswer; onAn
         <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-gold text-navy">
           <CircleHelp className="size-[22px]" aria-hidden="true" />
         </span>
-        <p id="helper-q" className="text-[17px] font-bold leading-snug text-navy">
+        <p id="helper-q" tabIndex={-1} className="text-[17px] font-bold leading-snug text-navy">
           Ikaw lang ba ang <span className="whitespace-nowrap">may-ari?</span>
           <span className="block text-sm font-normal text-muted-foreground">Are you the only owner?</span>
         </p>

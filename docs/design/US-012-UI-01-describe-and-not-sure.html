@@ -203,9 +203,9 @@
     Frames copy the live <code>AssessmentPage.tsx</code>, <code>ChoiceCard.tsx</code> and <code>RouteProgress.tsx</code>. Only the new parts are new.
     The text box in frame 1 is live, so you can type to check the counter.
     Helper text is a <b>draft</b> until US-012-AI-01 (AB#121) adds <code>docs/qa/business-type-helper.md</code>. Use that file's text when it lands.
-    <br /><b>Changes from the ticket text (update US-012-FE-01's acceptance criteria to match):</b>
-    the main button says "Fill in my answers", not "Continue" (writing rule 3: the button says what happens).
-    The loading text is "Reading what you wrote…" and "This takes a few seconds.", not "Binabasa ang description mo...", so people who read only English understand it too.
+    <br /><b>Approved FE-01 rules (also recorded in the ticket acceptance criteria):</b>
+    the main button says "Fill in my answers". Loading says "Reading what you wrote…" and "This takes a few seconds."
+    Manual choices survive repeat extraction and Skip; only AI-filled answers are replaced or cleared. Keep the existing helper and unrelated styling.
   </p>
   <div id="states"></div>
 
@@ -333,7 +333,7 @@
           ${error ? 'aria-invalid="true"' : ''} ${loading ? 'readonly' : ''} ${live ? 'data-live' : ''}>${text}</textarea>
         <div class="meter" aria-hidden="true"><span style="width: ${n / 10}%"></span></div>
         <div class="box-meta">
-          <span class="private">${icon('lock')}We only use this to fill in the form. We don't save it.</span>
+          <span class="private">${icon('lock')}AI uses your description to suggest answers. We don’t save it to your business profile.</span>
           <span class="count${n >= 1000 ? ' full' : ''}" id="describe-count">${n} / 1000</span>
         </div>
         ${error ? `<div id="describe-error">${fieldError('Write a few words about your business, or skip this.')}</div>` : ''}
@@ -418,7 +418,7 @@
     // [screen heading or null, title, frames[[label, size, renderer]], notes html]
     const STATES = [
       ['Screen 1 · Describe step (/assessment?step=describe)', '1. Filled in', pair('Filled', () => describe({ text: DESCRIPTION, live: true })), `<ul>
-        <li>New step <code>describe</code> in <code>STEPS</code>, right after <code>intro</code>. Only for users with no business profile. Editing a profile skips it (US-012-FE-01). The intro's "Let's go" goes here.</li>
+        <li>New step <code>describe</code> in <code>STEPS</code>, right after <code>intro</code>. Only for users with no business profile. Editing a profile skips it, including direct <code>?step=describe</code> access, which resolves to review (US-012-FE-01). The intro's "Let's go" goes here.</li>
         <li>No <code>RouteProgress</code> bar, like <code>intro</code>. Skip leads to the same 4 questions, so "Step 1 of 4" stays true.</li>
         <li>Top row: a <code>size-12 rounded-2xl bg-gold text-navy</code> tile with lucide <code>Sparkles</code> and a soft gold shadow (<code>shadow-lg shadow-gold/40</code>), then a badge "Optional · saves you time" (<code>rounded-full bg-cream-deep text-xs font-semibold px-3 py-1</code>). It tells people this screen is a shortcut, not a must.</li>
         <li>Help text says "in English, Tagalog, or Taglish", which matches the Tagalog example.</li>
@@ -426,12 +426,12 @@
         <li>Text box: native <code>&lt;textarea rows={5} maxLength={1000}&gt;</code>. <code>rounded-2xl border-2 border-cream-deep bg-cream px-3.5 py-3 text-base min-h-38 resize-y transition-colors</code>. On focus: <code>focus-visible:border-navy focus-visible:bg-white focus-visible:ring-4 focus-visible:ring-gold/45</code>. The navy border carries the 3:1 focus contrast, and the gold ring is the flair. There's no shadcn textarea, so don't add one. The visible label is the question. The help text and the counter are linked with <code>aria-describedby</code>.</li>
         <li>Under the box, a 4 px gold meter (<code>h-1 rounded-full bg-cream-deep</code>, fill <code>bg-gold</code> at length / 1000), <code>aria-hidden</code>. The counter text says the same thing for screen readers.</li>
         <li>Counter: "{length} / 1000", <code>text-xs text-muted-foreground tabular-nums</code>, right-aligned. Not <code>aria-live</code> (it would talk on every key). <code>maxLength</code> stops typing at 1000.</li>
-        <li>Privacy line on the left of the counter, in a soft blue pill (<code>rounded-lg bg-brand/6 px-2.5 py-1 text-navy</code>, <code>Lock</code> in <code>text-brand</code>): "We only use this to fill in the form. We don't save it." It's true: the text only goes to <code>/api/assistant/extract</code> and is never saved (US-012-FE-01).</li>
-        <li>Buttons: "Skip, I'll choose myself" is <code>variant="secondary"</code> like the name step's "Skip for now". It goes to <code>name</code> with nothing filled. "Fill in my answers" is <code>BUTTON_PRIMARY</code> (navy). Its focus ring is navy too (<code>focus-visible:ring-navy/40</code>), not the bright brand blue.</li>
+        <li>Privacy line on the left of the counter, in a soft blue pill (<code>rounded-lg bg-brand/6 px-2.5 py-1 text-navy</code>, <code>Lock</code> in <code>text-brand</code>): "AI uses your description to suggest answers. We don’t save it to your business profile." The browser sends text only to <code>/api/assistant/extract</code>; the backend forwards it to OpenAI. Raw text stays only in assessment page memory: Back retains it; leaving the assessment or reloading clears it. No storage, URL parameters, or saved profile field.</li>
+        <li>Buttons: "Skip, I'll choose myself" is <code>variant="secondary"</code> like the name step's "Skip for now". It goes to <code>name</code>, clearing prior AI-filled answers and tags while preserving manual choices; no fallback message appears. "Fill in my answers" is <code>BUTTON_PRIMARY</code> (navy). Its focus ring is navy too (<code>focus-visible:ring-navy/40</code>), not the bright brand blue.</li>
       </ul>`],
       [null, '2. "Fill in my answers" with an empty box', [mobile('Empty', () => describe({ error: true }))], `<ul>
         <li>"Fill in my answers" with only spaces shows <code>FieldError</code>: "Write a few words about your business, or skip this." The box gets <code>aria-invalid</code>, a red border and a soft red ring, and focus. No call is made.</li>
-        <li><b>New FieldError look (proposed for every step):</b> <code>rounded-xl border border-destructive/25 bg-destructive/6 px-3 py-2 text-sm font-medium</code>, with the icon in a <code>size-6 rounded-full bg-destructive text-white</code> dot. Frame 11 uses it too. If you'd rather not change the other steps now, keep it to the new screens and open a follow-up.</li>
+        <li><b>New FieldError look (Describe only):</b> <code>rounded-xl border border-destructive/25 bg-destructive/6 px-3 py-2 text-sm font-medium</code>, with the icon in a <code>size-6 rounded-full bg-destructive text-white</code> dot. Frame 11 illustrates the look, but FE-01 leaves existing helper and unrelated error styling unchanged.</li>
         <li>The button is never disabled for an empty box. That matches the other steps, which show an error instead.</li>
       </ul>`],
       [null, '3. At the 1000-character limit', [mobile('At the limit', () => describe({ text: LONG }))], `<ul>
@@ -440,17 +440,18 @@
       </ul>`],
       [null, '4. Loading (the extract call is running)', pair('Loading', () => describe({ text: DESCRIPTION, loading: true })), `<ul>
         <li>The box turns <code>readOnly</code> (not <code>disabled</code>, so screen readers can still read it) and fades to <code>opacity-75</code>. "Fill in my answers" is <code>disabled</code>.</li>
-        <li>Under the box, a <code>role="status"</code> card: "<b>Reading what you wrote…</b>" and "This takes a few seconds." under it in <code>text-[13px] text-muted-foreground</code>. <b>Replaces the ticket's "Binabasa ang description mo..."</b> so English-only readers understand it. Update US-012-FE-01's acceptance criteria.</li>
+        <li>Under the box, a <code>role="status"</code> card: "<b>Reading what you wrote…</b>" and "This takes a few seconds." under it in <code>text-[13px] text-muted-foreground</code>, matching the revised US-012-FE-01 acceptance criteria.</li>
         <li>Card: <code>rounded-2xl border border-cream-deep bg-cream</code>. On the left, a <code>size-10 rounded-xl bg-gold</code> tile with <code>Sparkles</code> that pulses (scale 1 to 1.08, 1.6 s). Along the bottom edge, a 3 px gold bar sweeps left to right (1.4 s, indeterminate). Both stop under <code>motion-reduce</code>.</li>
-        <li><b>Skip stays on.</b> The AI must never block onboarding. Skip aborts the request (<code>AbortController</code>) and goes to <code>name</code> with nothing filled.</li>
-        <li>After the call: go to <code>name</code> with the answers kept in <code>values</code>. A null field and every failed call (any non-OK status such as 400, 401, 429 or 503, a timeout, or a network error) go on the same way, with the field empty (frame 7). There's no error screen.</li>
+        <li><b>Skip stays on.</b> The AI must never block onboarding. Skip aborts the request (<code>AbortController</code>) and goes to <code>name</code>, clearing prior AI-filled values and tags, preserving manual choices, and showing no fallback. Navigation away also aborts; late responses cannot change values or navigation.</li>
+        <li>After the call: go to <code>name</code> with the answers kept in <code>values</code>. Use a 20-second browser timeout and no automatic retries; Back allows an explicit new attempt. A null field and every failed call (any non-OK status such as 400, 401, 429 or 503, a timeout, or a network error) clear prior AI-filled values and tags while preserving manual choices. Show fallback only on unanswered fields (frame 7). There's no error screen.</li>
       </ul>`],
 
       ['Screen 2 · Pre-filled type and category steps', '5. Type step with a suggestion', pair('Type suggested', () => typeStep({ selected: 'Sole Proprietorship', suggested: 'Sole Proprietorship', top: SUGGEST })), `<ul>
-        <li>The returned <code>businessType</code> is pre-selected in <code>values</code>. Nothing is saved until the review step's "Save and continue".</li>
+        <li>The returned <code>businessType</code> is pre-selected in <code>values</code> only if the field is not manually controlled. A new extraction replaces prior AI suggestions, including clearing them for null/failed results. Nothing is saved until the review step's "Save and continue".</li>
+        <li>Manual control includes selecting any card (even the suggested card) and using the existing "Not sure" helper, including intentionally clearing the type. Repeat extraction and Skip preserve these actions. Keep the existing helper behavior.</li>
         <li>Hint under the subtitle, in brand gold: <code>rounded-xl border-2 border-gold bg-gold/20 px-3 py-2.5 text-sm</code>, with a <code>size-8 rounded-[10px] bg-gold text-navy</code> tile holding <code>Sparkles</code>. Text: "<b>Suggested from your description.</b> You can change it."</li>
         <li>The suggested card gets a solid gold "Suggested" tag under its description (<code>rounded-full bg-gold text-navy text-xs font-bold</code>, small <code>Sparkles</code>), like the "Done" chip on the roadmap. New optional <code>tag</code> prop on <code>ChoiceCard</code>, no new component.</li>
-        <li>If the user picks another type, the selection check moves and the tag stays on the suggested card, so they can still see what the AI said. The hint stays.</li>
+        <li>If the user picks another type, the selection check moves and the tag stays on the suggested card, so they can still see what the AI said. The hint stays. After repeat extraction, tag the latest returned suggestion even when a different manual answer stays selected.</li>
         <li>The "Not sure" card (Screen 3) is always there, also when a type was suggested.</li>
       </ul>`],
       [null, '6. Category step with a suggestion', [mobile('Category suggested', () => categoryStep({ selected: 'Food and Beverage', suggested: 'Food and Beverage', top: SUGGEST }))], `<ul>
@@ -461,7 +462,7 @@
         mobile('Category is null', () => categoryStep({ top: quiet(false) })),
       ], `<ul>
         <li>A quiet box in place of the hint: <code>rounded-xl border border-cream-deep bg-cream px-3 py-2.5 text-sm</code>, with <code>Info</code> in a <code>size-8 rounded-full bg-white text-brand</code> dot. Text: "We couldn't tell from your description. Please choose below." Not an <code>Alert</code> and not red: nothing went wrong for the user.</li>
-        <li>The same line shows for a null field and for every failed call. If both fields are empty, it shows on both steps.</li>
+        <li>The same line shows for a null field and for every failed call, only if the field is unanswered. Valid manual answers suppress it. If both fields are empty, it shows on both steps.</li>
         <li>On the type step only, a link inside the box, under the text: "Not sure? Answer one question" (lucide <code>CircleHelp</code>, <code>min-h-11 text-brand font-semibold</code>). It selects the "Not sure" card, which opens the helper (frame 8) and moves focus to the question (US-012-FE-02).</li>
         <li>When the user skipped the describe step, neither line shows. The steps look as they do today.</li>
       </ul>`],
