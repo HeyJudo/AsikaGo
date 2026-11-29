@@ -182,7 +182,7 @@ export function AskChat({ children, className, stepNumber = null }: { children: 
                     <div className="flex min-w-0 items-start gap-2">
                       <Sparkles className="mt-1 size-7 shrink-0 rounded-full bg-gold p-1.5 text-navy" aria-hidden="true" />
                       <div className="min-w-0 flex-1 space-y-3">
-                        {(turn.answer || turn.status === 'streaming') && (
+                        {(turn.answer.trim() || turn.status === 'streaming') && (
                           <div className="rounded-2xl rounded-bl-md border border-cream-deep bg-white px-4 py-3 text-navy">
                             <p className="whitespace-pre-line break-words"><span className="sr-only">Assistant: </span>{turn.answer}
                               {turn.status === 'streaming' && <span aria-hidden="true" className="ml-1 inline-block h-4 w-0.5 animate-pulse bg-gold motion-reduce:animate-none" />}
@@ -221,7 +221,7 @@ export function AskChat({ children, className, stepNumber = null }: { children: 
               <textarea ref={inputRef} id={`${counterId}-question`} rows={1} maxLength={1000}
                 aria-describedby={counterId} readOnly={busy} aria-disabled={busy}
                 placeholder={busy ? 'Wait for the answer to finish…' : 'Type your question…'}
-                className="h-12 max-h-30 min-h-12 min-w-0 flex-1 resize-none rounded-2xl border-2 border-cream-deep bg-cream px-3 py-3 text-base text-navy outline-none focus:border-navy focus:bg-white focus:ring-3 focus:ring-gold/50"
+                className="h-12 max-h-30 min-h-12 min-w-0 flex-1 resize-none rounded-2xl border-2 border-cream-deep bg-cream px-3 py-3 text-base text-navy outline-none focus:border-navy focus:bg-white focus:ring-3 focus:ring-gold/50 aria-disabled:opacity-60"
                 value={draft} onChange={(event) => {
                   setDraft(event.target.value)
                   event.target.style.height = 'auto'

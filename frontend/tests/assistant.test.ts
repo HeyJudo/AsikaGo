@@ -70,6 +70,15 @@ test('terminal event cancels an open reader instead of waiting for the connectio
   assert.equal(body.locked, false)
 })
 
+test('a rejected reader cancel does not turn a completed answer into an error', async () => {
+  const body = new ReadableStream<Uint8Array>({
+    start(controller) { controller.enqueue(new TextEncoder().encode(delta('Answer') + done(false))) },
+    cancel() { throw new Error('cancel failed') },
+  })
+  assert.deepEqual(await readAssistantStream(body, () => {}), { incomplete: false })
+  assert.equal(body.locked, false)
+})
+
 test('network failure after a delta rejects and retains the partial answer', async () => {
   let answer = ''
   let calls = 0

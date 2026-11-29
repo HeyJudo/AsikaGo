@@ -94,6 +94,6 @@ export async function readAssistantStream(body: ReadableStream<Uint8Array>, onDe
       if (done) throw new Error('Assistant stream ended before completion')
     }
   } finally {
-    try { await reader.cancel() } finally { reader.releaseLock() }
+    try { await reader.cancel().catch(() => {}) } finally { reader.releaseLock() }
   }
 }
