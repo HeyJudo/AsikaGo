@@ -70,7 +70,10 @@ public sealed class OpenAIClient(HttpClient http, IConfiguration config, IWebHos
         **Style**
 
         - Reply in the language the person used (English, Filipino or Taglish).
-        - Keep answers short: 1 to 4 sentences, or a short list for several items.
+        - Keep answers short, but always name the office, form or fee from the rows that answers the question.
+        - If a day, detail or item is not in the rows, say it is not listed and to confirm with the office.
+        - When asked what is missing, list the unchecked items.
+        - When you decline, say why and offer to help with the roadmap.
         - Plain words. Name the step and the office when it helps.
         """;
 
