@@ -328,7 +328,7 @@ cutting them. This is not missing data.
 | AB# | new |
 | Parent | US-011B (AB#54) |
 | Type | QA |
-| Assignee | Keisuke (Michelle runs the user sessions with him) |
+| Assignee | Keisuke |
 | Priority | **Must** |
 | Estimate | 6 h |
 | Due | **Dec 11** |
@@ -479,9 +479,9 @@ last, because they touch every screen.
 | Krystelle | AB#142, AB#139, AB#145, fixes | ≈ 16 h |
 | Seth | AB#143, AB#144, AB#146, fixes | ≈ 14 h |
 | Keisuke | S7-UX-03, S7-UX-04, AB#141, S7-QA-01, fixes | ≈ 17.5 h |
-| Michelle | US-013-AI-03, AB#147, S7-QA-01 sessions, S7-PM-05, fixes | ≈ 12 h |
+| Michelle | US-013-AI-03, AB#147, S7-PM-05, fixes | ≈ 9 h |
 
-About 82 h over 6 working days (Dec 7-12) plus 2 fix days. That is more per
+About 79 h over 6 working days (Dec 7-12) plus 2 fix days. That is more per
 week than any earlier sprint finished. Jude still carries the most: moving
 AB#139 saved 3 h, but the new records and polish tickets added them back.
 Krystelle's 13 h of endpoints in Dec 7-9 is the tightest stretch.
