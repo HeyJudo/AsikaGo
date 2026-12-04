@@ -9,7 +9,7 @@ Code freeze December 15-20. Final demo **Monday, December 21**.
 tickets for a finished, demo-ready app.
 **Prepared:** December 4, 2026
 **Owner:** Product Owner
-**Status:** Draft. Azure Boards items are created only after PO approval.
+**Status:** Approved by PO on Dec 4, 2026. Tickets created in Azure Boards (AB#150 to AB#160).
 **Replaces:** Sections 6-8 of the Sprint 6-7 Ticket Breakdown for dates and
 owners. Acceptance criteria of existing tickets stay as written there unless
 this document changes them. There is no Sprint 8.
@@ -95,7 +95,7 @@ endpoints, any voice code in the app, results in `docs/qa/voice-prechecks.md`
 
 | Field | Value |
 |---|---|
-| AB# | new |
+| AB# | AB#150 |
 | Parent | US-011B (AB#54) |
 | Type | Product |
 | Assignee | Jude |
@@ -114,7 +114,7 @@ endpoints, any voice code in the app, results in `docs/qa/voice-prechecks.md`
 
 | Field | Value |
 |---|---|
-| AB# | new |
+| AB# | AB#151 |
 | Parent | US-016 (AB#110) |
 | Type | Product / Decision |
 | Assignee | Jude |
@@ -177,7 +177,7 @@ seed change.
 
 | Field | Value |
 |---|---|
-| AB# | new |
+| AB# | AB#152 |
 | Parent | US-011B (AB#54) |
 | Type | Frontend |
 | Assignee | Jude |
@@ -202,7 +202,7 @@ times.
 
 | Field | Value |
 |---|---|
-| AB# | new |
+| AB# | AB#153 |
 | Parent | US-011B (AB#54) |
 | Type | Frontend |
 | Assignee | Jude |
@@ -222,7 +222,7 @@ times.
 
 | Field | Value |
 |---|---|
-| AB# | new |
+| AB# | AB#154 |
 | Parent | US-015 (AB#41) |
 | Type | Frontend |
 | Assignee | Keisuke |
@@ -243,7 +243,7 @@ screens of scrolling on a phone.
 
 | Field | Value |
 |---|---|
-| AB# | new |
+| AB# | AB#155 |
 | Parent | US-011B (AB#54) |
 | Type | Frontend |
 | Assignee | Keisuke |
@@ -260,7 +260,7 @@ screens of scrolling on a phone.
 
 | Field | Value |
 |---|---|
-| AB# | new |
+| AB# | AB#156 |
 | Parent | US-011B (AB#54) |
 | Type | Frontend |
 | Assignee | Jude |
@@ -281,7 +281,7 @@ screens of scrolling on a phone.
 
 | Field | Value |
 |---|---|
-| AB# | new |
+| AB# | AB#157 |
 | Parent | US-011B (AB#54) |
 | Type | Frontend |
 | Assignee | Jude |
@@ -303,7 +303,7 @@ screens of scrolling on a phone.
 
 | Field | Value |
 |---|---|
-| AB# | new |
+| AB# | AB#158 |
 | Parent | US-013A (AB#38) |
 | Type | AI / QA |
 | Assignee | Michelle |
@@ -325,7 +325,7 @@ cutting them. This is not missing data.
 
 | Field | Value |
 |---|---|
-| AB# | new |
+| AB# | AB#159 |
 | Parent | US-011B (AB#54) |
 | Type | QA |
 | Assignee | Keisuke |
@@ -367,7 +367,7 @@ Jude. Due **Dec 11 morning**, before S7-QA-01. Acceptance criteria as Sprint
 
 | Field | Value |
 |---|---|
-| AB# | new |
+| AB# | AB#160 |
 | Parent | US-011B (AB#54) |
 | Type | Product |
 | Assignee | Michelle |
@@ -411,28 +411,28 @@ Jude. Due **Dec 14**. Acceptance criteria as Sprint 6-7, plus:
 
 | ID | Title | Owner | Est. | Due | Part |
 |---|---|---|---|---|---|
-| S7-PM-03 (new) | Plan on the board | Jude | 1 h | Dec 7 | A |
-| S7-PM-04 (new) | Voice result + D26/D27 | Jude | 1.5 h | Dec 7 | A |
+| S7-PM-03 (AB#150) | Plan on the board | Jude | 1 h | Dec 7 | A |
+| S7-PM-04 (AB#151) | Voice result + D26/D27 | Jude | 1.5 h | Dec 7 | A |
 | US-017-BE-01 (AB#142) | Transcribe endpoint | Krystelle | 3 h | Dec 7 | B |
 | US-010-BE-01 (AB#139) | Photo storage + endpoints | Krystelle | 5 h | Dec 8 | B |
-| S7-UX-01 (new) | Shared document row | Jude | 3 h | Dec 8 | C |
-| S7-UX-03 (new) | Compact office cards | Keisuke | 3 h | Dec 8 | C |
+| S7-UX-01 (AB#152) | Shared document row | Jude | 3 h | Dec 8 | C |
+| S7-UX-03 (AB#154) | Compact office cards | Keisuke | 3 h | Dec 8 | C |
 | US-016-BE-01 (AB#145) | Voice session endpoint | Krystelle | 5 h | Dec 9 | B |
 | US-010-BE-02 (AB#140) | Photo tests | Jude | 2 h | Dec 9 | B |
 | US-017-FE-01 (AB#143) | Mic on describe step | Seth | 3 h | Dec 9 | B |
-| S7-UX-02 (new) | All documents | Jude | 2 h | Dec 9 | C |
-| S7-UX-04 (new) | Slimmer guest banner | Keisuke | 1.5 h | Dec 9 | C |
-| US-013-AI-03 (new) | AB#119 gaps | Michelle | 2 h | Dec 9 | D |
+| S7-UX-02 (AB#153) | All documents | Jude | 2 h | Dec 9 | C |
+| S7-UX-04 (AB#155) | Slimmer guest banner | Keisuke | 1.5 h | Dec 9 | C |
+| US-013-AI-03 (AB#158) | AB#119 gaps | Michelle | 2 h | Dec 9 | D |
 | US-010-FE-01 (AB#141) | Photos on document rows | Keisuke | 4 h | Dec 10 | B |
 | US-016-FE-01 (AB#144) | Mic + read aloud in chat | Seth | 3 h | Dec 10 | B |
 | US-016-FE-02 (AB#146) | Talk mode | Seth (Jude pairs) | 5 h | Dec 10, stop Dec 12 | B |
-| S7-UX-05 (new) | Animations | Jude | 3 h | Dec 10 | C |
-| S7-UX-06 (new) | Icons | Jude | 2 h | Dec 10 | C |
+| S7-UX-05 (AB#156) | Animations | Jude | 3 h | Dec 10 | C |
+| S7-UX-06 (AB#157) | Icons | Jude | 2 h | Dec 10 | C |
 | S7-OPS-01 (AB#148) | Production config | Jude | 1 h | Dec 11 | D |
-| S7-QA-01 (new) | End-to-end pass | Keisuke | 3 h | Dec 11 | D |
+| S7-QA-01 (AB#159) | End-to-end pass | Keisuke | 3 h | Dec 11 | D |
 | US-016-AI-02 (AB#147) | Voice test run | Michelle | 2 h | Dec 11 / 13 | B |
 | S7-FIX | Bug fixes | everyone | ~3 h each | Dec 14 | D |
-| S7-PM-05 (new) | Demo script + account | Michelle | 2 h | Dec 14 | D |
+| S7-PM-05 (AB#160) | Demo script + account | Michelle | 2 h | Dec 14 | D |
 | S7-PM-02 (AB#149) | Final docs + board | Jude | 2 h | Dec 14 | D |
 
 ---
