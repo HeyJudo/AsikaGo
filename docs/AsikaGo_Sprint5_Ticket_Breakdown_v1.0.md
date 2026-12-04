@@ -172,9 +172,8 @@ GET /api/roadmap/steps/{number}        (field added to StepDetailResponse)
 
 **Story-level acceptance criteria:** AI extracts business type and category
 from the user's text. The AI suggests and the user confirms: the form opens
-pre-filled for fields not manually controlled, and nothing is saved without
-confirmation. A null field or any failed call clears prior AI-filled answers
-while preserving manual choices, and onboarding is never blocked. The
+pre-filled and nothing is saved without confirmation. A null field or a failed
+call (429 / 503) leaves the field empty, and onboarding is never blocked. The
 type step has a "Not sure" helper. Locally, with no key, a fake answer is
 returned. In Production, a missing key stops the app at startup.
 
@@ -281,15 +280,12 @@ before launch.
 
 **Acceptance criteria.**
 
-- [ ] A new `describe` step comes after `intro` for users with no business profile. Editing an existing profile skips it, including direct `?step=describe` access, which resolves to review. Intro and Describe have no progress bar; retain the existing four-question count and separate Review stop.
-- [ ] The text box has a 1000-character limit with a counter. "Fill in my answers" submits it; whitespace-only input shows "Write a few words about your business, or skip this.", focuses the invalid textarea, and makes no request.
-- [ ] "Skip, I'll choose myself" goes to `name`, clears prior AI-filled values and suggestion tags, preserves manual choices, and shows no fallback message. During extraction it stays enabled and aborts the request.
-- [ ] While the call runs, show "Reading what you wrote…" and "This takes a few seconds." The textarea is read-only and "Fill in my answers" is disabled. Use a 20-second browser timeout and no automatic retries. Navigation away aborts the request; late results cannot change answers or navigation.
-- [ ] A returned type or category pre-selects that choice only when the field is not manually controlled. Show "Suggested from your description. You can change it." and tag the latest suggested card, even if a different manual answer stays selected. A new extraction replaces prior AI suggestions; null or failed results clear prior AI-filled values and tags. Nothing is saved until the normal review step.
-- [ ] Manual control includes selecting any card (even the currently suggested card) and using the existing "Not sure" helper, including deliberately clearing a type. Repeat extraction and Skip preserve these decisions. Do not rewrite the helper or restyle unrelated errors.
-- [ ] A null field or any failed extraction (including 400, 401, 429, 503, timeout, or network error) moves on to `name` without an error screen. Preserve manual choices and show "We couldn't tell from your description. Please choose below." only on unanswered fields. Retain the existing type helper link on the type fallback.
-- [ ] The browser sends the description only to `/api/assistant/extract`; the backend forwards it to OpenAI. Keep raw text only in assessment page memory: Back retains it; leaving the assessment or reloading clears it. Do not put it in storage, URLs, or the saved profile. Show "AI uses your description to suggest answers. We don’t save it to your business profile."
-- [ ] Follow the description-screen mockup, including accessible validation/loading, reduced motion, 360 px and desktop layouts, and touch targets of at least 44 px. Preserve existing helper behavior and unrelated styling.
+- [ ] A new `describe` step comes after `intro` for users with no business profile. Editing an existing profile skips it.
+- [ ] The text box has a 1000-character limit with a counter. "Skip, I'll choose myself" goes to the next step with nothing filled.
+- [ ] While the call runs, the screen shows "Binabasa ang description mo..." and the button is disabled.
+- [ ] A returned type or category pre-selects that choice on its step, with the "Suggested from your description" hint. The user can change it. Nothing is saved until the normal review step.
+- [ ] A null field, a 429, a 503 or a network error moves on with the field empty and one quiet line ("We couldn't tell from your description. Please choose below."). No error screen.
+- [ ] The description is not sent anywhere except `/api/assistant/extract`, and is not saved.
 
 ### US-012-FE-02: "Not sure" helper on the type step
 

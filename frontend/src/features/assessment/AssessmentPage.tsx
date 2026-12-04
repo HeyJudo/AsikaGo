@@ -35,7 +35,7 @@ import { RadioGroup } from '@/components/ui/radio-group'
 import { ChoiceCard } from './ChoiceCard'
 import { NOT_SURE, NotSureHelper, answerOwner, helperAfterPick, type HelperAnswer } from './NotSureHelper'
 import { RouteProgress } from './RouteProgress'
-import { applySuggestions, EMPTY_SUGGESTIONS, readSuggestions, type SuggestedField, type Suggestions } from './extraction'
+import { applySuggestions, EMPTY_SUGGESTIONS, readSuggestions, suggestionNotice, type SuggestedField, type Suggestions } from './extraction'
 
 type Field = 'businessName' | 'businessType' | 'categoryId' | 'registrationStatus'
 type Values = Record<Field, string>
@@ -274,6 +274,14 @@ export function AssessmentPage() {
     setValues((prev) => ({ ...prev, [field]: value }))
   }
 
+  // Opening "Not sure" is not an answer, so a later extraction may still fill the type.
+  function openTypeHelper() {
+    manual.current.businessType = false
+    setValues((prev) => ({ ...prev, businessType: '' }))
+    setHelper('ask')
+    clearError('businessType')
+  }
+
   function finishExtraction(result: Suggestions, attempted: boolean) {
     returnToReview.current = false
     setSuggestions(result)
@@ -292,6 +300,7 @@ export function AssessmentPage() {
       clearTimeout(active.timer)
       active.controller.abort()
     }
+    setDescriptionError(false)
     finishExtraction(EMPTY_SUGGESTIONS, false)
   }
 
@@ -328,7 +337,8 @@ export function AssessmentPage() {
   }
 
   function suggestionHint(field: SuggestedField) {
-    if (suggestions[field]) {
+    const notice = suggestionNotice(values[field], suggestions[field], extractionAttempted)
+    if (notice === 'suggested') {
       return (
         <p className="mt-4 flex items-center gap-3 rounded-xl border-2 border-gold bg-gold/20 px-3 py-2.5 text-sm text-navy">
           <span className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-gold">
@@ -338,7 +348,7 @@ export function AssessmentPage() {
         </p>
       )
     }
-    if (!extractionAttempted || values[field]) return null
+    if (notice !== 'fallback') return null
     return (
       <div className="mt-4 flex items-start gap-3 rounded-xl border border-cream-deep bg-cream px-3 py-2.5 text-sm text-navy">
         <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white text-brand">
@@ -351,9 +361,7 @@ export function AssessmentPage() {
               type="button"
               className="flex min-h-11 items-center gap-1.5 rounded text-left font-semibold text-brand focus-visible:outline-2 focus-visible:outline-navy"
               onClick={() => {
-                setValue('businessType', '')
-                setHelper('ask')
-                clearError('businessType')
+                openTypeHelper()
                 requestAnimationFrame(() => document.getElementById('helper-q')?.focus())
               }}
             >
@@ -451,12 +459,12 @@ export function AssessmentPage() {
           value={field === 'businessType' && notSurePicked ? NOT_SURE : values[field]}
           onClickCapture={(event) => {
             // Radix does not fire onValueChange when the already selected card is clicked.
-            if ((field === 'businessType' || field === 'categoryId') && (event.target as HTMLElement).closest('[role="radio"]')) manual.current[field] = true
+            const card = (event.target as HTMLElement).closest('[role="radio"]')
+            if ((field === 'businessType' || field === 'categoryId') && card && card.getAttribute('value') !== NOT_SURE) manual.current[field] = true
           }}
           onValueChange={(value) => {
             if (value === NOT_SURE) {
-              setValue(field, '')
-              setHelper('ask')
+              openTypeHelper()
             } else {
               setValue(field, value)
               setHelper(helperAfterPick(helper))

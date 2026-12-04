@@ -30,3 +30,9 @@ export function applySuggestions<T extends Record<SuggestedField, string>>(
     categoryId: manual.categoryId ? values.categoryId : suggestions.categoryId ?? '',
   }
 }
+
+// The suggested banner must describe what is actually selected, not just what the AI returned.
+export function suggestionNotice(value: string, suggestion: string | null, attempted: boolean): 'suggested' | 'fallback' | null {
+  if (suggestion) return value === suggestion ? 'suggested' : null
+  return attempted && !value ? 'fallback' : null
+}
