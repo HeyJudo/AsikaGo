@@ -43,7 +43,7 @@ Work not tied to one story uses `S7` as its ID prefix.
 | A. Records | Voice pre-check result, decisions catch-up, this plan on the board | **Dec 7** |
 | B. Features | US-010 photos, US-017 voice description, US-016 mic, read aloud, talk mode | **Dec 10** (talk mode: Dec 12) |
 | C. Polish | Documents, What to bring, Where to go, guest banner, animations, icons | **Dec 10** |
-| D. Finish | AB#119 follow-up, end-to-end pass and user test, fixes, final docs, demo prep | **Dec 14** |
+| D. Finish | AB#119 follow-up, end-to-end pass, fixes, final docs, demo prep | **Dec 14** |
 | Freeze | Demo rehearsal on the live URL. Only fixes for anything that breaks the demo | Dec 15-20 |
 
 **Nothing is cut.** Talk mode may run into the fix days. **Hard stop: Saturday,
@@ -321,7 +321,7 @@ cutting them. This is not missing data.
 - [ ] One prompt change aimed at the three gaps, then all 20 questions rerun. Results as run 3 in `docs/qa/ai-qa-cases.md`.
 - [ ] The change is kept only if run 3 scores 17/20 or more with zero invented facts. Otherwise the prompt goes back to run 2 and the result is still recorded.
 
-### S7-QA-01: End-to-end pass and user test (replaces AB#109)
+### S7-QA-01: End-to-end pass (replaces AB#109)
 
 | Field | Value |
 |---|---|
@@ -330,13 +330,14 @@ cutting them. This is not missing data.
 | Type | QA |
 | Assignee | Keisuke |
 | Priority | **Must** |
-| Estimate | 6 h |
+| Estimate | 3 h |
 | Due | **Dec 11** |
 | Depends on | Part B (except talk mode) and Part C merged |
 
-Same two parts as Sprint 5 Ticket Breakdown, Section 9, following
-`.claude/skills/e2e-testing/SKILL.md`, on the live URL. User tasks: the 8 from
-AB#109, plus:
+The end-to-end part of Sprint 5 Ticket Breakdown, Section 9, following
+`.claude/skills/e2e-testing/SKILL.md`, on the live URL, as a guest and as a
+Google user. **No user test sessions this sprint.** Keisuke runs each item
+himself: the 8 from AB#109, plus:
 
 - "Find the business permit office on a map."
 - "Take a photo of your barangay clearance and save it."
@@ -347,7 +348,7 @@ AB#109, plus:
 
 **Acceptance criteria.**
 
-- [ ] Results in `docs/qa/final-test-results.md` (pass / fail per item, user notes by first name or role).
+- [ ] Results in `docs/qa/final-test-results.md` (pass / fail per item, at 360 px and desktop).
 - [ ] Every failure is a Bug on Azure Boards linked to its story, with an owner and a Dec 14 due date set at the Dec 11 standup.
 - [ ] Test users are removed from `asikago-dev`.
 
@@ -428,7 +429,7 @@ Jude. Due **Dec 14**. Acceptance criteria as Sprint 6-7, plus:
 | S7-UX-05 (new) | Animations | Jude | 3 h | Dec 10 | C |
 | S7-UX-06 (new) | Icons | Jude | 2 h | Dec 10 | C |
 | S7-OPS-01 (AB#148) | Production config | Jude | 1 h | Dec 11 | D |
-| S7-QA-01 (new) | End-to-end + user test | Keisuke | 6 h | Dec 11 | D |
+| S7-QA-01 (new) | End-to-end pass | Keisuke | 3 h | Dec 11 | D |
 | US-016-AI-02 (AB#147) | Voice test run | Michelle | 2 h | Dec 11 / 13 | B |
 | S7-FIX | Bug fixes | everyone | ~3 h each | Dec 14 | D |
 | S7-PM-05 (new) | Demo script + account | Michelle | 2 h | Dec 14 | D |
@@ -449,7 +450,7 @@ Dec 8   S7-UX-01 DocumentRow ─┬─► S7-UX-02 All documents (Dec 9)
 Dec 9   AB#145 voice session ─► AB#146 talk mode (Dec 10, stop Dec 12) ─► AB#147 talk part
         S7-UX-04 banner, US-013-AI-03
 Dec 10  S7-UX-01..04 merged ─► S7-UX-05 animations, S7-UX-06 icons
-Dec 11  AB#148 live config (morning) ─► S7-QA-01 user test
+Dec 11  AB#148 live config (morning) ─► S7-QA-01 end-to-end pass
 Dec 12-14  S7-FIX ─► S7-PM-05 demo script, AB#149 final docs
 Dec 15-20  Freeze, rehearsal
 Dec 21  Demo
@@ -478,10 +479,10 @@ last, because they touch every screen.
 | Jude | S7-PM-03, S7-PM-04, AB#140, S7-UX-01, 02, 05, 06, pairs on AB#146, AB#148, AB#149, fixes | ≈ 22.5 h + takeovers |
 | Krystelle | AB#142, AB#139, AB#145, fixes | ≈ 16 h |
 | Seth | AB#143, AB#144, AB#146, fixes | ≈ 14 h |
-| Keisuke | S7-UX-03, S7-UX-04, AB#141, S7-QA-01, fixes | ≈ 17.5 h |
+| Keisuke | S7-UX-03, S7-UX-04, AB#141, S7-QA-01, fixes | ≈ 14.5 h |
 | Michelle | US-013-AI-03, AB#147, S7-PM-05, fixes | ≈ 9 h |
 
-About 79 h over 6 working days (Dec 7-12) plus 2 fix days. That is more per
+About 76 h over 6 working days (Dec 7-12) plus 2 fix days. That is more per
 week than any earlier sprint finished. Jude still carries the most: moving
 AB#139 saved 3 h, but the new records and polish tickets added them back.
 Krystelle's 13 h of endpoints in Dec 7-9 is the tightest stretch.
@@ -495,7 +496,7 @@ Krystelle's 13 h of endpoints in Dec 7-9 is the tightest stretch.
 | Other subjects' deadlines again | Features slip into the fix days | Takeover rule. Feature and polish due dates are Dec 10, leaving Dec 12-14 as buffer |
 | Krystelle's three endpoints slip | Seth and Keisuke wait | Her order unblocks one frontend ticket per day. Seth builds against the fake mode first. Takeover rule |
 | Talk mode not merged by Dec 12 | No talk mode at the demo | Voice flag stays off. Mic and read aloud are still shown |
-| Polish breaks a working screen the day before the user test | Bad test results | Polish is due Dec 10, the test is Dec 11, fixes are Dec 12-14. Before and after screenshots in every PR |
+| Polish breaks a working screen the day before the end-to-end pass | Bad test results | Polish is due Dec 10, the test is Dec 11, fixes are Dec 12-14. Before and after screenshots in every PR |
 | A fix during the freeze breaks the demo | Demo fails | Freeze rule. Rehearsal on the live URL with the demo account |
 | Voice spend | Credits run out | Google users only, 3 sessions a day, 3-minute cap, flag on only for testing and the demo |
 | Render asleep at the demo | Demo hangs | Run `keep-warm.yml` by hand, open the app 2 minutes before |
