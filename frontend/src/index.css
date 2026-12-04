@@ -145,3 +145,13 @@
     @apply font-sans;
     }
 }
+
+@keyframes reading-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+@keyframes reading-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(300%); }
+}
