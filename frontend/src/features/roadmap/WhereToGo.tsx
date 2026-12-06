@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Building2, ChevronDown, Clock, ExternalLink, Globe, Mail, Map as MapIcon, MapPin, Phone, TriangleAlert } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { StepDetail } from '@/lib/queries'
@@ -64,6 +64,13 @@ function phoneHref(phone: string) {
 }
 
 export function WhereToGo({ offices, agency }: Pick<StepDetail, 'offices' | 'agency'>) {
+  const [showAll, setShowAll] = useState(false)
+  const firstHidden = useRef<HTMLElement>(null)
+  // The button disappears on click, so focus moves to the first card it revealed.
+  useEffect(() => {
+    if (showAll) firstHidden.current?.focus()
+  }, [showAll])
+  const hiddenCount = showAll ? 0 : Math.max(offices.length - 2, 0)
   return (
     <section className="border-brand/40 rounded-2xl border bg-[#edf0fc] p-4 md:p-6">
       <h2 className="text-navy mb-3 flex items-center gap-2.5 text-lg font-bold">
@@ -82,11 +89,16 @@ export function WhereToGo({ offices, agency }: Pick<StepDetail, 'offices' | 'age
         </div>
       ) : (
         <div className={`grid gap-3 ${offices.length > 1 ? 'md:grid-cols-2' : ''}`}>
-          {offices.map((office, index) => {
+          {offices.slice(0, offices.length - hiddenCount).map((office, index) => {
             const online = office.access === 'Online'
             const Icon = online ? Globe : Building2
             return (
-              <article key={index} className="border-brand/15 min-w-0 rounded-2xl border bg-white p-3.5 shadow-sm">
+              <article
+                key={index}
+                ref={index === 2 ? firstHidden : undefined}
+                tabIndex={index === 2 ? -1 : undefined}
+                className="border-brand/15 focus-visible:ring-brand/50 min-w-0 rounded-2xl border bg-white p-3.5 shadow-sm outline-none focus-visible:ring-3"
+              >
                 <div className="flex items-start gap-3">
                   <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${online ? 'bg-gold text-navy' : 'bg-brand text-white'}`}>
                     <Icon className="size-5" aria-hidden="true" />
@@ -163,6 +175,16 @@ export function WhereToGo({ offices, agency }: Pick<StepDetail, 'offices' | 'age
               </article>
             )
           })}
+          {hiddenCount > 0 && (
+            <Button
+              type="button"
+              variant="outline"
+              className="border-brand text-brand hover:bg-brand/5 h-auto min-h-11 w-full rounded-full px-3 py-2 font-semibold md:col-span-2"
+              onClick={() => setShowAll(true)}
+            >
+              +{hiddenCount} more {hiddenCount === 1 ? 'office' : 'offices'}
+            </Button>
+          )}
         </div>
       )}
     </section>
