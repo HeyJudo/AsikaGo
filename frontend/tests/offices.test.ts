@@ -80,6 +80,22 @@ test('multiple offices retain API order and avoid calling different agencies int
   assert.doesNotMatch(html, /Go to any one/)
 })
 
+test('phones and email sit in one Contact fold, after address and hours', () => {
+  const html = render([office])
+  assert.match(html, /<details[^>]*>\s*<summary[^>]*>[\s\S]*Contact[\s\S]*<\/summary>[\s\S]*tel:0286431111,1158[\s\S]*tel:0286431111,1222[\s\S]*mailto:bpld[\s\S]*<\/details>/)
+  assert.ok(html.indexOf(office.address!) < html.indexOf('<details'))
+  assert.ok(html.indexOf(office.hours!) < html.indexOf('<details'))
+})
+
+test('no Contact fold without phone or email', () => {
+  assert.doesNotMatch(render([{ ...office, phone: null, email: null }]), /<details|Contact/)
+})
+
+test('the unverified note stays outside the Contact fold', () => {
+  const html = render([{ ...office, isVerified: false }])
+  assert.ok(html.indexOf('Confirm before you go') < html.indexOf('<details'))
+})
+
 test('no offices keeps the agency fallback', () => {
   const html = render([])
   assert.match(html, /Where to go/)

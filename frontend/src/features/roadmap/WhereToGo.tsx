@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { Building2, Clock, ExternalLink, Globe, Mail, Map as MapIcon, MapPin, Phone, TriangleAlert } from 'lucide-react'
+import { Building2, ChevronDown, Clock, ExternalLink, Globe, Mail, Map as MapIcon, MapPin, Phone, TriangleAlert } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { StepDetail } from '@/lib/queries'
 
@@ -111,24 +111,35 @@ export function WhereToGo({ offices, agency }: Pick<StepDetail, 'offices' | 'age
                       <span className="min-w-0 break-words">{office.address}</span>
                     </p>
                   )}
-                  {hasMap(office) && <OfficeMap name={office.name} address={office.address} mapsUrl={office.mapsUrl} />}
                   {office.hours && (
                     <p className="flex gap-2 py-1">
                       <Clock className="text-brand mt-0.5 size-4 shrink-0" aria-hidden="true" />
                       <span className="min-w-0 break-words">{office.hours}</span>
                     </p>
                   )}
-                  {office.phone?.split(';').map((phone) => phone.trim()).filter(Boolean).map((phone, phoneIndex) => (
-                    <a key={phoneIndex} href={phoneHref(phone)} className="text-brand flex min-h-11 items-center gap-2 rounded-md py-2 underline underline-offset-2">
-                      <Phone className="size-4 shrink-0" aria-hidden="true" />
-                      <span className="min-w-0 break-words">{phone}</span>
-                    </a>
-                  ))}
-                  {office.email && (
-                    <a href={`mailto:${office.email}`} className="text-brand flex min-h-11 items-center gap-2 rounded-md py-2 underline underline-offset-2">
-                      <Mail className="size-4 shrink-0" aria-hidden="true" />
-                      <span className="min-w-0 break-words">{office.email.split('@')[0]}@<wbr />{office.email.split('@')[1]}</span>
-                    </a>
+                  {hasMap(office) && <OfficeMap name={office.name} address={office.address} mapsUrl={office.mapsUrl} />}
+                  {(office.phone || office.email) && (
+                    <details className="group">
+                      <summary className="text-brand hover:bg-brand/5 focus-visible:ring-brand/50 flex min-h-11 w-fit cursor-pointer list-none items-center gap-1.5 rounded-full px-3 font-semibold outline-none focus-visible:ring-3 [&::-webkit-details-marker]:hidden">
+                        <Phone className="size-4" aria-hidden="true" />
+                        Contact
+                        <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+                      </summary>
+                      <div className="flex flex-col px-3">
+                        {office.phone?.split(';').map((phone) => phone.trim()).filter(Boolean).map((phone, phoneIndex) => (
+                          <a key={phoneIndex} href={phoneHref(phone)} className="text-brand flex min-h-11 items-center gap-2 rounded-md py-2 underline underline-offset-2">
+                            <Phone className="size-4 shrink-0" aria-hidden="true" />
+                            <span className="min-w-0 break-words">{phone}</span>
+                          </a>
+                        ))}
+                        {office.email && (
+                          <a href={`mailto:${office.email}`} className="text-brand flex min-h-11 items-center gap-2 rounded-md py-2 underline underline-offset-2">
+                            <Mail className="size-4 shrink-0" aria-hidden="true" />
+                            <span className="min-w-0 break-words">{office.email.split('@')[0]}@<wbr />{office.email.split('@')[1]}</span>
+                          </a>
+                        )}
+                      </div>
+                    </details>
                   )}
                 </div>
                 {office.website && (
