@@ -116,7 +116,15 @@ flowchart LR
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)
 - [Node.js 24](https://nodejs.org/)
-- [FFmpeg](https://ffmpeg.org/download.html) (`ffprobe` on PATH), for backend audio validation and tests. Docker and CI install it automatically.
+- [FFmpeg](https://ffmpeg.org/download.html), for backend audio validation and tests ([D29](docs/decisions.md)). Docker and CI install it automatically. Install it locally:
+
+  | OS | Command |
+  |---|---|
+  | Windows | `winget install Gyan.FFmpeg`, then open a new terminal |
+  | macOS | `brew install ffmpeg` |
+  | Ubuntu / Debian | `sudo apt install ffmpeg` |
+
+  Check with `ffprobe -version`. Without it on PATH, the transcription tests fail and `POST /api/assistant/transcribe` returns 503.
 - Access to the `asikago-dev` Supabase project (ask the team lead)
 
 ### Backend
