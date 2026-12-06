@@ -40,8 +40,8 @@ _Fill in after the talk session._
 
 _Fill in after all samples are transcribed._
 
-- Model: _
-- Price: _ per minute (source: _)
+- Model: `gpt-transcribe` (configured for US-017-BE-01; human sample results remain unverified)
+- Price: $0.0045 per minute ([OpenAI model documentation](https://developers.openai.com/api/docs/models/gpt-transcribe), checked December 6, 2026)
 - Average length: _ seconds. Average cost per description: _
 - Transcripts that match what was said (exact or only small differences): _ of _
 - Extractions still right from the transcript: _ of _

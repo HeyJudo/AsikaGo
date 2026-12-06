@@ -138,6 +138,41 @@ public sealed class OpenAIClient(HttpClient http, IConfiguration config, IWebHos
         }
     }
 
+    public async Task<string> TranscribeAsync(Stream audio, string contentType, CancellationToken ct)
+    {
+        if (UsesFakeMode(environment, config))
+            return "May sarili akong tindahan ng damit, ako lang ang may-ari.";
+
+        var started = Stopwatch.GetTimestamp();
+        try
+        {
+            using var buffer = new MemoryStream();
+            await audio.CopyToAsync(buffer, ct);
+            var bytes = buffer.ToArray();
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeout.CancelAfter(TimeSpan.FromSeconds(15));
+            using var response = await PostWithOneRetryAsync(() =>
+            {
+                var form = new MultipartFormDataContent();
+                form.Add(new StringContent(config["OpenAI:TranscribeModel"] ?? "gpt-transcribe"), "model");
+                var file = new ByteArrayContent(bytes);
+                file.Headers.ContentType = new MediaTypeHeaderValue(contentType);
+                form.Add(file, "file", contentType == "audio/webm" ? "recording.webm" : "recording.mp4");
+                return new HttpRequestMessage(HttpMethod.Post, "audio/transcriptions") { Content = form };
+            }, timeout.Token);
+            if (!response.IsSuccessStatusCode)
+                throw new OpenAIException($"OpenAI returned {(int)response.StatusCode}.");
+
+            using var json = JsonDocument.Parse(await response.Content.ReadAsStreamAsync(timeout.Token));
+            return json.RootElement.GetProperty("text").GetString()
+                ?? throw new OpenAIException("OpenAI returned no transcript.");
+        }
+        catch (Exception e) when (IsRecoverableOpenAIFailure(e, ct))
+        {
+            throw LogAndWrapFailure(e, started);
+        }
+    }
+
     public async Task<bool> IsFlaggedAsync(string question, CancellationToken ct)
     {
         if (UsesFakeMode(environment, config))
@@ -337,15 +372,20 @@ public sealed class OpenAIClient(HttpClient http, IConfiguration config, IWebHos
         parent.ValueKind == JsonValueKind.Object && parent.TryGetProperty(name, out var value) ? value.GetInt32() : 0;
 
     // D21: the only retry is one on 503 server_is_overloaded with Retry-After <= 3 s. 429 and everything else fail at once.
+    private Task<HttpResponseMessage> PostWithOneRetryAsync(
+        object body, CancellationToken ct, HttpCompletionOption completionOption = HttpCompletionOption.ResponseContentRead) =>
+        PostWithOneRetryAsync(() => new HttpRequestMessage(HttpMethod.Post, "responses")
+        {
+            Content = JsonContent.Create(body),
+        }, ct, completionOption);
+
     private async Task<HttpResponseMessage> PostWithOneRetryAsync(
-        object body, CancellationToken ct, HttpCompletionOption completionOption = HttpCompletionOption.ResponseContentRead)
+        Func<HttpRequestMessage> createRequest, CancellationToken ct,
+        HttpCompletionOption completionOption = HttpCompletionOption.ResponseContentRead)
     {
         async Task<HttpResponseMessage> PostAsync()
         {
-            using var request = new HttpRequestMessage(HttpMethod.Post, "responses")
-            {
-                Content = JsonContent.Create(body),
-            };
+            using var request = createRequest();
             return await http.SendAsync(request, completionOption, ct);
         }
 

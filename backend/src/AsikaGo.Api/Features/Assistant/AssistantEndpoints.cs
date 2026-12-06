@@ -4,6 +4,7 @@ using System.Threading.RateLimiting;
 using AsikaGo.Api.Data;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi;
 
 namespace AsikaGo.Api.Features.Assistant;
 
@@ -22,7 +23,7 @@ public sealed record AssistantDonePayload(bool Incomplete);
 
 public sealed record AssistantErrorPayload(string Message);
 
-public static class AssistantEndpoints
+public static partial class AssistantEndpoints
 {
     private const int MaxDescriptionLength = 1000;
     private const int MaxQuestionLength = 1000;
@@ -33,6 +34,8 @@ public static class AssistantEndpoints
     public static IServiceCollection AddAssistant(this IServiceCollection services)
     {
         services.AddHttpClient<OpenAIClient>((sp, http) => OpenAIClient.Configure(http, sp.GetRequiredService<IConfiguration>()));
+        services.AddSingleton(TimeProvider.System);
+        services.AddSingleton<AudioUsageBudget>();
 
         // D21 guardrails, in memory: they reset when the API restarts, the OpenAI project spend limit is the backstop.
         services.AddRateLimiter(options =>
@@ -67,6 +70,35 @@ public static class AssistantEndpoints
         var group = app.MapGroup("/assistant");
 
         group.MapPost("/extract", Extract)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+        group.MapPost("/transcribe", Transcribe)
+            .AddOpenApiOperationTransformer((operation, _, _) =>
+            {
+                operation.RequestBody = new OpenApiRequestBody
+                {
+                    Required = true,
+                    Content = new Dictionary<string, OpenApiMediaType>
+                    {
+                        ["multipart/form-data"] = new()
+                        {
+                            Schema = new OpenApiSchema
+                            {
+                                Type = JsonSchemaType.Object,
+                                Required = new HashSet<string> { "file" },
+                                Properties = new Dictionary<string, IOpenApiSchema>
+                                {
+                                    ["file"] = new OpenApiSchema { Type = JsonSchemaType.String, Format = "binary" },
+                                },
+                            },
+                        },
+                    },
+                };
+                return Task.CompletedTask;
+            })
+            .Produces<TranscribeResponse>()
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status429TooManyRequests)
             .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
         group.MapPost("/ask", Ask)
