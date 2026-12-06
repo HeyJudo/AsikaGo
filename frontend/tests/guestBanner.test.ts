@@ -86,6 +86,12 @@ test('guests see the shared text on the roadmap', () => {
   assert.doesNotMatch(html, /This is your roadmap preview/)
 })
 
+test('guests see a short line on mobile and the full sentence from md up', () => {
+  const html = render('/roadmap', true, pages()['/roadmap'])
+  assert.match(html, /<span class="md:hidden">Don&#x27;t lose your progress\.<\/span>/)
+  assert.match(html, /<span class="hidden md:inline">Save your progress with Google so you don&#x27;t lose it\.<\/span>/)
+})
+
 test('Google users see no banner on any of the four pages', () => {
   for (const [path, element] of Object.entries(pages())) {
     const html = render(path, false, element)
