@@ -56,6 +56,23 @@ docs are updated.
 | — | `users` becomes `profiles`, keyed by `auth.users.id`; `auth_provider` dropped (Supabase stores it). | Supabase Auth owns identities. |
 | — | `roadmap_progress` rows are a snapshot of the generated roadmap. | Research updates don't silently change a user's existing roadmap. |
 
+## US-017-BE-01 implementation decisions (AB#142)
+
+Kei approved adding FFmpeg for `ffprobe` on December 6, 2026, as an exception
+to the no-new-packages rule. A client-supplied duration cannot enforce the
+60-second limit or safely account for the daily audio allowance. The backend
+inspects the audio track and packet timestamps through stdin/stdout, with a
+5-second inspection timeout and bounded output. It allows up to 100 ms of
+encoder padding and charges at most 60 seconds per accepted recording.
+Docker and CI install FFmpeg; local developers need `ffprobe` on PATH. This
+avoids maintaining a custom WebM/MP4 parser but adds a native runtime tool.
+
+The 600-second allowance is reserved atomically per user per UTC day before
+calling OpenAI; failures retain the reservation because they may incur cost.
+Like D21's request limits, this is in memory and resets on restart. Move it to
+a shared store before running multiple API instances. Audio is held in memory
+only. Test fixtures contain generated silence, never human recordings.
+
 ## Doc drift to fix
 
 Backlog v1.1 moved US-002 (Preview) to Should Have and US-014 (Offices) to

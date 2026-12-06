@@ -116,6 +116,7 @@ flowchart LR
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)
 - [Node.js 24](https://nodejs.org/)
+- [FFmpeg](https://ffmpeg.org/download.html) (`ffprobe` on PATH), for backend audio validation and tests. Docker and CI install it automatically.
 - Access to the `asikago-dev` Supabase project (ask the team lead)
 
 ### Backend
@@ -129,6 +130,21 @@ dotnet user-secrets set "OpenAI:ApiKey" "<key>" --project src/AsikaGo.Api
 
 > [!IMPORTANT]
 > Get `<pooler-host>` from Supabase → **Connect → Session pooler**. Use port **5432** (session pooler), not 6543. Get the OpenAI key from Jude privately. Never commit the password or the key, or paste them in the group chat.
+
+`POST /api/assistant/transcribe` accepts one multipart `file` field with an
+`audio/webm` or `audio/mp4` recording, for guests and Google users with a Supabase
+token. It accepts up to 2 MiB and 60 seconds (100 ms tolerance for encoder
+padding), and returns `{ "text": "..." }`, capped at 1000 characters. It checks
+the audio track and duration with `ffprobe` before calling OpenAI. Uploads stay
+in memory; audio, filenames, and transcripts are not logged or saved.
+
+The model is `OpenAI:TranscribeModel` (`gpt-transcribe` by default), using the
+same server-side `OpenAI:ApiKey`. Development without a key returns a fixed
+Taglish transcript after the same validation. Invalid uploads return 400;
+OpenAI or media-tool availability failures return 503. Existing assistant
+request limits also apply, plus 600 seconds per user per UTC day. Audio time
+is reserved before OpenAI, including failed calls; the in-memory cap resets
+on API restart and must move to shared storage before adding API instances.
 
 ### Frontend
 

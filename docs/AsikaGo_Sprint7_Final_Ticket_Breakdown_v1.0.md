@@ -152,6 +152,15 @@ except where noted. Only owners and dates change.
 
 **Changes from Sprint 6-7.**
 
+**Verified implementation progress, December 6:** US-017-BE-01 (AB#142) is
+implemented on `feature/142-transcribe`, pending PR and merge. Backend build:
+zero warnings/errors; 195 tests passed, including 28 transcription cases.
+Generated OpenAPI and frontend types are updated. Frontend clean install,
+lint (existing warnings), build, and all 79 tests passed. Standards and spec
+reviews found no actionable findings. Real OpenAI transcription, recordings
+from Chrome/Safari, and the Docker runtime have not been exercised. Azure
+remains Active until the work is reviewed and merged.
+
 - **AB#139 moves to Krystelle, AB#140 to Jude.** Jude's load was about 23 h against 8-18 h for everyone else. AB#140 is the second person checking the photo code, so it moves to Jude instead of staying with the builder.
 - **AB#139 reads the service role key from `Supabase:ServiceRoleKey`** (D26 as amended in S7-PM-04).
 - **AB#141 builds on the shared `DocumentRow` from S7-UX-01**, not the current rows. It starts after S7-UX-01 and AB#139 merge.
