@@ -87,6 +87,21 @@ public class TranscriptionTests
         Assert.DoesNotContain(factory.Logs, line => line.Contains("May tindahan ako.") || line.Contains("sk-test-secret"));
     }
 
+    [Fact]
+    public async Task PlainMp4Recording_ReturnsTranscript()
+    {
+        using var factory = new AssistantFactory();
+        factory.OpenAI.Respond = () => Transcript("May tindahan ako.");
+        using var client = Client(factory);
+        using var form = Audio("transcribe-plain.mp4", "audio/mp4");
+
+        using var response = await client.PostAsync("/api/assistant/transcribe", form);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("May tindahan ako.", (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("text").GetString());
+        Assert.Single(factory.OpenAI.Requests);
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("{\"text\":null}")]

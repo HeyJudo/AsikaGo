@@ -25,7 +25,7 @@ internal static class AudioRecording
         // Only stdin is readable; embedded file paths or network URLs cannot be opened.
         foreach (var argument in new[] { "-v", "quiet", "-protocol_whitelist", "pipe", "-f",
             contentType == "audio/webm" ? "matroska,webm" : "mov", "-i", "pipe:0",
-            "-show_entries", "packet=pts_time,duration_time:stream=codec_type",
+            "-show_entries", "packet=pts_time,duration_time:stream=codec_type,duration:format=duration",
             "-of", "json" })
             probe.StartInfo.ArgumentList.Add(argument);
 
@@ -46,7 +46,8 @@ internal static class AudioRecording
             var end = 0d;
             var beginning = 0d;
             var packetSeconds = 0d;
-            foreach (var packet in json.RootElement.GetProperty("packets").EnumerateArray())
+            var packets = json.RootElement.GetProperty("packets");
+            foreach (var packet in packets.EnumerateArray())
             {
                 if (!packet.TryGetProperty("pts_time", out var pts)
                     || !packet.TryGetProperty("duration_time", out var duration)
@@ -60,6 +61,15 @@ internal static class AudioRecording
             }
 
             end = Math.Max(end - beginning, packetSeconds);
+            if (contentType == "audio/mp4" && packets.GetArrayLength() == 0)
+            {
+                // Header duration comes from the client file, so a crafted MP4 can under-report; the 2 MB upload cap bounds the cost.
+                end = Math.Max(
+                    HeaderDuration(streams[0]),
+                    json.RootElement.TryGetProperty("format", out var format) && format.ValueKind == JsonValueKind.Object
+                        ? HeaderDuration(format)
+                        : 0);
+            }
 
             // MediaRecorder encoders can pad the final audio packet by a few milliseconds.
             if (end <= 0 || end > 60.1)
@@ -95,5 +105,13 @@ internal static class AudioRecording
                 throw new InvalidDataException("Too many audio packets.");
             return bytes.AsMemory(0, count);
         }
+
+        static double HeaderDuration(JsonElement element) =>
+            element.TryGetProperty("duration", out var duration)
+            && duration.ValueKind == JsonValueKind.String
+            && double.TryParse(duration.GetString(), CultureInfo.InvariantCulture, out var seconds)
+            && double.IsFinite(seconds) && seconds > 0
+                ? seconds
+                : 0;
     }
 }
