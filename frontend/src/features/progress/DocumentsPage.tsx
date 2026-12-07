@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { ArrowLeft, ArrowRight, Check, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { StatusIcon } from '@/components/StatusIcon'
 import { Centered, FullPageError, FullPageLoader } from '@/components/PageStates'
 import { DocumentFold, DocumentRow, SharedSource } from '@/features/progress/DocumentRow'
 import {
@@ -268,7 +269,7 @@ function DoneStepRow({ step }: { step: DocumentStep }) {
         <span className="sr-only">
           Step {num}, {step.name}, done, {ready} of {total} ready
         </span>
-        <Check className="text-brand size-4 shrink-0" strokeWidth={2.75} aria-hidden="true" />
+        <StatusIcon kind="done" className="text-brand size-4 shrink-0" />
         <span className="text-navy min-w-0 flex-1 truncate text-sm font-medium" aria-hidden="true">
           Step {num} {step.name}
         </span>
@@ -370,8 +371,9 @@ export function DocumentsView({ docs }: { docs: Documents }) {
             />
           </div>
           {summary.uncheckedSomeBusinesses > 0 && (
-            <p className="text-muted-foreground mt-2 text-xs font-medium">
-              +{summary.uncheckedSomeBusinesses} only for some businesses
+            <p className="text-muted-foreground mt-2 flex items-center gap-1.5 text-xs font-medium">
+              <StatusIcon kind="mayNotApply" className="text-brand size-3.5 shrink-0" />
+              <span>+{summary.uncheckedSomeBusinesses} only for some businesses</span>
             </p>
           )}
         </section>
@@ -381,8 +383,9 @@ export function DocumentsView({ docs }: { docs: Documents }) {
           <section className="mt-6" aria-labelledby="documents-next-heading">
             <h2
               id="documents-next-heading"
-              className="text-muted-foreground mb-2 text-xs font-bold tracking-wider uppercase"
+              className="text-muted-foreground mb-2 inline-flex items-center gap-1.5 text-xs font-bold tracking-wider uppercase"
             >
+              <StatusIcon kind="next" className="text-brand size-3.5 shrink-0" />
               Next
             </h2>
             <div className="ring-border/70 rounded-2xl bg-white p-4 shadow-md shadow-navy/8 ring-1 md:p-6">
