@@ -29,6 +29,7 @@ test('in-person offices show contacts and separate dialable extensions', () => {
   for (const text of [office.name, office.address!, office.hours!, 'In person', 'Open in Google Maps']) {
     assert.ok(html.includes(text))
   }
+  assert.match(html, /<article[^>]*\baria-labelledby="([^"]+)"[\s\S]*?<h3[^>]*\bid="\1"/)
   assert.match(html, /href="tel:0286431111,1158"/)
   assert.match(html, /href="tel:0286431111,1222"/)
   assert.match(html, /href="mailto:bpld\.annex1@pasigcity\.gov\.ph"/)
@@ -78,6 +79,63 @@ test('multiple offices retain API order and avoid calling different agencies int
   assert.match(html, /md:grid-cols-2/)
   assert.ok(html.indexOf(office.name) < html.indexOf('City Health Department'))
   assert.doesNotMatch(html, /Go to any one/)
+})
+
+test('phones and email sit in one Contact fold, after address and hours', () => {
+  const html = render([office])
+  assert.match(html, /<details[^>]*>\s*<summary[^>]*>[\s\S]*Contact[\s\S]*<\/summary>[\s\S]*tel:0286431111,1158[\s\S]*tel:0286431111,1222[\s\S]*mailto:bpld[\s\S]*<\/details>/)
+  assert.doesNotMatch(html, /<details[^>]*\bopen\b/)
+  const detailsIndex = html.indexOf('<details')
+  const addressIndex = html.indexOf(office.address!)
+  const hoursIndex = html.indexOf(office.hours!)
+  assert.notEqual(detailsIndex, -1)
+  assert.notEqual(addressIndex, -1)
+  assert.notEqual(hoursIndex, -1)
+  assert.ok(addressIndex < detailsIndex)
+  assert.ok(hoursIndex < detailsIndex)
+})
+
+test('Contact fold renders when only phone or only email is present', () => {
+  const phoneOnly = render([{ ...office, email: null }])
+  assert.match(phoneOnly, /<details[^>]*>\s*<summary[^>]*>[\s\S]*Contact[\s\S]*<\/summary>[\s\S]*href="tel:[\s\S]*<\/details>/)
+  assert.doesNotMatch(phoneOnly, /mailto:/)
+
+  const emailOnly = render([{ ...office, phone: null }])
+  assert.match(emailOnly, /<details[^>]*>\s*<summary[^>]*>[\s\S]*Contact[\s\S]*<\/summary>[\s\S]*href="mailto:[\s\S]*<\/details>/)
+  assert.doesNotMatch(emailOnly, /tel:/)
+})
+
+test('no Contact fold without phone or email', () => {
+  assert.doesNotMatch(render([{ ...office, phone: null, email: null }]), /<details|Contact/)
+})
+
+test('the unverified note stays outside the Contact fold', () => {
+  const html = render([{ ...office, isVerified: false }])
+  const noteIndex = html.indexOf('Confirm before you go')
+  const detailsIndex = html.indexOf('<details')
+  assert.notEqual(noteIndex, -1)
+  assert.notEqual(detailsIndex, -1)
+  assert.ok(noteIndex < detailsIndex)
+})
+
+test('more than 2 offices shows the first 2 and a +N more button', () => {
+  const html = render(['Office A', 'Office B', 'Office C', 'Office D'].map(name => ({ ...office, name })))
+  assert.equal((html.match(/<article /g) ?? []).length, 2)
+  assert.match(html, /Office A[\s\S]*Office B/)
+  assert.doesNotMatch(html, /Office C|Office D/)
+  assert.match(html, /\+2 more offices/)
+  assert.match(html, /4 offices/)
+})
+
+test('3 offices says +1 more office', () => {
+  const html = render(['Office A', 'Office B', 'Office C'].map(name => ({ ...office, name })))
+  assert.match(html, /\+1 more office</)
+})
+
+test('2 offices shows both and no more button', () => {
+  const html = render([office, { ...office, name: 'City Health Department' }])
+  assert.equal((html.match(/<article /g) ?? []).length, 2)
+  assert.doesNotMatch(html, /more office/)
 })
 
 test('no offices keeps the agency fallback', () => {
