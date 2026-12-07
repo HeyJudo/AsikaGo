@@ -1,4 +1,4 @@
-import { createElement, useRef, useState } from 'react'
+import { createElement, useRef } from 'react'
 import { Link, useParams } from 'react-router'
 import { useIsMutating } from '@tanstack/react-query'
 import {
@@ -19,7 +19,7 @@ import { StatusIcon, type StatusIconHandle } from '@/components/StatusIcon'
 import { FullPageError, FullPageLoader } from '@/components/PageStates'
 import { StepNotFound } from '@/features/roadmap/StepNotFound'
 import { WhereToGo } from '@/features/roadmap/WhereToGo'
-import { stepIcon } from '@/features/roadmap/stepIcons'
+import { stepIcon, useStepIconTrigger } from '@/features/roadmap/stepIcons'
 import { GuestBanner } from '@/features/auth/GuestBanner'
 import { AskChat } from '@/features/assistant/AskChat'
 import { buzz } from '@/lib/feedback'
@@ -123,7 +123,7 @@ function StepDetailContent({ number }: { number: number }) {
   const { data: step, isLoading, isError, refetch } = useRoadmapStep(number)
   const { mutate: updateStatus, isPending, isError: saveError } = useUpdateStepStatus(number)
   const doneRef = useRef<StatusIconHandle>(null)
-  const [iconActive, setIconActive] = useState(false)
+  const { active: iconActive, handlers: iconHandlers } = useStepIconTrigger()
 
   if (isLoading) {
     return <FullPageLoader label="Finding your step…" />
@@ -178,13 +178,7 @@ function StepDetailContent({ number }: { number: number }) {
           <div className="mt-2 flex items-start gap-3">
             <span
               className="bg-brand/10 text-brand mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-xl"
-              onPointerEnter={(e) => {
-                if (e.pointerType !== 'touch') setIconActive(true)
-              }}
-              onPointerLeave={() => setIconActive(false)}
-              onPointerDown={() => setIconActive(true)}
-              onPointerUp={() => setIconActive(false)}
-              onPointerCancel={() => setIconActive(false)}
+              {...iconHandlers}
             >
               {createElement(stepIcon(step.stepId), {
                 className: 'size-7 shrink-0',

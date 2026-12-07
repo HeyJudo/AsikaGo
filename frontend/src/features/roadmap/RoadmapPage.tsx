@@ -1,4 +1,4 @@
-import { createElement, useMemo, useState } from 'react'
+import { createElement, useMemo } from 'react'
 import { Link } from 'react-router'
 import { ArrowRight, Check, ChevronRight, ClipboardList, Flag, Info, PartyPopper } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -7,7 +7,7 @@ import { GuestBanner } from '@/features/auth/GuestBanner'
 import { Centered, FullPageError, FullPageLoader } from '@/components/PageStates'
 import { type RoadmapResponse, useRoadmap } from '@/lib/queries'
 import { RoadmapVisualizer } from '@/features/roadmap/RoadmapVisualizer'
-import { stepIcon } from '@/features/roadmap/stepIcons'
+import { stepIcon, useStepIconTrigger } from '@/features/roadmap/stepIcons'
 import { AskChat } from '@/features/assistant/AskChat'
 
 function NoStartIllustration() {
@@ -75,7 +75,7 @@ function RoadmapStepItem({
   num: number
   isNext: boolean
 }) {
-  const [iconActive, setIconActive] = useState(false)
+  const { active: iconActive, handlers: iconHandlers } = useStepIconTrigger()
   const done = step.status === 'Completed'
   const inProgress = step.status === 'InProgress'
 
@@ -84,13 +84,7 @@ function RoadmapStepItem({
       <Link
         to={`/roadmap/steps/${num}`}
         className="group relative flex min-h-[44px] items-center gap-3 rounded-xl outline-none"
-        onPointerEnter={(e) => {
-          if (e.pointerType !== 'touch') setIconActive(true)
-        }}
-        onPointerLeave={() => setIconActive(false)}
-        onPointerDown={() => setIconActive(true)}
-        onPointerUp={() => setIconActive(false)}
-        onPointerCancel={() => setIconActive(false)}
+        {...iconHandlers}
       >
         <span
           className={

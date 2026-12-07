@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react'
+import { useCallback, useEffect, useRef, useState, type ComponentType, type PointerEvent } from 'react'
 import { BadgeCheck } from '@/components/animate-ui/icons/badge-check'
 import { Building2 } from '@/components/animate-ui/icons/building-2'
 import { ClipboardList } from '@/components/animate-ui/icons/clipboard-list'
@@ -40,4 +40,68 @@ const STEP_ICONS: Record<string, StepIconComponent> = {
 
 export function stepIcon(stepId: string): StepIconComponent {
   return STEP_ICONS[stepId.toLowerCase()] ?? FALLBACK_STEP_ICON
+}
+
+const TAP_ANIMATION_MS = 550
+
+export function useStepIconTrigger() {
+  const [active, setActive] = useState(false)
+  const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const clearTimer = useCallback(() => {
+    if (resetTimerRef.current) {
+      clearTimeout(resetTimerRef.current)
+      resetTimerRef.current = null
+    }
+  }, [])
+
+  useEffect(() => clearTimer, [clearTimer])
+
+  const reset = useCallback(() => {
+    clearTimer()
+    setActive(false)
+  }, [clearTimer])
+
+  const onPointerEnter = useCallback(
+    (e: PointerEvent) => {
+      if (e.pointerType !== 'touch') {
+        clearTimer()
+        setActive(true)
+      }
+    },
+    [clearTimer],
+  )
+
+  const onPointerLeave = useCallback(
+    (e: PointerEvent) => {
+      if (e.pointerType !== 'touch') {
+        reset()
+      }
+    },
+    [reset],
+  )
+
+  const onPointerDown = useCallback(
+    (e: PointerEvent) => {
+      clearTimer()
+      setActive(true)
+      if (e.pointerType === 'touch') {
+        resetTimerRef.current = setTimeout(() => {
+          resetTimerRef.current = null
+          setActive(false)
+        }, TAP_ANIMATION_MS)
+      }
+    },
+    [clearTimer],
+  )
+
+  return {
+    active,
+    handlers: {
+      onPointerEnter,
+      onPointerLeave,
+      onPointerDown,
+      onPointerCancel: reset,
+    },
+  }
 }
