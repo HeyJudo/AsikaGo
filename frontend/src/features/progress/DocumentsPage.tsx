@@ -17,6 +17,9 @@ import { type Documents, type Requirement, useDocuments, useSetRequirementPrepar
 
 type DocumentStep = Documents['steps'][number]
 
+const SMOOTH_SPRING = { type: 'spring' as const, bounce: 0, duration: 0.34 }
+const BAR_SPRING = { type: 'spring' as const, bounce: 0, duration: 0.38 }
+
 function EmptyIllustration() {
   return (
     <svg className="h-auto w-64 max-w-full drop-shadow-sm" viewBox="0 0 260 150" aria-hidden="true">
@@ -168,7 +171,7 @@ function ComingUpRow({ step }: { step: DocumentStep }) {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((current) => !current)}
-        className="hover:bg-brand/5 focus-visible:ring-brand flex min-h-14 w-full cursor-pointer items-center gap-3 px-4 py-3 text-left transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:outline-none md:px-5"
+        className="hover:bg-brand/5 focus-visible:ring-brand flex min-h-14 w-full cursor-pointer items-center gap-3 px-4 py-3 text-left transition-[transform,background-color] duration-100 focus-visible:ring-2 focus-visible:ring-inset focus-visible:outline-none active:scale-[0.99] motion-reduce:transition-none md:px-5"
       >
         <span className="bg-cream-deep text-navy grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold tabular-nums">
           {num}
@@ -182,11 +185,7 @@ function ComingUpRow({ step }: { step: DocumentStep }) {
         <motion.span
           initial={false}
           animate={{ rotate: open ? 90 : 0 }}
-          transition={
-            reducedMotion
-              ? { duration: 0 }
-              : { type: 'spring', bounce: 0, duration: 0.3 }
-          }
+          transition={reducedMotion ? { duration: 0 } : SMOOTH_SPRING}
           className="text-muted-foreground inline-flex shrink-0 items-center justify-center"
           aria-hidden="true"
         >
@@ -205,19 +204,21 @@ function ComingUpRow({ step }: { step: DocumentStep }) {
                 ? { opacity: 0, transition: { duration: 0 } }
                 : { height: 0, opacity: 0 }
             }
-            transition={
-              reducedMotion
-                ? { duration: 0 }
-                : { type: 'spring', bounce: 0, duration: 0.32 }
-            }
+            transition={reducedMotion ? { duration: 0 } : SMOOTH_SPRING}
             className="overflow-hidden"
           >
-            <div className="px-4 pb-4 pt-1 md:px-5 md:pb-5">
+            <motion.div
+              initial={reducedMotion ? false : { y: -8 }}
+              animate={{ y: 0 }}
+              exit={reducedMotion ? undefined : { y: -6 }}
+              transition={reducedMotion ? { duration: 0 } : SMOOTH_SPRING}
+              className="px-4 pb-4 pt-1 md:px-5 md:pb-5"
+            >
               <div className="mb-2.5">
                 <StepSubtitle step={step} />
               </div>
               <StepDocumentsContent step={step} />
-            </div>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -239,7 +240,7 @@ function DoneStepRow({ step }: { step: DocumentStep }) {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((current) => !current)}
-        className="hover:bg-navy/5 focus-visible:ring-brand -mx-2 flex min-h-11 w-[calc(100%+1rem)] cursor-pointer items-center gap-2.5 rounded-xl px-2 py-2.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+        className="hover:bg-navy/5 focus-visible:ring-brand -mx-2 flex min-h-11 w-[calc(100%+1rem)] cursor-pointer items-center gap-2.5 rounded-xl px-2 py-2.5 text-left transition-[transform,background-color] duration-100 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.99] motion-reduce:transition-none"
       >
         <span className="sr-only">
           Step {num}, {step.name}, done, {ready} of {total} ready
@@ -257,11 +258,7 @@ function DoneStepRow({ step }: { step: DocumentStep }) {
         <motion.span
           initial={false}
           animate={{ rotate: open ? 90 : 0 }}
-          transition={
-            reducedMotion
-              ? { duration: 0 }
-              : { type: 'spring', bounce: 0, duration: 0.3 }
-          }
+          transition={reducedMotion ? { duration: 0 } : SMOOTH_SPRING}
           className="text-muted-foreground inline-flex shrink-0 items-center justify-center"
           aria-hidden="true"
         >
@@ -280,19 +277,21 @@ function DoneStepRow({ step }: { step: DocumentStep }) {
                 ? { opacity: 0, transition: { duration: 0 } }
                 : { height: 0, opacity: 0 }
             }
-            transition={
-              reducedMotion
-                ? { duration: 0 }
-                : { type: 'spring', bounce: 0, duration: 0.32 }
-            }
+            transition={reducedMotion ? { duration: 0 } : SMOOTH_SPRING}
             className="overflow-hidden"
           >
-            <div className="border-border/80 mt-1 mb-3 rounded-xl border bg-white p-4">
+            <motion.div
+              initial={reducedMotion ? false : { y: -8 }}
+              animate={{ y: 0 }}
+              exit={reducedMotion ? undefined : { y: -6 }}
+              transition={reducedMotion ? { duration: 0 } : SMOOTH_SPRING}
+              className="border-border/80 mt-1 mb-3 rounded-xl border bg-white p-4"
+            >
               <div className="mb-2.5">
                 <StepSubtitle step={step} />
               </div>
               <StepDocumentsContent step={step} />
-            </div>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -301,6 +300,7 @@ function DoneStepRow({ step }: { step: DocumentStep }) {
 }
 
 function DocumentsView({ docs }: { docs: Documents }) {
+  const reducedMotion = useReducedMotion()
   // Pin which steps were already Completed when the user opened the page so a step never jumps
   // out from under their finger during a visit.
   const [initialDoneStepNumbers] = useState<ReadonlySet<number>>(
@@ -308,6 +308,7 @@ function DocumentsView({ docs }: { docs: Documents }) {
   )
 
   const summary = computeDocumentsSummary(docs.steps)
+  const progressRatio = summary.total === 0 ? 0 : summary.ready / summary.total
   const doneSteps = docs.steps.filter((s) => initialDoneStepNumbers.has(Number(s.number)))
   const remainingSteps = docs.steps.filter((s) => !initialDoneStepNumbers.has(Number(s.number)))
   const nextStep = remainingSteps[0] ?? null
@@ -347,9 +348,11 @@ function DocumentsView({ docs }: { docs: Documents }) {
             aria-valuenow={summary.ready}
             aria-valuetext={`${summary.ready} of ${summary.total} documents ready`}
           >
-            <div
-              className="bg-gold h-full rounded-full transition-[width] duration-300 ease-out motion-reduce:transition-none"
-              style={{ width: `${summary.percent}%` }}
+            <motion.div
+              initial={false}
+              animate={{ scaleX: progressRatio }}
+              transition={reducedMotion ? { duration: 0 } : BAR_SPRING}
+              className="bg-gold h-full w-full origin-left rounded-full"
             />
           </div>
           {summary.uncheckedSomeBusinesses > 0 && (
