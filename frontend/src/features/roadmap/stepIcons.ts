@@ -14,6 +14,7 @@ import { Wallet } from '@/components/animate-ui/icons/wallet'
 
 export type StepIconComponent = ComponentType<{
   className?: string
+  animate?: boolean
   animateOnTap?: boolean
   animateOnHover?: boolean
   strokeWidth?: number

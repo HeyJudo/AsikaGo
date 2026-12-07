@@ -1,11 +1,13 @@
-import { useMemo } from 'react'
+import { createElement, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { ArrowRight, Check, ChevronRight, ClipboardList, Flag, Info, PartyPopper } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { StatusIcon } from '@/components/StatusIcon'
 import { GuestBanner } from '@/features/auth/GuestBanner'
 import { Centered, FullPageError, FullPageLoader } from '@/components/PageStates'
-import { useRoadmap } from '@/lib/queries'
+import { type RoadmapResponse, useRoadmap } from '@/lib/queries'
 import { RoadmapVisualizer } from '@/features/roadmap/RoadmapVisualizer'
+import { stepIcon } from '@/features/roadmap/stepIcons'
 import { AskChat } from '@/features/assistant/AskChat'
 
 function NoStartIllustration() {
@@ -59,6 +61,97 @@ export function NoProfileState() {
         </Link>
       </Button>
     </Centered>
+  )
+}
+
+type RoadmapStep = RoadmapResponse['steps'][number]
+
+function RoadmapStepItem({
+  step,
+  num,
+  isNext,
+}: {
+  step: RoadmapStep
+  num: number
+  isNext: boolean
+}) {
+  const [iconActive, setIconActive] = useState(false)
+  const done = step.status === 'Completed'
+  const inProgress = step.status === 'InProgress'
+
+  return (
+    <li>
+      <Link
+        to={`/roadmap/steps/${num}`}
+        className="group relative flex min-h-[44px] items-center gap-3 rounded-xl outline-none"
+        onMouseEnter={() => setIconActive(true)}
+        onMouseLeave={() => setIconActive(false)}
+        onPointerDown={() => setIconActive(true)}
+        onPointerUp={() => setIconActive(false)}
+      >
+        <span
+          className={
+            done
+              ? 'bg-gold text-navy z-10 flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-bold transition-colors group-hover:ring-2 group-hover:ring-brand group-hover:ring-offset-2 group-focus-visible:ring-2 group-focus-visible:ring-brand group-focus-visible:ring-offset-2'
+              : 'bg-brand group-hover:text-brand group-focus-visible:text-brand z-10 flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white transition-colors group-hover:bg-white group-hover:ring-2 group-hover:ring-brand group-hover:ring-offset-2 group-focus-visible:bg-white group-focus-visible:ring-2 group-focus-visible:ring-brand group-focus-visible:ring-offset-2'
+          }
+        >
+          {done ? (
+            <>
+              <Check className="size-4.5" strokeWidth={3} aria-hidden="true" />
+              <span className="sr-only">Step {num}, done</span>
+            </>
+          ) : (
+            <>
+              <span className="sr-only">Step </span>
+              {num}
+            </>
+          )}
+        </span>
+        <div className="border-border group-hover:border-brand group-focus-visible:border-brand flex min-w-0 flex-1 items-center gap-3 rounded-xl border bg-white p-3.5 shadow-xs transition-all group-hover:ring-3 group-hover:ring-brand/35 group-focus-visible:ring-3 group-focus-visible:ring-brand/35 md:p-4">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-start gap-2">
+              {createElement(stepIcon(step.stepId), {
+                className: 'text-brand mt-0.5 size-5 shrink-0',
+                animate: iconActive,
+                'aria-hidden': true,
+              })}
+              <p className="text-navy min-w-0 font-semibold leading-snug break-words">{step.name}</p>
+            </div>
+            <p className="text-muted-foreground mt-0.5 text-sm leading-normal break-words">{step.agency}</p>
+            {(done || (isNext && !done) || inProgress) && (
+              <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                {done && (
+                  <span className="bg-gold text-navy inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold">
+                    <StatusIcon kind="done" className="size-3.5 shrink-0" />
+                    Done
+                  </span>
+                )}
+                {isNext && !done && (
+                  <span className="bg-brand inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold text-white">
+                    <StatusIcon kind="next" className="size-3.5 shrink-0" />
+                    Next
+                  </span>
+                )}
+                {inProgress && (
+                  <span className="bg-brand/10 text-brand inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold">
+                    <span className="border-brand size-2 rounded-full border-2 border-r-transparent" aria-hidden="true" />
+                    In progress · {step.preparedCount} of {step.requirementCount} ready
+                  </span>
+                )}
+              </div>
+            )}
+            {step.conditionNote && (
+              <span className="bg-gold/20 text-navy mt-2 inline-flex items-start gap-1.5 rounded-md px-2 py-1 text-xs font-medium leading-normal sm:text-[13px]">
+                <StatusIcon kind="mayNotApply" className="text-brand mt-0.5 size-3.5 shrink-0" />
+                <span>{step.conditionNote}</span>
+              </span>
+            )}
+          </div>
+          <ChevronRight className="text-muted-foreground group-hover:text-brand size-5 shrink-0 transition-colors" aria-hidden="true" />
+        </div>
+      </Link>
+    </li>
   )
 }
 
@@ -148,7 +241,7 @@ export function RoadmapPage() {
             >
               <Link to={`/roadmap/steps/${roadmap.nextStepNumber}`}>
                 Next: Step {roadmap.nextStepNumber}
-                <ArrowRight className="size-4" aria-hidden="true" />
+                <StatusIcon kind="next" className="size-4" />
               </Link>
             </Button>
           ) : (
@@ -192,7 +285,8 @@ export function RoadmapPage() {
                 <p className="text-navy font-bold leading-snug">Point A – Profile saved</p>
                 <p className="text-muted-foreground text-sm leading-normal">You told us about your business.</p>
               </div>
-              <span className="bg-gold text-navy shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold">
+              <span className="bg-gold text-navy inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold">
+                <StatusIcon kind="done" className="size-3.5 shrink-0" />
                 Done
               </span>
             </div>
@@ -201,60 +295,14 @@ export function RoadmapPage() {
           <ol className="flex flex-col gap-3">
             {roadmap.steps.map((step) => {
               const num = Number(step.number)
-              const done = step.status === 'Completed'
-              const inProgress = step.status === 'InProgress'
+              const isNext = roadmap.nextStepNumber != null && num === Number(roadmap.nextStepNumber)
               return (
-                <li key={step.stepId || num}>
-                  <Link
-                    to={`/roadmap/steps/${num}`}
-                    className="group relative flex min-h-[44px] items-center gap-3 rounded-xl outline-none"
-                  >
-                    <span
-                      className={
-                        done
-                          ? 'bg-gold text-navy z-10 flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-bold transition-colors group-hover:ring-2 group-hover:ring-brand group-hover:ring-offset-2 group-focus-visible:ring-2 group-focus-visible:ring-brand group-focus-visible:ring-offset-2'
-                          : 'bg-brand group-hover:text-brand group-focus-visible:text-brand z-10 flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white transition-colors group-hover:bg-white group-hover:ring-2 group-hover:ring-brand group-hover:ring-offset-2 group-focus-visible:bg-white group-focus-visible:ring-2 group-focus-visible:ring-brand group-focus-visible:ring-offset-2'
-                      }
-                    >
-                      {done ? (
-                        <>
-                          <Check className="size-4.5" strokeWidth={3} aria-hidden="true" />
-                          <span className="sr-only">Step {num}, done</span>
-                        </>
-                      ) : (
-                        <>
-                          <span className="sr-only">Step </span>
-                          {num}
-                        </>
-                      )}
-                    </span>
-                    <div className="border-border group-hover:border-brand group-focus-visible:border-brand flex min-w-0 flex-1 items-center gap-3 rounded-xl border bg-white p-3.5 shadow-xs transition-all group-hover:ring-3 group-hover:ring-brand/35 group-focus-visible:ring-3 group-focus-visible:ring-brand/35 md:p-4">
-                      <div className="min-w-0 flex-1">
-                        <p className="text-navy font-semibold leading-snug break-words">{step.name}</p>
-                        <p className="text-muted-foreground mt-0.5 text-sm leading-normal break-words">{step.agency}</p>
-                        {done && (
-                          <span className="bg-gold text-navy mt-2 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold">
-                            <Check className="size-3" strokeWidth={3} aria-hidden="true" />
-                            Done
-                          </span>
-                        )}
-                        {inProgress && (
-                          <span className="bg-brand/10 text-brand mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold">
-                            <span className="border-brand size-2 rounded-full border-2 border-r-transparent" aria-hidden="true" />
-                            In progress · {step.preparedCount} of {step.requirementCount} ready
-                          </span>
-                        )}
-                        {step.conditionNote && (
-                          <span className="bg-gold/20 text-navy mt-2 inline-flex items-start gap-1.5 rounded-md px-2 py-1 text-xs font-medium leading-normal sm:text-[13px]">
-                            <Info className="text-brand mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-                            <span>{step.conditionNote}</span>
-                          </span>
-                        )}
-                      </div>
-                      <ChevronRight className="text-muted-foreground group-hover:text-brand size-5 shrink-0 transition-colors" aria-hidden="true" />
-                    </div>
-                  </Link>
-                </li>
+                <RoadmapStepItem
+                  key={step.stepId || num}
+                  step={step}
+                  num={num}
+                  isNext={isNext}
+                />
               )
             })}
           </ol>
