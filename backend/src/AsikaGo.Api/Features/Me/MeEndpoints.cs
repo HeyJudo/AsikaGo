@@ -14,7 +14,7 @@ public static class MeEndpoints
     }
 
     private static async Task<Results<Ok<MeResponse>, UnauthorizedHttpResult>> GetMe(
-        HttpContext http, AppDbContext db, CancellationToken ct)
+        HttpContext http, AppDbContext db, IConfiguration config, CancellationToken ct)
     {
         var user = http.User;
         var subClaim = user.FindFirst("sub")?.Value;
@@ -46,8 +46,8 @@ public static class MeEndpoints
 
         await db.SaveChangesAsync(ct);
 
-        return TypedResults.Ok(new MeResponse(profile.Id, profile.Email, profile.IsAnonymous));
+        return TypedResults.Ok(new MeResponse(profile.Id, profile.Email, profile.IsAnonymous, config.GetValue<bool>("OpenAI:VoiceEnabled")));
     }
 }
 
-public record MeResponse(Guid Id, string? Email, bool IsAnonymous);
+public record MeResponse(Guid Id, string? Email, bool IsAnonymous, bool VoiceEnabled = false);

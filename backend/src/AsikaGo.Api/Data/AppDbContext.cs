@@ -17,6 +17,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<UserRoadmap> UserRoadmaps => Set<UserRoadmap>();
     public DbSet<RoadmapProgress> RoadmapProgress => Set<RoadmapProgress>();
     public DbSet<RequirementProgress> RequirementProgress => Set<RequirementProgress>();
+    public DbSet<DocumentPhoto> DocumentPhotos => Set<DocumentPhoto>();
 
     // Fixed seed ids so the InitialSchema migration is reproducible.
     // MVP is Pasig-only (D8); ...101 (QC) and ...102 (Manila) were removed by ScopeToPasig.
@@ -28,6 +29,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<DocumentPhoto>(e =>
+        {
+            e.HasIndex(p => new { p.RoadmapId, p.RequirementId });
+            e.HasIndex(p => p.StoragePath).IsUnique();
+            e.HasOne<UserRoadmap>().WithMany().HasForeignKey(p => p.RoadmapId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Requirement>().WithMany().HasForeignKey(p => p.RequirementId).OnDelete(DeleteBehavior.Restrict);
+        });
         modelBuilder.Entity<Profile>(e =>
         {
             e.Property(p => p.Id).ValueGeneratedNever();

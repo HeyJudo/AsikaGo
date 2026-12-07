@@ -36,6 +36,7 @@ public static partial class AssistantEndpoints
         services.AddHttpClient<OpenAIClient>((sp, http) => OpenAIClient.Configure(http, sp.GetRequiredService<IConfiguration>()));
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<AudioUsageBudget>();
+        services.AddSingleton<VoiceSessionBudget>();
 
         // D21 guardrails, in memory: they reset when the API restarts, the OpenAI project spend limit is the backstop.
         services.AddRateLimiter(options =>

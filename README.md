@@ -134,6 +134,7 @@ cd backend
 dotnet tool restore
 dotnet user-secrets set "ConnectionStrings:Default" "Host=<pooler-host>;Port=5432;Database=postgres;Username=postgres.wlvkwumxktigpyzedcnq;Password=<db-password>;SSL Mode=Require" --project src/AsikaGo.Api
 dotnet user-secrets set "OpenAI:ApiKey" "<key>" --project src/AsikaGo.Api
+dotnet user-secrets set "Supabase:ServiceRoleKey" "<service-role-key>" --project src/AsikaGo.Api
 ```
 
 > [!IMPORTANT]
@@ -153,6 +154,27 @@ OpenAI or media-tool availability failures return 503. Existing assistant
 request limits also apply, plus 600 seconds per user per UTC day. Audio time
 is reserved before OpenAI, including failed calls; the in-memory cap resets
 on API restart and must move to shared storage before adding API instances.
+
+Document photos (AB#139) use a private Supabase Storage bucket provisioned by
+the EF migration. Google users can upload one multipart `file` to
+`POST /api/roadmap/documents/{requirementId}/photos` (JPEG/PNG/WebP detected from
+content, at most 5 MiB, five per document). Documents and step detail return
+`photos` with 10-minute signed URLs. Delete with
+`DELETE /api/roadmap/documents/photos/{id}`. Guests get 403; inaccessible
+documents/photos get 404. The service role key stays on the API; use
+`Supabase__ServiceRoleKey` on Render. Apply migrations through CI, as usual.
+
+Talk mode (AB#145) is off by default (`OpenAI:VoiceEnabled`, Render:
+`OpenAI__VoiceEnabled`). `/api/me` exposes `voiceEnabled`. When enabled,
+Google users send `{ "sdp": "<WebRTC offer>", "stepNumber": 1 }` to
+`POST /api/assistant/voice-session`; `stepNumber` is optional. The response is
+`{ "sdp": "<answer>", "maxDurationSeconds": 180 }`. The frontend must close
+the peer connection and microphone tracks after that duration. This uses the
+tested `OpenAI:VoiceModel` (`gpt-live-1`) and server-side SDP exchange, not a
+Realtime client secret. Three start attempts per user per UTC day; failures
+retain the reservation because the provider may already have created a session.
+The in-memory limit resets on restart. Real WebRTC/tool integration still needs
+the AB#146 frontend and live QA; the flag stays off until those checks pass.
 
 ### Frontend
 
