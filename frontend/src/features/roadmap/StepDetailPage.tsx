@@ -14,7 +14,7 @@ import {
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { FullPageError, FullPageLoader } from '@/components/PageStates'
-import { DocumentFold, DocumentRow, SharedSource } from '@/features/progress/DocumentRow'
+import { DocumentFold, DocumentRow, SharedSource, StepReadyBadge, StepReadyBar } from '@/features/progress/DocumentRow'
 import { formatCheckedDate, getSharedSource, partitionDocuments } from '@/features/progress/documentHelpers'
 import { StepNotFound } from '@/features/roadmap/StepNotFound'
 import { WhereToGo } from '@/features/roadmap/WhereToGo'
@@ -182,13 +182,14 @@ function StepDetailContent({ number }: { number: number }) {
         </section>
 
         <section className="border-brand rounded-2xl border-2 bg-white p-4 shadow-lg shadow-brand/15 md:p-6">
-          <h2 className="text-navy mb-2 flex items-center gap-2.5 text-xl font-bold">
-            <ClipboardList className="text-brand size-5" />
-            What to bring
-            <span className="text-brand ml-auto whitespace-nowrap text-sm font-medium">
-              {preparedCount} of {step.requirements.length} ready
-            </span>
-          </h2>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-navy flex items-center gap-2.5 text-xl font-bold">
+              <ClipboardList className="text-brand size-5 shrink-0" aria-hidden="true" />
+              What to bring
+            </h2>
+            <StepReadyBadge ready={preparedCount} total={step.requirements.length} />
+          </div>
+          <StepReadyBar ready={preparedCount} total={step.requirements.length} className="mb-3.5" />
           {sharedSource && <SharedSource source={sharedSource} className="mb-3" />}
           {step.requirements.length === 0 && (
             <p className="text-muted-foreground">Nothing to bring for this step.</p>

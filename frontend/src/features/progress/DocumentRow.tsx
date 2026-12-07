@@ -147,6 +147,107 @@ export function SharedSource({
   )
 }
 
+export function StepReadyBadge({
+  ready,
+  total,
+  className,
+}: {
+  ready: number
+  total: number
+  className?: string
+}) {
+  const allReady = total > 0 && ready >= total
+
+  return (
+    <span
+      className={cn(
+        'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap tabular-nums transition-colors duration-200',
+        allReady
+          ? 'border-gold/70 bg-gold/25 text-navy border'
+          : ready > 0
+            ? 'bg-brand/10 text-brand'
+            : 'bg-cream-deep text-muted-foreground',
+        className,
+      )}
+    >
+      {allReady && <Check className="size-3.5 shrink-0" strokeWidth={3} aria-hidden="true" />}
+      {ready} of {total} ready
+    </span>
+  )
+}
+
+const MAX_SEGMENTS = 12
+
+export function StepReadyBar({
+  ready,
+  total,
+  className,
+}: {
+  ready: number
+  total: number
+  className?: string
+}) {
+  const reducedMotion = useReducedMotion()
+
+  if (total <= 0) return null
+
+  const clampedReady = Math.max(0, Math.min(ready, total))
+  const percent = (clampedReady / total) * 100
+
+  if (total > MAX_SEGMENTS) {
+    return (
+      <div
+        className={cn('bg-cream-deep h-2 overflow-hidden rounded-full', className)}
+        role="progressbar"
+        aria-label="Documents ready for this step"
+        aria-valuemin={0}
+        aria-valuemax={total}
+        aria-valuenow={clampedReady}
+        aria-valuetext={`${clampedReady} of ${total} documents ready`}
+      >
+        <div
+          className="bg-gold h-full rounded-full transition-[width] duration-300 ease-out motion-reduce:transition-none"
+          style={{ width: `${percent}%` }}
+        />
+      </div>
+    )
+  }
+
+  return (
+    <div
+      className={cn('flex gap-1.5', className)}
+      role="progressbar"
+      aria-label="Documents ready for this step"
+      aria-valuemin={0}
+      aria-valuemax={total}
+      aria-valuenow={clampedReady}
+      aria-valuetext={`${clampedReady} of ${total} documents ready`}
+    >
+      {Array.from({ length: total }, (_, index) => {
+        const filled = index < clampedReady
+        return (
+          <span
+            key={index}
+            data-segment={filled ? 'filled' : 'empty'}
+            className="bg-cream-deep h-2 flex-1 overflow-hidden rounded-full"
+          >
+            <motion.span
+              initial={false}
+              animate={{ scaleX: filled ? 1 : 0 }}
+              transition={
+                reducedMotion
+                  ? { duration: 0 }
+                  : { type: 'spring', bounce: 0, duration: 0.28 }
+              }
+              className="bg-gold block h-full w-full origin-left rounded-full"
+            />
+          </span>
+        )
+      })}
+    </div>
+  )
+}
+
 export interface DocumentFoldProps {
   label: string
   count: number

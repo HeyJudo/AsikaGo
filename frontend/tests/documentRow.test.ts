@@ -284,3 +284,20 @@ test('DocumentsPage uses DocumentRow with description and folds some-businesses 
   assert.match(html, /Only for some businesses \(1\)/)
   assert.doesNotMatch(html, /BAI registration/)
 })
+
+test('StepReadyBar renders discrete segments up to 12 documents and falls back to a continuous bar above 12', () => {
+  const segmented = renderToStaticMarkup(
+    createElement(docRowMod.StepReadyBar, { ready: 3, total: 5 }),
+  )
+  assert.match(segmented, /role="progressbar"/)
+  assert.match(segmented, /aria-valuetext="3 of 5 documents ready"/)
+  assert.equal((segmented.match(/data-segment="filled"/g) ?? []).length, 3)
+  assert.equal((segmented.match(/data-segment="empty"/g) ?? []).length, 2)
+
+  const continuous = renderToStaticMarkup(
+    createElement(docRowMod.StepReadyBar, { ready: 5, total: 15 }),
+  )
+  assert.match(continuous, /role="progressbar"/)
+  assert.match(continuous, /aria-valuetext="5 of 15 documents ready"/)
+  assert.doesNotMatch(continuous, /data-segment=/)
+})
