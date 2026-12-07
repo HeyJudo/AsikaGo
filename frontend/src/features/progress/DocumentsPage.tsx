@@ -1,12 +1,21 @@
+import { useId, useState } from 'react'
 import { Link } from 'react-router'
-import { ArrowLeft, ArrowRight, Check, TriangleAlert } from 'lucide-react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { ArrowLeft, ArrowRight, Check, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Centered, FullPageError, FullPageLoader } from '@/components/PageStates'
 import { DocumentFold, DocumentRow, SharedSource } from '@/features/progress/DocumentRow'
-import { getSharedSource, partitionDocuments } from '@/features/progress/documentHelpers'
+import {
+  computeDocumentsSummary,
+  computeStepDocumentCounts,
+  getSharedSource,
+  partitionDocuments,
+} from '@/features/progress/documentHelpers'
 import { NoProfileState } from '@/features/roadmap/RoadmapPage'
 import { GuestBanner } from '@/features/auth/GuestBanner'
-import { type Requirement, useDocuments, useSetRequirementPrepared } from '@/lib/queries'
+import { type Documents, type Requirement, useDocuments, useSetRequirementPrepared } from '@/lib/queries'
+
+type DocumentStep = Documents['steps'][number]
 
 function EmptyIllustration() {
   return (
@@ -46,6 +55,388 @@ function DocumentsPageRow({ req, hideSource }: { req: Requirement; hideSource: b
   )
 }
 
+function StepSubtitle({ step }: { step: DocumentStep }) {
+  const { missing, ready, total } = computeStepDocumentCounts(step.requirements)
+
+  if (total === 0) {
+    return <p className="text-muted-foreground mt-0.5 text-sm font-medium">Only for some businesses</p>
+  }
+
+  if (missing === 0) {
+    return (
+      <p className="text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-1.5 text-sm font-medium">
+        <span className="text-brand inline-flex items-center gap-1 font-semibold">
+          <Check className="size-3.5" strokeWidth={2.75} aria-hidden="true" />
+          All ready
+        </span>
+        <span aria-hidden="true">·</span>
+        <span>
+          {ready} of {total} ready
+        </span>
+      </p>
+    )
+  }
+
+  return (
+    <p className="text-muted-foreground mt-0.5 text-sm font-medium">
+      <span className="text-navy font-semibold">{missing} missing</span> · {ready} of {total} ready
+    </p>
+  )
+}
+
+function StepDocumentsContent({ step }: { step: DocumentStep }) {
+  const num = Number(step.number)
+  const sharedSource = getSharedSource(step.requirements)
+  const { standard, someBusinesses } = partitionDocuments(step.requirements)
+
+  // Pin initial prepared ids for this visit so checking a missing doc keeps it under the user's finger
+  // instead of vanishing into the closed Ready fold mid-tap (spatial memory).
+  const [initialPreparedIds] = useState<ReadonlySet<string>>(
+    () => new Set(standard.filter((r) => r.isPrepared).map((r) => r.id)),
+  )
+
+  const missingOnArrival = standard.filter((r) => !initialPreparedIds.has(r.id))
+  const readyOnArrival = standard.filter((r) => initialPreparedIds.has(r.id))
+
+  // A step with nothing missing shows the ready docs directly, no Ready fold.
+  const directDocs = missingOnArrival.length > 0 ? missingOnArrival : readyOnArrival
+  const foldedReadyDocs = missingOnArrival.length > 0 ? readyOnArrival : []
+
+  return (
+    <div>
+      {directDocs.length > 0 && (
+        <ul className="flex list-none flex-col">
+          {directDocs.map((req) => (
+            <DocumentsPageRow key={req.id} req={req} hideSource={sharedSource !== null} />
+          ))}
+        </ul>
+      )}
+
+      {foldedReadyDocs.length > 0 && (
+        <DocumentFold
+          label="Ready"
+          count={foldedReadyDocs.length}
+          className={directDocs.length > 0 ? 'mt-1.5' : 'border-t-0'}
+        >
+          <ul className="flex list-none flex-col">
+            {foldedReadyDocs.map((req) => (
+              <DocumentsPageRow key={req.id} req={req} hideSource={sharedSource !== null} />
+            ))}
+          </ul>
+        </DocumentFold>
+      )}
+
+      {someBusinesses.length > 0 && (
+        <DocumentFold
+          label="Only for some businesses"
+          count={someBusinesses.length}
+          className={directDocs.length > 0 || foldedReadyDocs.length > 0 ? 'mt-1' : 'border-t-0'}
+        >
+          <ul className="flex list-none flex-col">
+            {someBusinesses.map((req) => (
+              <DocumentsPageRow key={req.id} req={req} hideSource={sharedSource !== null} />
+            ))}
+          </ul>
+        </DocumentFold>
+      )}
+
+      {sharedSource && <SharedSource source={sharedSource} className="mt-2" />}
+
+      <Link
+        to={`/roadmap/steps/${num}`}
+        className="bg-brand hover:bg-brand-dark focus-visible:ring-brand mt-3.5 inline-flex min-h-11 items-center gap-1.5 rounded-full px-5 text-sm font-semibold text-white shadow-xs transition-[transform,background-color] duration-150 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.98] motion-reduce:transition-none"
+      >
+        Open step {num}
+        <ArrowRight className="size-4" aria-hidden="true" />
+      </Link>
+    </div>
+  )
+}
+
+function ComingUpRow({ step }: { step: DocumentStep }) {
+  const [open, setOpen] = useState(false)
+  const panelId = useId()
+  const reducedMotion = useReducedMotion()
+  const num = Number(step.number)
+  const { missing, total } = computeStepDocumentCounts(step.requirements)
+  const statusText = total === 0 ? 'Optional' : missing === 0 ? 'All ready' : `${missing} missing`
+
+  return (
+    <div>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((current) => !current)}
+        className="hover:bg-brand/5 focus-visible:ring-brand flex min-h-14 w-full cursor-pointer items-center gap-3 px-4 py-3 text-left transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:outline-none md:px-5"
+      >
+        <span className="bg-cream-deep text-navy grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold tabular-nums">
+          {num}
+        </span>
+        <span className="text-navy min-w-0 flex-1 text-sm font-semibold leading-snug break-words sm:text-base">
+          {step.name}
+        </span>
+        <span className="text-muted-foreground shrink-0 text-xs font-medium whitespace-nowrap tabular-nums">
+          {statusText}
+        </span>
+        <motion.span
+          initial={false}
+          animate={{ rotate: open ? 90 : 0 }}
+          transition={
+            reducedMotion
+              ? { duration: 0 }
+              : { type: 'spring', bounce: 0, duration: 0.3 }
+          }
+          className="text-muted-foreground inline-flex shrink-0 items-center justify-center"
+          aria-hidden="true"
+        >
+          <ChevronRight className="size-4" />
+        </motion.span>
+      </button>
+
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            id={panelId}
+            initial={reducedMotion ? false : { height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={
+              reducedMotion
+                ? { opacity: 0, transition: { duration: 0 } }
+                : { height: 0, opacity: 0 }
+            }
+            transition={
+              reducedMotion
+                ? { duration: 0 }
+                : { type: 'spring', bounce: 0, duration: 0.32 }
+            }
+            className="overflow-hidden"
+          >
+            <div className="px-4 pb-4 pt-1 md:px-5 md:pb-5">
+              <div className="mb-2.5">
+                <StepSubtitle step={step} />
+              </div>
+              <StepDocumentsContent step={step} />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
+function DoneStepRow({ step }: { step: DocumentStep }) {
+  const [open, setOpen] = useState(false)
+  const panelId = useId()
+  const reducedMotion = useReducedMotion()
+  const num = Number(step.number)
+  const { ready, total } = computeStepDocumentCounts(step.requirements)
+
+  return (
+    <div>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((current) => !current)}
+        className="hover:bg-navy/5 focus-visible:ring-brand -mx-2 flex min-h-11 w-[calc(100%+1rem)] cursor-pointer items-center gap-2.5 rounded-xl px-2 py-2.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+      >
+        <span className="sr-only">
+          Step {num}, {step.name}, done, {ready} of {total} ready
+        </span>
+        <Check className="text-brand size-4 shrink-0" strokeWidth={2.75} aria-hidden="true" />
+        <span className="text-navy min-w-0 flex-1 truncate text-sm font-medium" aria-hidden="true">
+          Step {num} {step.name}
+        </span>
+        <span
+          className="text-muted-foreground shrink-0 text-xs font-medium whitespace-nowrap tabular-nums"
+          aria-hidden="true"
+        >
+          {ready} of {total}
+        </span>
+        <motion.span
+          initial={false}
+          animate={{ rotate: open ? 90 : 0 }}
+          transition={
+            reducedMotion
+              ? { duration: 0 }
+              : { type: 'spring', bounce: 0, duration: 0.3 }
+          }
+          className="text-muted-foreground inline-flex shrink-0 items-center justify-center"
+          aria-hidden="true"
+        >
+          <ChevronRight className="size-4" />
+        </motion.span>
+      </button>
+
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            id={panelId}
+            initial={reducedMotion ? false : { height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={
+              reducedMotion
+                ? { opacity: 0, transition: { duration: 0 } }
+                : { height: 0, opacity: 0 }
+            }
+            transition={
+              reducedMotion
+                ? { duration: 0 }
+                : { type: 'spring', bounce: 0, duration: 0.32 }
+            }
+            className="overflow-hidden"
+          >
+            <div className="border-border/80 mt-1 mb-3 rounded-xl border bg-white p-4">
+              <div className="mb-2.5">
+                <StepSubtitle step={step} />
+              </div>
+              <StepDocumentsContent step={step} />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
+function DocumentsView({ docs }: { docs: Documents }) {
+  // Pin which steps were already Completed when the user opened the page so a step never jumps
+  // out from under their finger during a visit.
+  const [initialDoneStepNumbers] = useState<ReadonlySet<number>>(
+    () => new Set(docs.steps.filter((s) => s.status === 'Completed').map((s) => Number(s.number))),
+  )
+
+  const summary = computeDocumentsSummary(docs.steps)
+  const doneSteps = docs.steps.filter((s) => initialDoneStepNumbers.has(Number(s.number)))
+  const remainingSteps = docs.steps.filter((s) => !initialDoneStepNumbers.has(Number(s.number)))
+  const nextStep = remainingSteps[0] ?? null
+  const comingUpSteps = remainingSteps.slice(1)
+
+  return (
+    <div className="bg-cream min-h-[calc(100svh-4rem)] px-4 py-3 pb-12 md:px-8 md:py-6 md:pb-16">
+      <div className="mx-auto max-w-2xl">
+        <Link
+          to="/roadmap"
+          className="text-brand hover:bg-brand/10 -ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-sm font-semibold transition-colors"
+        >
+          <ArrowLeft className="size-4.5" aria-hidden="true" />
+          My roadmap
+        </Link>
+
+        <h1 className="text-navy mt-1 text-2xl font-extrabold tracking-tight break-words md:text-3xl">
+          All documents
+        </h1>
+
+        {/* Summary card: flat white, gold progress bar is the only gold on screen */}
+        <section className="border-border/80 mt-3 rounded-2xl border bg-white px-4 py-3.5 md:px-5 md:py-4">
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="text-navy text-base font-bold">
+              {summary.ready} of {summary.total} ready
+            </span>
+            <span className="text-navy text-base font-extrabold tabular-nums">
+              {summary.percent}%
+            </span>
+          </div>
+          <div
+            className="bg-cream-deep mt-2.5 h-2.5 overflow-hidden rounded-full"
+            role="progressbar"
+            aria-label="Documents ready"
+            aria-valuemin={0}
+            aria-valuemax={summary.total}
+            aria-valuenow={summary.ready}
+            aria-valuetext={`${summary.ready} of ${summary.total} documents ready`}
+          >
+            <div
+              className="bg-gold h-full rounded-full transition-[width] duration-300 ease-out motion-reduce:transition-none"
+              style={{ width: `${summary.percent}%` }}
+            />
+          </div>
+          {summary.uncheckedSomeBusinesses > 0 && (
+            <p className="text-muted-foreground mt-2 text-xs font-medium">
+              +{summary.uncheckedSomeBusinesses} only for some businesses
+            </p>
+          )}
+        </section>
+
+        {/* Next card: the only raised (white, shadow) card on screen */}
+        {nextStep && (
+          <section className="mt-6" aria-labelledby="documents-next-heading">
+            <h2
+              id="documents-next-heading"
+              className="text-muted-foreground mb-2 text-xs font-bold tracking-wider uppercase"
+            >
+              Next
+            </h2>
+            <div className="ring-border/70 rounded-2xl bg-white p-4 shadow-md shadow-navy/8 ring-1 md:p-6">
+              <div className="mb-3 flex items-start gap-3">
+                <span className="bg-brand mt-0.5 grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold text-white tabular-nums">
+                  {Number(nextStep.number)}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-navy text-lg font-bold leading-snug break-words">
+                    {nextStep.name}
+                  </h3>
+                  <StepSubtitle step={nextStep} />
+                </div>
+              </div>
+              <StepDocumentsContent step={nextStep} />
+            </div>
+          </section>
+        )}
+
+        {/* Placed below the Next card so a new guest sees summary + Next missing docs on the first 360px screen */}
+        {nextStep && (
+          <div className="mt-6 empty:hidden">
+            <GuestBanner />
+          </div>
+        )}
+
+        {/* Coming up: one flat white card, rows split by hairlines */}
+        {comingUpSteps.length > 0 && (
+          <section className="mt-7" aria-labelledby="documents-coming-up-heading">
+            <h2
+              id="documents-coming-up-heading"
+              className="text-muted-foreground mb-2.5 text-xs font-bold tracking-wider uppercase"
+            >
+              Coming up
+            </h2>
+            <div className="border-border/80 divide-border/70 divide-y overflow-hidden rounded-2xl border bg-white">
+              {comingUpSteps.map((step) => (
+                <ComingUpRow key={Number(step.number)} step={step} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Done: plain rows on the cream page background */}
+        {doneSteps.length > 0 && (
+          <section className="mt-7" aria-labelledby="documents-done-heading">
+            <h2
+              id="documents-done-heading"
+              className="text-muted-foreground mb-1.5 text-xs font-bold tracking-wider uppercase"
+            >
+              Done
+            </h2>
+            <div className="divide-border/60 divide-y">
+              {doneSteps.map((step) => (
+                <DoneStepRow key={Number(step.number)} step={step} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* When every step is done, Done rows sit directly under the summary and GuestBanner sits below */}
+        {!nextStep && (
+          <div className="mt-6 empty:hidden">
+            <GuestBanner />
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
 export function DocumentsPage() {
   const { data: docs, isPending, isError, refetch } = useDocuments()
 
@@ -62,7 +453,6 @@ export function DocumentsPage() {
   }
 
   const total = Number(docs.totalCount)
-  const prepared = Number(docs.preparedCount)
 
   if (total === 0) {
     return (
@@ -76,108 +466,5 @@ export function DocumentsPage() {
     )
   }
 
-  return (
-    <div className="bg-cream min-h-[calc(100svh-4rem)] px-6 py-4 md:px-8 md:py-6">
-      <div className="mx-auto flex max-w-3xl flex-col gap-4">
-        <Link
-          to="/roadmap"
-          className="text-brand hover:bg-brand/10 -ml-2 inline-flex min-h-[44px] items-center gap-1.5 self-start rounded-full px-2 text-sm font-semibold"
-        >
-          <ArrowLeft className="size-4.5" />
-          My roadmap
-        </Link>
-
-        <GuestBanner />
-
-        <div>
-          <h1 className="text-navy text-3xl font-extrabold break-words md:text-4xl">All documents to bring</h1>
-          <p className="text-muted-foreground mt-2 text-base md:text-lg">Tick each one when you have it ready.</p>
-        </div>
-
-        <section className="rounded-xl border bg-white p-4 shadow-xs md:px-6 md:py-5">
-          <b className="text-navy mb-2.5 block font-bold">{prepared} of {total} ready</b>
-          <div
-            className="bg-cream-deep h-3 overflow-hidden rounded-full"
-            role="progressbar"
-            aria-label="Documents ready"
-            aria-valuemin={0}
-            aria-valuemax={total}
-            aria-valuenow={prepared}
-            aria-valuetext={`${prepared} of ${total} documents ready`}
-          >
-            <div
-              className="bg-gold h-full rounded-full transition-[width]"
-              style={{ width: `${(prepared / total) * 100}%` }}
-            />
-          </div>
-          <p className="text-navy mt-2.5 flex items-center gap-1.5 text-sm font-semibold">
-            <TriangleAlert className="size-4 shrink-0 text-amber-600" aria-hidden="true" />
-            Some items may not apply to you.
-          </p>
-        </section>
-
-        {docs.steps.map((step) => {
-          const num = Number(step.number)
-          const ready = step.requirements.filter((r) => r.isPrepared).length
-          const sharedSource = getSharedSource(step.requirements)
-          const { standard, someBusinesses } = partitionDocuments(step.requirements)
-          return (
-            <section key={num} className="border-border rounded-2xl border bg-white p-4 shadow-sm md:p-6">
-              <div className="mb-2 flex items-start gap-3">
-                <div className="min-w-0 flex-1">
-                  <span className="bg-gold text-navy inline-block rounded-full px-2.5 py-0.5 text-xs font-bold">
-                    Step {num}
-                  </span>
-                  <h2 className="text-navy mt-3 mb-1.5 text-lg font-bold leading-snug break-words">{step.name}</h2>
-                  {step.status === 'Completed' && (
-                    <span className="bg-gold text-navy inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold">
-                      <Check className="size-3" strokeWidth={3} aria-hidden="true" />
-                      Done
-                    </span>
-                  )}
-                  {step.status === 'InProgress' && (
-                    <span className="bg-brand/10 text-brand inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold">
-                      <span className="border-brand/25 border-t-brand border-r-brand size-3 rotate-45 rounded-full border-2" aria-hidden="true" />
-                      In progress
-                    </span>
-                  )}
-                </div>
-                <span className="text-brand shrink-0 pt-0.5 text-sm font-bold whitespace-nowrap">
-                  {ready} of {step.requirements.length} ready
-                </span>
-              </div>
-              {sharedSource && <SharedSource source={sharedSource} className="mb-2" />}
-              {standard.length > 0 && (
-                <ul className="flex list-none flex-col">
-                  {standard.map((req) => (
-                    <DocumentsPageRow key={req.id} req={req} hideSource={sharedSource !== null} />
-                  ))}
-                </ul>
-              )}
-              {someBusinesses.length > 0 && (
-                <DocumentFold
-                  label="Only for some businesses"
-                  count={someBusinesses.length}
-                  className={standard.length > 0 ? 'mt-2' : 'border-t-0'}
-                >
-                  <ul className="flex list-none flex-col">
-                    {someBusinesses.map((req) => (
-                      <DocumentsPageRow key={req.id} req={req} hideSource={sharedSource !== null} />
-                    ))}
-                  </ul>
-                </DocumentFold>
-              )}
-              <Link
-                to={`/roadmap/steps/${num}`}
-                className="bg-brand hover:bg-brand-dark focus-visible:ring-brand mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-full px-5 font-semibold text-white shadow-sm transition-[transform,background-color,box-shadow] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-0.5 hover:shadow-md focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:translate-y-0 active:scale-95 motion-reduce:transition-none"
-              >
-                Open step {num}
-                <ArrowRight className="size-4" aria-hidden="true" />
-              </Link>
-            </section>
-          )
-        })}
-      </div>
-    </div>
-  )
+  return <DocumentsView docs={docs} />
 }

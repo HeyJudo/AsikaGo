@@ -43,3 +43,62 @@ export function getSharedSource(
   )
   return allMatch ? first : null
 }
+
+export interface StepDocumentCounts {
+  ready: number
+  total: number
+  missing: number
+  uncheckedSomeBusinesses: number
+}
+
+// D28: total leaves out unchecked "Only for some businesses" docs; checked ones count in both ready and total.
+export function computeStepDocumentCounts(
+  requirements: readonly Pick<Requirement, 'name' | 'isPrepared'>[],
+): StepDocumentCounts {
+  let standardTotal = 0
+  let standardReady = 0
+  let checkedSomeBusinesses = 0
+  let uncheckedSomeBusinesses = 0
+
+  for (const req of requirements) {
+    if (isSomeBusinessesDoc(req)) {
+      if (req.isPrepared) checkedSomeBusinesses += 1
+      else uncheckedSomeBusinesses += 1
+    } else {
+      standardTotal += 1
+      if (req.isPrepared) standardReady += 1
+    }
+  }
+
+  const total = standardTotal + checkedSomeBusinesses
+  const ready = standardReady + checkedSomeBusinesses
+  const missing = standardTotal - standardReady
+
+  return { ready, total, missing, uncheckedSomeBusinesses }
+}
+
+export interface DocumentsSummaryCounts {
+  ready: number
+  total: number
+  percent: number
+  uncheckedSomeBusinesses: number
+}
+
+export function computeDocumentsSummary(
+  steps: readonly { requirements: readonly Pick<Requirement, 'name' | 'isPrepared'>[] }[],
+): DocumentsSummaryCounts {
+  let ready = 0
+  let total = 0
+  let uncheckedSomeBusinesses = 0
+
+  for (const step of steps) {
+    const counts = computeStepDocumentCounts(step.requirements)
+    ready += counts.ready
+    total += counts.total
+    uncheckedSomeBusinesses += counts.uncheckedSomeBusinesses
+  }
+
+  const percent = total === 0 ? 0 : Math.floor((ready / total) * 100)
+
+  return { ready, total, percent, uncheckedSomeBusinesses }
+}
