@@ -57,7 +57,7 @@ export function DocumentRow({
                   : requirement.isPrepared
                     ? {
                         clipPath: { duration: 0.22, ease: [0.22, 1, 0.36, 1] },
-                        scale: { type: 'spring', bounce: 0.18, duration: 0.28 },
+                        scale: { type: 'spring', bounce: 0, duration: 0.28 },
                         opacity: { duration: 0.12 },
                       }
                     : { duration: 0.1, ease: 'easeOut' }
@@ -92,7 +92,7 @@ export function DocumentRow({
               <button
                 type="button"
                 aria-label={`Source for ${requirement.name}`}
-                className="text-muted-foreground hover:bg-brand/10 hover:text-brand focus-visible:ring-brand -mr-2 inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-[transform,background-color,color] duration-100 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-90 motion-reduce:transition-none"
+                className="text-muted-foreground hover:bg-brand/10 hover:text-brand focus-visible:ring-brand -mr-2 inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-[transform,background-color,color] duration-100 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-90 motion-reduce:transition-none motion-reduce:active:scale-100"
               >
                 <Info className="size-4" aria-hidden="true" />
               </button>
@@ -165,123 +165,6 @@ export function SharedSource({
   )
 }
 
-export function StepReadyBadge({
-  ready,
-  total,
-  className,
-}: {
-  ready: number
-  total: number
-  className?: string
-}) {
-  const reducedMotion = useReducedMotion()
-  const allReady = total > 0 && ready >= total
-
-  return (
-    <motion.span
-      initial={false}
-      animate={{ scale: allReady && !reducedMotion ? [1, 1.05, 1] : 1 }}
-      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-      className={cn(
-        'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap tabular-nums transition-colors duration-200',
-        allReady
-          ? 'border-gold/70 bg-gold/25 text-navy border'
-          : ready > 0
-            ? 'bg-brand/10 text-brand'
-            : 'bg-cream-deep text-muted-foreground',
-        className,
-      )}
-    >
-      {allReady && (
-        <motion.span
-          initial={reducedMotion ? false : { scale: 0.4, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={reducedMotion ? { duration: 0 } : SNAPPY_SPRING}
-          className="inline-flex shrink-0"
-          aria-hidden="true"
-        >
-          <Check className="size-3.5 shrink-0" strokeWidth={3} aria-hidden="true" />
-        </motion.span>
-      )}
-      {ready} of {total} ready
-    </motion.span>
-  )
-}
-
-const MAX_SEGMENTS = 12
-
-export function StepReadyBar({
-  ready,
-  total,
-  className,
-}: {
-  ready: number
-  total: number
-  className?: string
-}) {
-  const reducedMotion = useReducedMotion()
-
-  if (total <= 0) return null
-
-  const clampedReady = Math.max(0, Math.min(ready, total))
-  const ratio = clampedReady / total
-
-  if (total > MAX_SEGMENTS) {
-    return (
-      <div
-        className={cn('bg-cream-deep h-2 overflow-hidden rounded-full', className)}
-        role="progressbar"
-        aria-label="Documents ready for this step"
-        aria-valuemin={0}
-        aria-valuemax={total}
-        aria-valuenow={clampedReady}
-        aria-valuetext={`${clampedReady} of ${total} documents ready`}
-      >
-        <motion.div
-          initial={false}
-          animate={{ scaleX: ratio }}
-          transition={reducedMotion ? { duration: 0 } : { type: 'spring', bounce: 0, duration: 0.38 }}
-          className="bg-gold h-full w-full origin-left rounded-full"
-        />
-      </div>
-    )
-  }
-
-  return (
-    <div
-      className={cn('flex gap-1.5', className)}
-      role="progressbar"
-      aria-label="Documents ready for this step"
-      aria-valuemin={0}
-      aria-valuemax={total}
-      aria-valuenow={clampedReady}
-      aria-valuetext={`${clampedReady} of ${total} documents ready`}
-    >
-      {Array.from({ length: total }, (_, index) => {
-        const filled = index < clampedReady
-        return (
-          <span
-            key={index}
-            data-segment={filled ? 'filled' : 'empty'}
-            className="bg-cream-deep h-2 flex-1 overflow-hidden rounded-full"
-          >
-            <motion.span
-              initial={false}
-              animate={{ scaleX: filled ? 1 : 0 }}
-              transition={
-                reducedMotion
-                  ? { duration: 0 }
-                  : { type: 'spring', bounce: 0, duration: 0.28 }
-              }
-              className="bg-gold block h-full w-full origin-left rounded-full"
-            />
-          </span>
-        )
-      })}
-    </div>
-  )
-}
-
 export interface DocumentFoldProps {
   label: string
   count: number
@@ -308,7 +191,7 @@ export function DocumentFold({
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((current) => !current)}
-        className="text-muted-foreground hover:text-navy hover:bg-brand/5 focus-visible:ring-brand -mx-2 flex min-h-11 w-[calc(100%+1rem)] cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-2 text-left text-sm font-semibold transition-[transform,background-color,color] duration-100 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.99] motion-reduce:transition-none"
+        className="text-muted-foreground hover:text-navy hover:bg-brand/5 focus-visible:ring-brand -mx-2 flex min-h-11 w-[calc(100%+1rem)] cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-2 text-left text-sm font-semibold transition-[transform,background-color,color] duration-100 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.99] motion-reduce:transition-none motion-reduce:active:scale-100"
       >
         <span className="min-w-0 break-words">
           {label} ({count})
