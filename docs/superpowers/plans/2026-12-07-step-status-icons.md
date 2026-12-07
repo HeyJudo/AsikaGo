@@ -33,7 +33,15 @@
 
 ---
 
-### Task 0: Icon mockup (GPT-6.2 Sol, before any code)
+### Picks from the mockup (done, Dec 7)
+
+- **Step icons: all 12 use animate-ui Lucide**, as in the Task 1 table. Jiggicons is not used for steps.
+- **Done:** Jiggicons `saved` (outline), with sound. **Next:** Lucide `arrow-right`. **May not apply:** Lucide `info`. The free set has no match for Next or May not apply.
+- **Clash check passed:** Jiggicons outline and Lucide at stroke 1.5 read as one family.
+- **Jude's rule: the icons must feel lively and the motion must make sense.** Each step icon gets a motion that fits its meaning, not one generic wiggle. Examples: the flame flickers, the map unfolds, the receipt prints down, the wallet opens, the badge check draws its check, the house door opens, the store awning drops. Use animate-ui's named animation where one fits. If animate-ui has no animated version of an icon, build a short `motion` animation for that Lucide icon in the same style. Spring, under 600 ms, plays on tap (and hover on desktop), no loops, off under reduced motion.
+- Free Jiggicons names (for reference): see `https://cdn.jsdelivr.net/npm/jiggicons@0.1.3/icons.json`.
+
+### Task 0: Icon mockup (GPT-6.2 Sol, before any code). Done.
 
 **Files:**
 - Create: `<scratchpad>/icons-mockup.html` (not committed)
