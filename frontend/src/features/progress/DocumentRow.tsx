@@ -7,6 +7,9 @@ import { formatCheckedDate } from '@/features/progress/documentHelpers'
 import type { Requirement } from '@/lib/queries'
 import { cn } from '@/lib/utils'
 
+const SMOOTH_SPRING = { type: 'spring' as const, bounce: 0, duration: 0.34 }
+const SNAPPY_SPRING = { type: 'spring' as const, bounce: 0, duration: 0.24 }
+
 export interface DocumentRowProps {
   requirement: Requirement
   onToggle: (isPrepared: boolean) => void
@@ -31,8 +34,8 @@ export function DocumentRow({
   return (
     <li className="border-border/70 min-w-0 border-t py-1 first:border-t-0 first:pt-0 last:pb-0">
       <div className="flex items-start gap-1">
-        <label className="hover:bg-brand/5 active:bg-brand/10 -ml-2.5 flex min-h-11 min-w-0 flex-1 cursor-pointer items-start gap-0.5 rounded-lg transition-colors">
-          <span className="relative grid shrink-0 place-items-center self-start">
+        <label className="group/check hover:bg-brand/5 active:bg-brand/10 -ml-2.5 flex min-h-11 min-w-0 flex-1 cursor-pointer items-start gap-0.5 rounded-lg transition-colors duration-100">
+          <span className="relative grid shrink-0 place-items-center self-start transition-transform duration-100 ease-out group-active/check:scale-90 motion-reduce:transition-none motion-reduce:group-active/check:scale-100">
             <input
               type="checkbox"
               checked={requirement.isPrepared}
@@ -44,15 +47,20 @@ export function DocumentRow({
             <motion.span
               initial={false}
               animate={{
-                scale: requirement.isPrepared ? 1 : 0.45,
                 opacity: requirement.isPrepared ? 1 : 0,
+                scale: requirement.isPrepared ? 1 : 0.72,
+                clipPath: requirement.isPrepared ? 'inset(0 0% 0 0)' : 'inset(0 100% 0 0)',
               }}
               transition={
                 reducedMotion
                   ? { duration: 0 }
                   : requirement.isPrepared
-                    ? { type: 'spring', bounce: 0.2, duration: 0.26 }
-                    : { duration: 0.1 }
+                    ? {
+                        clipPath: { duration: 0.22, ease: [0.22, 1, 0.36, 1] },
+                        scale: { type: 'spring', bounce: 0.18, duration: 0.28 },
+                        opacity: { duration: 0.12 },
+                      }
+                    : { duration: 0.1, ease: 'easeOut' }
               }
               className="pointer-events-none absolute grid place-items-center"
               aria-hidden="true"
@@ -84,28 +92,38 @@ export function DocumentRow({
               <button
                 type="button"
                 aria-label={`Source for ${requirement.name}`}
-                className="text-muted-foreground hover:bg-brand/10 hover:text-brand focus-visible:ring-brand -mr-2 inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-95"
+                className="text-muted-foreground hover:bg-brand/10 hover:text-brand focus-visible:ring-brand -mr-2 inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-[transform,background-color,color] duration-100 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-90 motion-reduce:transition-none"
               >
                 <Info className="size-4" aria-hidden="true" />
               </button>
             </PopoverTrigger>
-            <PopoverContent align="end">
-              <p className="text-navy text-sm font-semibold leading-snug break-words">
-                {requirement.source.name}
-              </p>
-              <p className="text-muted-foreground mt-1 text-xs">
-                Checked {formatCheckedDate(requirement.source.dateVerified)}
-              </p>
-              <a
-                href={requirement.source.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-brand hover:text-brand-dark mt-1 -ml-1 inline-flex min-h-11 items-center gap-1.5 rounded-md px-1 text-sm font-semibold underline underline-offset-2"
+            <PopoverContent
+              align="end"
+              className="border-0 bg-transparent p-0 shadow-none data-[state=open]:animate-none data-[state=closed]:animate-none"
+            >
+              <motion.div
+                initial={reducedMotion ? false : { opacity: 0, scale: 0.94, y: -4 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                transition={reducedMotion ? { duration: 0 } : SNAPPY_SPRING}
+                className="bg-popover text-popover-foreground border-border origin-top-right rounded-xl border p-3.5 shadow-lg"
               >
-                View official source
-                <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
-                <span className="sr-only"> (opens in a new tab)</span>
-              </a>
+                <p className="text-navy text-sm font-semibold leading-snug break-words">
+                  {requirement.source.name}
+                </p>
+                <p className="text-muted-foreground mt-1 text-xs">
+                  Checked {formatCheckedDate(requirement.source.dateVerified)}
+                </p>
+                <a
+                  href={requirement.source.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-brand hover:text-brand-dark mt-1 -ml-1 inline-flex min-h-11 items-center gap-1.5 rounded-md px-1 text-sm font-semibold underline underline-offset-2"
+                >
+                  View official source
+                  <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </motion.div>
             </PopoverContent>
           </Popover>
         )}
@@ -156,10 +174,14 @@ export function StepReadyBadge({
   total: number
   className?: string
 }) {
+  const reducedMotion = useReducedMotion()
   const allReady = total > 0 && ready >= total
 
   return (
-    <span
+    <motion.span
+      initial={false}
+      animate={{ scale: allReady && !reducedMotion ? [1, 1.05, 1] : 1 }}
+      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
         'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap tabular-nums transition-colors duration-200',
         allReady
@@ -170,9 +192,19 @@ export function StepReadyBadge({
         className,
       )}
     >
-      {allReady && <Check className="size-3.5 shrink-0" strokeWidth={3} aria-hidden="true" />}
+      {allReady && (
+        <motion.span
+          initial={reducedMotion ? false : { scale: 0.4, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={reducedMotion ? { duration: 0 } : SNAPPY_SPRING}
+          className="inline-flex shrink-0"
+          aria-hidden="true"
+        >
+          <Check className="size-3.5 shrink-0" strokeWidth={3} aria-hidden="true" />
+        </motion.span>
+      )}
       {ready} of {total} ready
-    </span>
+    </motion.span>
   )
 }
 
@@ -192,7 +224,7 @@ export function StepReadyBar({
   if (total <= 0) return null
 
   const clampedReady = Math.max(0, Math.min(ready, total))
-  const percent = (clampedReady / total) * 100
+  const ratio = clampedReady / total
 
   if (total > MAX_SEGMENTS) {
     return (
@@ -205,9 +237,11 @@ export function StepReadyBar({
         aria-valuenow={clampedReady}
         aria-valuetext={`${clampedReady} of ${total} documents ready`}
       >
-        <div
-          className="bg-gold h-full rounded-full transition-[width] duration-300 ease-out motion-reduce:transition-none"
-          style={{ width: `${percent}%` }}
+        <motion.div
+          initial={false}
+          animate={{ scaleX: ratio }}
+          transition={reducedMotion ? { duration: 0 } : { type: 'spring', bounce: 0, duration: 0.38 }}
+          className="bg-gold h-full w-full origin-left rounded-full"
         />
       </div>
     )
@@ -274,7 +308,7 @@ export function DocumentFold({
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((current) => !current)}
-        className="text-muted-foreground hover:text-navy hover:bg-brand/5 focus-visible:ring-brand -mx-2 flex min-h-11 w-[calc(100%+1rem)] cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-2 text-left text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+        className="text-muted-foreground hover:text-navy hover:bg-brand/5 focus-visible:ring-brand -mx-2 flex min-h-11 w-[calc(100%+1rem)] cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-2 text-left text-sm font-semibold transition-[transform,background-color,color] duration-100 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.99] motion-reduce:transition-none"
       >
         <span className="min-w-0 break-words">
           {label} ({count})
@@ -282,11 +316,7 @@ export function DocumentFold({
         <motion.span
           initial={false}
           animate={{ rotate: open ? 180 : 0 }}
-          transition={
-            reducedMotion
-              ? { duration: 0 }
-              : { type: 'spring', bounce: 0, duration: 0.3 }
-          }
+          transition={reducedMotion ? { duration: 0 } : SMOOTH_SPRING}
           className="inline-flex shrink-0 items-center justify-center"
           aria-hidden="true"
         >
@@ -305,14 +335,18 @@ export function DocumentFold({
                 ? { opacity: 0, transition: { duration: 0 } }
                 : { height: 0, opacity: 0 }
             }
-            transition={
-              reducedMotion
-                ? { duration: 0 }
-                : { type: 'spring', bounce: 0, duration: 0.32 }
-            }
+            transition={reducedMotion ? { duration: 0 } : SMOOTH_SPRING}
             className="overflow-hidden"
           >
-            <div className="pt-1">{children}</div>
+            <motion.div
+              initial={reducedMotion ? false : { y: -8 }}
+              animate={{ y: 0 }}
+              exit={reducedMotion ? undefined : { y: -6 }}
+              transition={reducedMotion ? { duration: 0 } : SMOOTH_SPRING}
+              className="pt-1"
+            >
+              {children}
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
