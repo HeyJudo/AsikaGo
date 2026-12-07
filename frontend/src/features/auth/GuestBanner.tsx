@@ -16,12 +16,16 @@ export function GuestBanner() {
   return (
     <div className="flex flex-col gap-2">
       {/* One line at 360 px: the border hugs the button, so the banner is never taller than it. */}
-      <div className="border-brand/30 bg-brand/5 flex items-center justify-between gap-3 rounded-full border pl-4">
-        <p className="text-navy min-w-0 text-sm leading-tight font-semibold">
-          <span className="md:hidden">Don't lose your progress.</span>
+      <div className="border-brand/30 bg-brand/5 flex items-center justify-between gap-2 rounded-full border pl-3 md:gap-3 md:pl-4">
+        <p className="text-navy min-w-0 truncate text-xs leading-tight font-semibold md:text-sm">
+          <span className="md:hidden">Keep your progress.</span>
           <span className="hidden md:inline">Save your progress with Google so you don't lose it.</span>
         </p>
-        <GoogleButton className="w-auto shrink-0 px-4" onClick={() => void link()} disabled={pending}>
+        <GoogleButton
+          className="w-auto shrink-0 gap-2 px-3 text-xs whitespace-nowrap md:gap-3 md:px-4 md:text-sm"
+          onClick={() => void link()}
+          disabled={pending}
+        >
           Save with Google
         </GoogleButton>
       </div>

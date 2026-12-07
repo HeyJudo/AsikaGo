@@ -88,8 +88,16 @@ test('guests see the shared text on the roadmap', () => {
 
 test('guests see a short line on mobile and the full sentence from md up', () => {
   const html = render('/roadmap', true, pages()['/roadmap'])
-  assert.match(html, /<span class="md:hidden">Don&#x27;t lose your progress\.<\/span>/)
+  assert.match(html, /<span class="md:hidden">Keep your progress\.<\/span>/)
   assert.match(html, /<span class="hidden md:inline">Save your progress with Google so you don&#x27;t lose it\.<\/span>/)
+
+  const bannerHtml = render('/roadmap', true, createElement(mods.GuestBanner))
+  const pClasses = bannerHtml.match(/<p\b[^>]*\bclass="([^"]*)"/)?.[1].split(/\s+/) ?? []
+  const buttonClasses = bannerHtml.match(/<button\b[^>]*\bclass="([^"]*)"/)?.[1].split(/\s+/) ?? []
+  assert.ok(pClasses.includes('truncate'), `expected <p> to include truncate, got: ${pClasses.join(' ')}`)
+  assert.ok(buttonClasses.includes('w-auto'), `expected button to include w-auto, got: ${buttonClasses.join(' ')}`)
+  assert.ok(buttonClasses.includes('shrink-0'), `expected button to include shrink-0, got: ${buttonClasses.join(' ')}`)
+  assert.ok(!buttonClasses.includes('w-full'), `expected button not to include w-full, got: ${buttonClasses.join(' ')}`)
 })
 
 test('Google users see no banner on any of the four pages', () => {
