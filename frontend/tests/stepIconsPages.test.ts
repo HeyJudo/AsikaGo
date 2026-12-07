@@ -19,6 +19,7 @@ before(async () => {
     AuthContext: (await load('/src/app/AuthProvider.tsx')).AuthContext,
     Roadmap: (await load('/src/features/roadmap/RoadmapPage.tsx')).RoadmapPage,
     Step: stepMod.StepDetailPage,
+    Documents: (await load('/src/features/progress/DocumentsPage.tsx')).DocumentsPage,
     onMarkDone: stepMod.onMarkDone,
   }
 })
@@ -93,6 +94,20 @@ function client() {
       { id: 'req-1', name: 'Valid government ID', description: null, appliesTo: null, source: null, isPrepared: true },
     ],
     offices: [],
+  })
+  c.setQueryData(['roadmap-documents'], {
+    totalCount: 2,
+    preparedCount: 1,
+    steps: [
+      {
+        number: 1,
+        name: 'DTI Business Name Registration',
+        status: 'Completed',
+        requirements: [
+          { id: 'req-1', name: 'Valid government ID', description: null, appliesTo: null, source: null, isPrepared: true },
+        ],
+      },
+    ],
   })
   return c
 }
@@ -177,4 +192,14 @@ test('mark as not done does not buzz', () => {
     update: (v: boolean) => callsTrue.push(`update:${v}`),
   })
   assert.deepEqual(callsTrue, ['play', 'buzz', 'update:true'])
+})
+
+test('documents page uses consistent status icons for done and may not apply', () => {
+  const html = render('/roadmap/documents', createElement(mods.Documents))
+  assert.doesNotMatch(html, /lucide-triangle-alert/)
+  assert.match(
+    html,
+    /<svg[^>]*stroke-width="1\.5"[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/svg>Some items may not apply to you\./,
+  )
+  assert.match(html, /data-jiggicon="saved"[\s\S]*?Done/)
 })

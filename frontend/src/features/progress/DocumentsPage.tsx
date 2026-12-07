@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import { Link } from 'react-router'
-import { AlertCircle, ArrowLeft, ArrowRight, Check, Tag, TriangleAlert } from 'lucide-react'
+import { AlertCircle, ArrowLeft, ArrowRight, Check, Tag } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { StatusIcon } from '@/components/StatusIcon'
@@ -140,7 +140,7 @@ export function DocumentsPage() {
             />
           </div>
           <p className="text-navy mt-2.5 flex items-center gap-1.5 text-sm font-semibold">
-            <TriangleAlert className="size-4 shrink-0 text-amber-600" aria-hidden="true" />
+            <StatusIcon kind="mayNotApply" className="text-brand size-4 shrink-0" />
             Some items may not apply to you.
           </p>
         </section>
