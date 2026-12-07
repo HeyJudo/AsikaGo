@@ -1,10 +1,10 @@
-import { useId } from 'react'
 import { Link } from 'react-router'
-import { AlertCircle, ArrowLeft, ArrowRight, Check, Tag } from 'lucide-react'
-import { Alert, AlertDescription } from '@/components/ui/alert'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { StatusIcon } from '@/components/StatusIcon'
 import { Centered, FullPageError, FullPageLoader } from '@/components/PageStates'
+import { DocumentFold, DocumentRow, SharedSource } from '@/features/progress/DocumentRow'
+import { getSharedSource, partitionDocuments } from '@/features/progress/documentHelpers'
 import { NoProfileState } from '@/features/roadmap/RoadmapPage'
 import { GuestBanner } from '@/features/auth/GuestBanner'
 import { type Requirement, useDocuments, useSetRequirementPrepared } from '@/lib/queries'
@@ -34,44 +34,16 @@ function EmptyIllustration() {
   )
 }
 
-function RequirementRow({ req }: { req: Requirement }) {
+function DocumentsPageRow({ req, hideSource }: { req: Requirement; hideSource: boolean }) {
   const { mutate, isError } = useSetRequirementPrepared(req.id)
-  const errorId = useId()
 
   return (
-    <li className="border-border border-t py-1 first:border-t-0 first:pt-0 last:pb-0">
-      <label className="hover:bg-brand/5 -ml-2.5 flex min-h-11 cursor-pointer gap-0.5 rounded-lg">
-        <span className="relative grid shrink-0 place-items-center self-start">
-          <input
-            type="checkbox"
-            checked={req.isPrepared}
-            onChange={(e) => mutate(e.target.checked)}
-            aria-describedby={isError ? errorId : undefined}
-            className="peer border-brand checked:bg-brand focus-visible:ring-brand m-2.5 size-6 cursor-pointer appearance-none rounded-md border-2 bg-white focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
-          />
-          <Check
-            className="pointer-events-none absolute size-4 text-white opacity-0 peer-checked:opacity-100"
-            strokeWidth={3}
-            aria-hidden="true"
-          />
-        </span>
-        <span className="min-w-0 flex-1 py-2.5">
-          <span className="text-navy block font-semibold leading-snug break-words">{req.name}</span>
-          {req.appliesTo && (
-            <span className="bg-brand/10 text-brand mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold">
-              <Tag className="size-3" aria-hidden="true" />
-              For {req.appliesTo} businesses
-            </span>
-          )}
-        </span>
-      </label>
-      {isError && (
-        <Alert variant="destructive" id={errorId} className="mb-2 ml-9 w-auto">
-          <AlertCircle className="size-4" />
-          <AlertDescription>We couldn't save this. Check your connection and try again.</AlertDescription>
-        </Alert>
-      )}
-    </li>
+    <DocumentRow
+      requirement={req}
+      isError={isError}
+      hideSource={hideSource}
+      onToggle={(isPrepared) => mutate(isPrepared)}
+    />
   )
 }
 
@@ -148,6 +120,8 @@ export function DocumentsPage() {
         {docs.steps.map((step) => {
           const num = Number(step.number)
           const ready = step.requirements.filter((r) => r.isPrepared).length
+          const sharedSource = getSharedSource(step.requirements)
+          const { standard, someBusinesses } = partitionDocuments(step.requirements)
           return (
             <section key={num} className="border-border rounded-2xl border bg-white p-4 shadow-sm md:p-6">
               <div className="mb-2 flex items-start gap-3">
@@ -173,11 +147,27 @@ export function DocumentsPage() {
                   {ready} of {step.requirements.length} ready
                 </span>
               </div>
-              <ul className="flex list-none flex-col">
-                {step.requirements.map((req) => (
-                  <RequirementRow key={req.id} req={req} />
-                ))}
-              </ul>
+              {sharedSource && <SharedSource source={sharedSource} className="mb-2" />}
+              {standard.length > 0 && (
+                <ul className="flex list-none flex-col">
+                  {standard.map((req) => (
+                    <DocumentsPageRow key={req.id} req={req} hideSource={sharedSource !== null} />
+                  ))}
+                </ul>
+              )}
+              {someBusinesses.length > 0 && (
+                <DocumentFold
+                  label="Only for some businesses"
+                  count={someBusinesses.length}
+                  className={standard.length > 0 ? 'mt-2' : 'border-t-0'}
+                >
+                  <ul className="flex list-none flex-col">
+                    {someBusinesses.map((req) => (
+                      <DocumentsPageRow key={req.id} req={req} hideSource={sharedSource !== null} />
+                    ))}
+                  </ul>
+                </DocumentFold>
+              )}
               <Link
                 to={`/roadmap/steps/${num}`}
                 className="bg-brand hover:bg-brand-dark focus-visible:ring-brand mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-full px-5 font-semibold text-white shadow-sm transition-[transform,background-color,box-shadow] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-0.5 hover:shadow-md focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:translate-y-0 active:scale-95 motion-reduce:transition-none"

@@ -5,18 +5,17 @@ import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
-  Check,
   CircleCheck,
   ClipboardList,
-  ExternalLink,
   Info,
   ListChecks,
-  Tag,
 } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { StatusIcon, type StatusIconHandle } from '@/components/StatusIcon'
 import { FullPageError, FullPageLoader } from '@/components/PageStates'
+import { DocumentFold, DocumentRow, SharedSource } from '@/features/progress/DocumentRow'
+import { formatCheckedDate, getSharedSource, partitionDocuments } from '@/features/progress/documentHelpers'
 import { StepNotFound } from '@/features/roadmap/StepNotFound'
 import { WhereToGo } from '@/features/roadmap/WhereToGo'
 import { stepIcon, useStepIconTrigger } from '@/features/roadmap/stepIcons'
@@ -36,75 +35,29 @@ export function onMarkDone(
   deps.update(done)
 }
 
-function formatDate(iso: string): string {
-  const dateStr = iso.includes('T') ? iso : `${iso}T00:00:00`
-  return new Date(dateStr).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  })
-}
-
-function isLineOfBusiness(req: Requirement): boolean {
-  return req.name.startsWith('If your business')
-}
-
-function RequirementItem({ req, stepNumber }: { req: Requirement; stepNumber: number }) {
+function StepDocumentRow({
+  req,
+  stepNumber,
+  hideSource,
+}: {
+  req: Requirement
+  stepNumber: number
+  hideSource: boolean
+}) {
   const { mutate, isError } = useUpdateRequirement(stepNumber)
   const isPending = useIsMutating({
     mutationKey: ['prepare-requirement', stepNumber],
     predicate: (mutation) => (mutation.state.variables as { requirementId: string }).requirementId === req.id,
   }) > 0
-  const errorId = `requirement-${req.id}-error`
 
   return (
-    <li className="border-border min-w-0 border-t py-3 first:border-t-0 first:pt-0 last:pb-0">
-      <label className="hover:bg-brand/5 -ml-2.5 flex min-h-11 cursor-pointer gap-0.5 rounded-lg">
-        <span className="relative shrink-0 self-start">
-          <input
-            type="checkbox"
-            className="border-brand checked:bg-brand focus-visible:outline-brand m-2.5 size-6 appearance-none rounded-md border-2 bg-white focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-wait"
-            checked={req.isPrepared}
-            disabled={isPending}
-            aria-describedby={isError ? errorId : undefined}
-            onChange={(event) => mutate({ requirementId: req.id, isPrepared: event.target.checked })}
-          />
-          {req.isPrepared && <Check className="pointer-events-none absolute left-3 top-3 size-5 text-white" strokeWidth={3} aria-hidden="true" />}
-        </span>
-        <span className="min-w-0 flex-1 py-2.5">
-          <span className="text-navy block break-words font-semibold leading-snug">{req.name}</span>
-          {req.description && (
-            <span className="text-muted-foreground mt-0.5 block break-words text-sm leading-normal">
-              {req.description}
-            </span>
-          )}
-          {req.appliesTo && (
-            <span className="bg-brand/10 text-brand mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold">
-              <Tag className="size-3" aria-hidden="true" />
-              For {req.appliesTo} businesses
-            </span>
-          )}
-        </span>
-      </label>
-      {req.source && (
-        <a
-          href={req.source.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-brand hover:text-brand-dark -mb-3 ml-9 block min-h-[44px] break-words py-2 text-xs font-medium leading-tight underline underline-offset-2 md:text-sm"
-        >
-          Source: {req.source.name} (checked {formatDate(req.source.dateVerified)})
-          <ExternalLink className="ml-1 inline size-3.5 align-sub" />
-          <span className="sr-only"> (opens in a new tab)</span>
-        </a>
-      )}
-      {isError && (
-        <Alert id={errorId} variant="destructive" className="ml-9 mt-3 w-auto">
-          <AlertCircle className="size-4" />
-          <AlertDescription>We couldn't save this. Check your connection and try again.</AlertDescription>
-        </Alert>
-      )}
-    </li>
+    <DocumentRow
+      requirement={req}
+      disabled={isPending}
+      isError={isError}
+      hideSource={hideSource}
+      onToggle={(isPrepared) => mutate({ requirementId: req.id, isPrepared })}
+    />
   )
 }
 
@@ -139,10 +92,9 @@ function StepDetailContent({ number }: { number: number }) {
 
   const done = step.status === 'Completed'
   const preparedCount = step.requirements.filter((req) => req.isPrepared).length
-
-  const sortedRequirements = [...step.requirements].sort(
-    (a, b) => (isLineOfBusiness(a) ? 1 : 0) - (isLineOfBusiness(b) ? 1 : 0),
-  )
+  const sharedSource = getSharedSource(step.requirements)
+  const { standard: standardRequirements, someBusinesses: someBusinessesRequirements } =
+    partitionDocuments(step.requirements)
 
   return (
     <AskChat stepNumber={Number(step.number)} className="bg-cream min-h-[calc(100svh-4rem)] px-6 py-4 md:px-8 md:py-6">
@@ -202,7 +154,7 @@ function StepDetailContent({ number }: { number: number }) {
               <span className="bg-gold grid size-8 shrink-0 place-items-center rounded-full">
                 <StatusIcon kind="done" className="text-navy size-4.5" />
               </span>
-              You marked this step as done{step.completedAt ? ` on ${formatDate(step.completedAt)}` : ''}.
+              You marked this step as done{step.completedAt ? ` on ${formatCheckedDate(step.completedAt)}` : ''}.
             </p>
             <Button
               variant="outline"
@@ -263,26 +215,52 @@ function StepDetailContent({ number }: { number: number }) {
         </section>
 
         <section className="border-brand rounded-2xl border-2 bg-white p-4 shadow-lg shadow-brand/15 md:p-6">
-          <h2 className="text-navy mb-3 flex items-center gap-2.5 text-xl font-bold">
+          <h2 className="text-navy mb-2 flex items-center gap-2.5 text-xl font-bold">
             <ClipboardList className="text-brand size-5" />
             What to bring
             <span className="text-brand ml-auto whitespace-nowrap text-sm font-medium">
               {preparedCount} of {step.requirements.length} ready
             </span>
           </h2>
-          {sortedRequirements.length === 0 && (
+          {sharedSource && <SharedSource source={sharedSource} className="mb-3" />}
+          {step.requirements.length === 0 && (
             <p className="text-muted-foreground">Nothing to bring for this step.</p>
           )}
-          {sortedRequirements.some((req) => req.appliesTo) && (
+          {step.requirements.some((req) => req.appliesTo) && (
             <p className="text-muted-foreground mb-3 text-sm">
               Some items only apply to certain businesses. Labels show which businesses each item applies to.
             </p>
           )}
-          <ul className="flex flex-col list-none">
-            {sortedRequirements.map((req) => (
-              <RequirementItem key={req.id} req={req} stepNumber={number} />
-            ))}
-          </ul>
+          {standardRequirements.length > 0 && (
+            <ul className="flex flex-col list-none">
+              {standardRequirements.map((req) => (
+                <StepDocumentRow
+                  key={req.id}
+                  req={req}
+                  stepNumber={number}
+                  hideSource={sharedSource !== null}
+                />
+              ))}
+            </ul>
+          )}
+          {someBusinessesRequirements.length > 0 && (
+            <DocumentFold
+              label="Only for some businesses"
+              count={someBusinessesRequirements.length}
+              className={standardRequirements.length > 0 ? 'mt-2' : 'border-t-0'}
+            >
+              <ul className="flex flex-col list-none">
+                {someBusinessesRequirements.map((req) => (
+                  <StepDocumentRow
+                    key={req.id}
+                    req={req}
+                    stepNumber={number}
+                    hideSource={sharedSource !== null}
+                  />
+                ))}
+              </ul>
+            </DocumentFold>
+          )}
         </section>
 
         <WhereToGo offices={step.offices} agency={step.agency} />
