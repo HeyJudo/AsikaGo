@@ -30,11 +30,24 @@ const INFO_DOT_ANIMATE = {
   transition: { duration: 0.36, delay: 0.06, ease: 'easeOut' as const },
 }
 
+export function runGuardedMotion(
+  controls: { start(definition: 'animate'): Promise<unknown>; set(definition: 'initial'): void },
+  genRef: { current: number },
+): Promise<void> {
+  const gen = ++genRef.current
+  return controls.start('animate').then(() => {
+    if (gen === genRef.current) {
+      controls.set('initial')
+    }
+  })
+}
+
 export const StatusIcon = forwardRef<StatusIconHandle, StatusIconProps>(function StatusIcon(
   { kind, className, label },
   ref,
 ) {
   const savedRef = useRef<JiggiconHandle>(null)
+  const playGenRef = useRef(0)
   const controls = useAnimation()
   const prefersReducedMotion = useReducedMotion()
 
@@ -44,7 +57,7 @@ export const StatusIcon = forwardRef<StatusIconHandle, StatusIconProps>(function
       return
     }
     if (prefersReducedMotion) return
-    void controls.start('animate').then(() => controls.set('initial'))
+    void runGuardedMotion(controls, playGenRef)
   }, [kind, controls, prefersReducedMotion])
 
   useImperativeHandle(ref, () => ({ play }), [play])
@@ -80,7 +93,9 @@ export const StatusIcon = forwardRef<StatusIconHandle, StatusIconProps>(function
         strokeLinejoin="round"
         className={className}
         onClick={play}
-        onMouseEnter={play}
+        onPointerEnter={(e) => {
+          if (e.pointerType !== 'touch') play()
+        }}
         {...a11yProps}
       >
         <motion.g
