@@ -95,7 +95,8 @@ test('every document has a native labeled checkbox, 44px target, and separate so
     assert.doesNotMatch(label, /<a\b/)
   }
   assert.match(html, /0 of 2 ready/)
-  assert.equal((html.match(/href="https:\/\/example.com"/g) ?? []).length, 2)
+  // Both documents share the same source, so it shows once under "What to bring" instead of repeating per row.
+  assert.equal((html.match(/href="https:\/\/example.com"/g) ?? []).length, 1)
   cache.clear()
 })
 
