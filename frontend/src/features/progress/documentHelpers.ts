@@ -102,3 +102,50 @@ export function computeDocumentsSummary(
 
   return { ready, total, percent, uncheckedSomeBusinesses }
 }
+
+export type DocumentBucket = 'missing' | 'ready'
+
+export function groupDocumentSteps<T extends { status: string }>(steps: readonly T[]): {
+  nextStep: T | null
+  comingUpSteps: T[]
+  doneSteps: T[]
+} {
+  const doneSteps: T[] = []
+  const remainingSteps: T[] = []
+
+  for (const step of steps) {
+    if (step.status === 'Completed') {
+      doneSteps.push(step)
+    } else {
+      remainingSteps.push(step)
+    }
+  }
+
+  return {
+    nextStep: remainingSteps[0] ?? null,
+    comingUpSteps: remainingSteps.slice(1),
+    doneSteps,
+  }
+}
+
+export function splitStepStandardDocs<T extends Pick<Requirement, 'id' | 'isPrepared'>>(
+  standard: readonly T[],
+  localPinnedBuckets: Readonly<Record<string, DocumentBucket>>,
+): { directDocs: T[]; foldedReadyDocs: T[] } {
+  const missing: T[] = []
+  const ready: T[] = []
+
+  for (const req of standard) {
+    const bucket = localPinnedBuckets[req.id] ?? (req.isPrepared ? 'ready' : 'missing')
+    if (bucket === 'missing') {
+      missing.push(req)
+    } else {
+      ready.push(req)
+    }
+  }
+
+  // A step with nothing missing shows the ready docs directly, no Ready fold.
+  return missing.length > 0
+    ? { directDocs: missing, foldedReadyDocs: ready }
+    : { directDocs: ready, foldedReadyDocs: [] }
+}

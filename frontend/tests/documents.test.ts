@@ -11,6 +11,7 @@ let server: ViteDevServer
 let setPrepared: typeof import('../src/lib/queries.ts').setPrepared
 let helpers: typeof import('../src/features/progress/documentHelpers.ts')
 let Page: typeof import('../src/features/progress/DocumentsPage.tsx').DocumentsPage
+let DocumentsView: typeof import('../src/features/progress/DocumentsPage.tsx').DocumentsView
 let Auth: typeof import('../src/app/AuthProvider.tsx').AuthProvider
 
 before(async () => {
@@ -20,7 +21,9 @@ before(async () => {
   server = await createServer({ server: { middlewareMode: true, watch: null, ws: false } })
   setPrepared = (await server.ssrLoadModule('/src/lib/queries.ts')).setPrepared
   helpers = await server.ssrLoadModule('/src/features/progress/documentHelpers.ts')
-  Page = (await server.ssrLoadModule('/src/features/progress/DocumentsPage.tsx')).DocumentsPage
+  const pageMod = await server.ssrLoadModule('/src/features/progress/DocumentsPage.tsx')
+  Page = pageMod.DocumentsPage
+  DocumentsView = pageMod.DocumentsView
   Auth = (await server.ssrLoadModule('/src/app/AuthProvider.tsx')).AuthProvider
 })
 after(async () => { await server?.close() })
@@ -240,6 +243,107 @@ test('missing docs render before ready docs inside an open step', () => {
   // Missing doc is visible above the Ready fold
   assert.match(html, /Still Missing Doc[\s\S]*Ready \(1\)/)
   assert.doesNotMatch(html, /Already Ready Doc/)
+})
+
+test('fresher docs move a newly completed step to Done and a newly prepared doc to Ready, while local toggles stay pinned', () => {
+  const staleDocs: Documents = {
+    totalCount: 4,
+    preparedCount: 0,
+    steps: [
+      {
+        number: 1,
+        name: 'DTI Business Name Registration',
+        status: 'NotStarted',
+        requirements: [req('s1-1', false, null, 'Valid ID'), req('s1-2', false, null, 'DTI form')],
+      },
+      {
+        number: 2,
+        name: 'Barangay Clearance',
+        status: 'NotStarted',
+        requirements: [req('s2-1', false, null, 'Lease contract'), req('s2-2', false, null, 'Sketch')],
+      },
+    ],
+  }
+
+  const freshDocs: Documents = {
+    totalCount: 4,
+    preparedCount: 3,
+    steps: [
+      {
+        number: 1,
+        name: 'DTI Business Name Registration',
+        status: 'Completed',
+        requirements: [req('s1-1', true, null, 'Valid ID'), req('s1-2', true, null, 'DTI form')],
+      },
+      {
+        number: 2,
+        name: 'Barangay Clearance',
+        status: 'InProgress',
+        requirements: [req('s2-1', true, null, 'Lease contract'), req('s2-2', false, null, 'Sketch')],
+      },
+    ],
+  }
+
+  // Grouping derives directly from current docs.steps (never frozen on first render)
+  const staleGroups = helpers.groupDocumentSteps(staleDocs.steps)
+  assert.equal(staleGroups.nextStep?.number, 1)
+  assert.equal(staleGroups.doneSteps.length, 0)
+
+  const freshGroups = helpers.groupDocumentSteps(freshDocs.steps)
+  assert.equal(freshGroups.nextStep?.number, 2)
+  assert.deepEqual(freshGroups.doneSteps.map((s) => s.number), [1])
+
+  // Ready split derives from live data when nothing was toggled locally
+  const freshSplit = helpers.splitStepStandardDocs(freshDocs.steps[1].requirements, {})
+  assert.deepEqual(freshSplit.directDocs.map((r) => r.id), ['s2-2'])
+  assert.deepEqual(freshSplit.foldedReadyDocs.map((r) => r.id), ['s2-1'])
+
+  // When a doc is toggled locally on this visit, only that doc stays pinned in its slot
+  const locallyPinned = helpers.splitStepStandardDocs(freshDocs.steps[1].requirements, { 's2-1': 'missing' })
+  assert.deepEqual(locallyPinned.directDocs.map((r) => r.id), ['s2-1', 's2-2'])
+  assert.deepEqual(locallyPinned.foldedReadyDocs, [])
+
+  // Rendering DocumentsView with stale then fresher docs moves Step 1 to Done and Lease contract into Ready (1)
+  const renderView = (data: Documents) => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    return renderToStaticMarkup(
+      createElement(QueryClientProvider, { client },
+        createElement(Auth, null,
+          createElement(MemoryRouter, null, createElement(DocumentsView, { docs: data })),
+        ),
+      ),
+    )
+  }
+
+  const staleHtml = renderView(staleDocs)
+  assert.match(staleHtml, /Next<\/h2>[\s\S]*DTI Business Name Registration/)
+  assert.doesNotMatch(staleHtml, /Done<\/h2>/)
+
+  const freshHtml = renderView(freshDocs)
+  assert.match(freshHtml, /Next<\/h2>[\s\S]*Barangay Clearance[\s\S]*Sketch[\s\S]*Ready \(1\)/)
+  assert.doesNotMatch(freshHtml, /Lease contract/)
+  assert.match(freshHtml, /Done<\/h2>[\s\S]*Step 1, DTI Business Name Registration, done, 2 of 2 ready/)
+})
+
+test('shared source renders under the step heading before the document rows', () => {
+  const sharedSource = { name: 'DTI BNRS Portal', url: 'https://bnrs.dti.gov.ph', dateVerified: '2026-10-01' }
+  const html = renderPage({
+    totalCount: 2,
+    preparedCount: 0,
+    steps: [
+      {
+        number: 1,
+        name: 'DTI Registration',
+        status: 'NotStarted',
+        requirements: [
+          { ...req('a', false, null, 'Valid government ID'), source: sharedSource },
+          { ...req('b', false, null, 'Proposed business names'), source: sharedSource },
+        ],
+      },
+    ],
+  })
+
+  assert.match(html, /DTI Registration[\s\S]*Source: DTI BNRS Portal[\s\S]*Valid government ID/)
 })
 
 test('counts sent as strings render the same', () => {

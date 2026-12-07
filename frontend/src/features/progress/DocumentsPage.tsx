@@ -6,10 +6,13 @@ import { Button } from '@/components/ui/button'
 import { Centered, FullPageError, FullPageLoader } from '@/components/PageStates'
 import { DocumentFold, DocumentRow, SharedSource } from '@/features/progress/DocumentRow'
 import {
+  type DocumentBucket,
   computeDocumentsSummary,
   computeStepDocumentCounts,
   getSharedSource,
+  groupDocumentSteps,
   partitionDocuments,
+  splitStepStandardDocs,
 } from '@/features/progress/documentHelpers'
 import { NoProfileState } from '@/features/roadmap/RoadmapPage'
 import { GuestBanner } from '@/features/auth/GuestBanner'
@@ -45,7 +48,15 @@ function EmptyIllustration() {
   )
 }
 
-function DocumentsPageRow({ req, hideSource }: { req: Requirement; hideSource: boolean }) {
+function DocumentsPageRow({
+  req,
+  hideSource,
+  onBeforeToggle,
+}: {
+  req: Requirement
+  hideSource: boolean
+  onBeforeToggle?: (req: Requirement) => void
+}) {
   const { mutate, isError } = useSetRequirementPrepared(req.id)
 
   return (
@@ -53,7 +64,10 @@ function DocumentsPageRow({ req, hideSource }: { req: Requirement; hideSource: b
       requirement={req}
       isError={isError}
       hideSource={hideSource}
-      onToggle={(isPrepared) => mutate(isPrepared)}
+      onToggle={(isPrepared) => {
+        onBeforeToggle?.(req)
+        mutate(isPrepared)
+      }}
     />
   )
 }
@@ -92,25 +106,31 @@ function StepDocumentsContent({ step }: { step: DocumentStep }) {
   const sharedSource = getSharedSource(step.requirements)
   const { standard, someBusinesses } = partitionDocuments(step.requirements)
 
-  // Pin initial prepared ids for this visit so checking a missing doc keeps it under the user's finger
-  // instead of vanishing into the closed Ready fold mid-tap (spatial memory).
-  const [initialPreparedIds] = useState<ReadonlySet<string>>(
-    () => new Set(standard.filter((r) => r.isPrepared).map((r) => r.id)),
-  )
+  // Only pin a document's slot after a local toggle on this visit so fresher refetched data
+  // updates the missing/Ready split, while tapping a checkbox never jumps the row away mid-tap.
+  const [localBuckets, setLocalBuckets] = useState<Readonly<Record<string, DocumentBucket>>>({})
 
-  const missingOnArrival = standard.filter((r) => !initialPreparedIds.has(r.id))
-  const readyOnArrival = standard.filter((r) => initialPreparedIds.has(r.id))
+  const pinRowBeforeToggle = (req: Requirement) => {
+    setLocalBuckets((prev) =>
+      req.id in prev ? prev : { ...prev, [req.id]: req.isPrepared ? 'ready' : 'missing' },
+    )
+  }
 
-  // A step with nothing missing shows the ready docs directly, no Ready fold.
-  const directDocs = missingOnArrival.length > 0 ? missingOnArrival : readyOnArrival
-  const foldedReadyDocs = missingOnArrival.length > 0 ? readyOnArrival : []
+  const { directDocs, foldedReadyDocs } = splitStepStandardDocs(standard, localBuckets)
 
   return (
     <div>
+      {sharedSource && <SharedSource source={sharedSource} className="mb-2" />}
+
       {directDocs.length > 0 && (
         <ul className="flex list-none flex-col">
           {directDocs.map((req) => (
-            <DocumentsPageRow key={req.id} req={req} hideSource={sharedSource !== null} />
+            <DocumentsPageRow
+              key={req.id}
+              req={req}
+              hideSource={sharedSource !== null}
+              onBeforeToggle={pinRowBeforeToggle}
+            />
           ))}
         </ul>
       )}
@@ -123,7 +143,12 @@ function StepDocumentsContent({ step }: { step: DocumentStep }) {
         >
           <ul className="flex list-none flex-col">
             {foldedReadyDocs.map((req) => (
-              <DocumentsPageRow key={req.id} req={req} hideSource={sharedSource !== null} />
+              <DocumentsPageRow
+                key={req.id}
+                req={req}
+                hideSource={sharedSource !== null}
+                onBeforeToggle={pinRowBeforeToggle}
+              />
             ))}
           </ul>
         </DocumentFold>
@@ -143,11 +168,9 @@ function StepDocumentsContent({ step }: { step: DocumentStep }) {
         </DocumentFold>
       )}
 
-      {sharedSource && <SharedSource source={sharedSource} className="mt-2" />}
-
       <Link
         to={`/roadmap/steps/${num}`}
-        className="bg-brand hover:bg-brand-dark focus-visible:ring-brand mt-3.5 inline-flex min-h-11 items-center gap-1.5 rounded-full px-5 text-sm font-semibold text-white shadow-xs transition-[transform,background-color] duration-150 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.98] motion-reduce:transition-none"
+        className="bg-brand hover:bg-brand-dark focus-visible:ring-brand mt-3.5 inline-flex min-h-11 items-center gap-1.5 rounded-full px-5 text-sm font-semibold text-white shadow-xs transition-[transform,background-color] duration-150 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100"
       >
         Open step {num}
         <ArrowRight className="size-4" aria-hidden="true" />
@@ -171,7 +194,7 @@ function ComingUpRow({ step }: { step: DocumentStep }) {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((current) => !current)}
-        className="hover:bg-brand/5 focus-visible:ring-brand flex min-h-14 w-full cursor-pointer items-center gap-3 px-4 py-3 text-left transition-[transform,background-color] duration-100 focus-visible:ring-2 focus-visible:ring-inset focus-visible:outline-none active:scale-[0.99] motion-reduce:transition-none md:px-5"
+        className="hover:bg-brand/5 focus-visible:ring-brand flex min-h-14 w-full cursor-pointer items-center gap-3 px-4 py-3 text-left transition-[transform,background-color] duration-100 focus-visible:ring-2 focus-visible:ring-inset focus-visible:outline-none active:scale-[0.99] motion-reduce:transition-none motion-reduce:active:scale-100 md:px-5"
       >
         <span className="bg-cream-deep text-navy grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold tabular-nums">
           {num}
@@ -240,7 +263,7 @@ function DoneStepRow({ step }: { step: DocumentStep }) {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((current) => !current)}
-        className="hover:bg-navy/5 focus-visible:ring-brand -mx-2 flex min-h-11 w-[calc(100%+1rem)] cursor-pointer items-center gap-2.5 rounded-xl px-2 py-2.5 text-left transition-[transform,background-color] duration-100 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.99] motion-reduce:transition-none"
+        className="hover:bg-navy/5 focus-visible:ring-brand -mx-2 flex min-h-11 w-[calc(100%+1rem)] cursor-pointer items-center gap-2.5 rounded-xl px-2 py-2.5 text-left transition-[transform,background-color] duration-100 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.99] motion-reduce:transition-none motion-reduce:active:scale-100"
       >
         <span className="sr-only">
           Step {num}, {step.name}, done, {ready} of {total} ready
@@ -299,20 +322,11 @@ function DoneStepRow({ step }: { step: DocumentStep }) {
   )
 }
 
-function DocumentsView({ docs }: { docs: Documents }) {
+export function DocumentsView({ docs }: { docs: Documents }) {
   const reducedMotion = useReducedMotion()
-  // Pin which steps were already Completed when the user opened the page so a step never jumps
-  // out from under their finger during a visit.
-  const [initialDoneStepNumbers] = useState<ReadonlySet<number>>(
-    () => new Set(docs.steps.filter((s) => s.status === 'Completed').map((s) => Number(s.number))),
-  )
-
   const summary = computeDocumentsSummary(docs.steps)
   const progressRatio = summary.total === 0 ? 0 : summary.ready / summary.total
-  const doneSteps = docs.steps.filter((s) => initialDoneStepNumbers.has(Number(s.number)))
-  const remainingSteps = docs.steps.filter((s) => !initialDoneStepNumbers.has(Number(s.number)))
-  const nextStep = remainingSteps[0] ?? null
-  const comingUpSteps = remainingSteps.slice(1)
+  const { nextStep, comingUpSteps, doneSteps } = groupDocumentSteps(docs.steps)
 
   return (
     <div className="bg-cream min-h-[calc(100svh-4rem)] px-4 py-3 pb-12 md:px-8 md:py-6 md:pb-16">
@@ -383,7 +397,7 @@ function DocumentsView({ docs }: { docs: Documents }) {
                   <StepSubtitle step={nextStep} />
                 </div>
               </div>
-              <StepDocumentsContent step={nextStep} />
+              <StepDocumentsContent key={Number(nextStep.number)} step={nextStep} />
             </div>
           </section>
         )}
