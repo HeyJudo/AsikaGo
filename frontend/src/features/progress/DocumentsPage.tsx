@@ -1,8 +1,9 @@
 import { useId } from 'react'
 import { Link } from 'react-router'
-import { AlertCircle, ArrowLeft, ArrowRight, Check, Tag, TriangleAlert } from 'lucide-react'
+import { AlertCircle, ArrowLeft, ArrowRight, Check, Tag } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { StatusIcon } from '@/components/StatusIcon'
 import { Centered, FullPageError, FullPageLoader } from '@/components/PageStates'
 import { NoProfileState } from '@/features/roadmap/RoadmapPage'
 import { GuestBanner } from '@/features/auth/GuestBanner'
@@ -139,7 +140,7 @@ export function DocumentsPage() {
             />
           </div>
           <p className="text-navy mt-2.5 flex items-center gap-1.5 text-sm font-semibold">
-            <TriangleAlert className="size-4 shrink-0 text-amber-600" aria-hidden="true" />
+            <StatusIcon kind="mayNotApply" className="text-brand size-4 shrink-0" />
             Some items may not apply to you.
           </p>
         </section>
@@ -157,7 +158,7 @@ export function DocumentsPage() {
                   <h2 className="text-navy mt-3 mb-1.5 text-lg font-bold leading-snug break-words">{step.name}</h2>
                   {step.status === 'Completed' && (
                     <span className="bg-gold text-navy inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold">
-                      <Check className="size-3" strokeWidth={3} aria-hidden="true" />
+                      <StatusIcon kind="done" className="size-3.5 shrink-0" />
                       Done
                     </span>
                   )}
