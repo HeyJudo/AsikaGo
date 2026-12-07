@@ -1,26 +1,39 @@
+import { createElement, useRef } from 'react'
 import { Link, useParams } from 'react-router'
 import { useIsMutating } from '@tanstack/react-query'
 import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
-  Check,
   CircleCheck,
   ClipboardList,
   Info,
   ListChecks,
-  LoaderCircle,
 } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { StatusIcon, type StatusIconHandle } from '@/components/StatusIcon'
 import { FullPageError, FullPageLoader } from '@/components/PageStates'
 import { DocumentFold, DocumentRow, SharedSource } from '@/features/progress/DocumentRow'
 import { formatCheckedDate, getSharedSource, partitionDocuments } from '@/features/progress/documentHelpers'
 import { StepNotFound } from '@/features/roadmap/StepNotFound'
 import { WhereToGo } from '@/features/roadmap/WhereToGo'
+import { stepIcon, useStepIconTrigger } from '@/features/roadmap/stepIcons'
 import { GuestBanner } from '@/features/auth/GuestBanner'
 import { AskChat } from '@/features/assistant/AskChat'
+import { buzz } from '@/lib/feedback'
 import { type Requirement, useRoadmapStep, useUpdateRequirement, useUpdateStepStatus } from '@/lib/queries'
+
+export function onMarkDone(
+  done: boolean,
+  deps: { play(): void; buzz(): void; update(v: boolean): void },
+): void {
+  if (done) {
+    deps.play()
+    deps.buzz()
+  }
+  deps.update(done)
+}
 
 function StepDocumentRow({
   req,
@@ -62,6 +75,8 @@ export function StepDetailPage() {
 function StepDetailContent({ number }: { number: number }) {
   const { data: step, isLoading, isError, refetch } = useRoadmapStep(number)
   const { mutate: updateStatus, isPending, isError: saveError } = useUpdateStepStatus(number)
+  const doneRef = useRef<StatusIconHandle>(null)
+  const { active: iconActive, handlers: iconHandlers } = useStepIconTrigger()
 
   if (isLoading) {
     return <FullPageLoader label="Finding your step…" />
@@ -101,7 +116,7 @@ function StepDetailContent({ number }: { number: number }) {
             </span>
             {done && (
               <span className="bg-gold text-navy inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold">
-                <Check className="size-3" strokeWidth={3} aria-hidden="true" />
+                <StatusIcon kind="done" className="size-3.5 shrink-0" />
                 Done
               </span>
             )}
@@ -112,9 +127,21 @@ function StepDetailContent({ number }: { number: number }) {
               </span>
             )}
           </div>
-          <h1 className="text-navy mt-2 break-words text-3xl font-extrabold md:text-4xl">
-            {step.name}
-          </h1>
+          <div className="mt-2 flex items-start gap-3">
+            <span
+              className="bg-brand/10 text-brand mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-xl"
+              {...iconHandlers}
+            >
+              {createElement(stepIcon(step.stepId), {
+                className: 'size-7 shrink-0',
+                animate: iconActive,
+                'aria-hidden': true,
+              })}
+            </span>
+            <h1 className="text-navy min-w-0 break-words text-3xl font-extrabold md:text-4xl">
+              {step.name}
+            </h1>
+          </div>
         </div>
 
         {/* Done-box: shown when the step is completed */}
@@ -125,7 +152,7 @@ function StepDetailContent({ number }: { number: number }) {
           >
             <p className="flex items-center gap-2.5">
               <span className="bg-gold grid size-8 shrink-0 place-items-center rounded-full">
-                <Check className="text-navy size-4.5" strokeWidth={3} aria-hidden="true" />
+                <StatusIcon kind="done" className="text-navy size-4.5" />
               </span>
               You marked this step as done{step.completedAt ? ` on ${formatCheckedDate(step.completedAt)}` : ''}.
             </p>
@@ -133,7 +160,13 @@ function StepDetailContent({ number }: { number: number }) {
               variant="outline"
               className="border-brand text-brand hover:bg-brand/5 h-11 shrink-0 rounded-full bg-white px-6 font-semibold"
               disabled={isPending}
-              onClick={() => updateStatus(false)}
+              onClick={() =>
+                onMarkDone(false, {
+                  play: () => doneRef.current?.play(),
+                  buzz,
+                  update: updateStatus,
+                })
+              }
             >
               Mark as not done
             </Button>
@@ -151,7 +184,7 @@ function StepDetailContent({ number }: { number: number }) {
             className="border-gold/70 bg-gold/20 flex gap-2.5 rounded-2xl border p-3.5 font-medium leading-relaxed text-navy"
             role="note"
           >
-            <Info className="text-brand mt-0.5 size-5 shrink-0" />
+            <StatusIcon kind="mayNotApply" className="text-brand mt-0.5 size-5 shrink-0" />
             <p>{step.conditionNote}</p>
           </div>
         )}
@@ -244,19 +277,16 @@ function StepDetailContent({ number }: { number: number }) {
               className="bg-brand hover:bg-brand-dark h-11 w-full rounded-full px-6 font-semibold text-white md:w-auto"
               disabled={isPending}
               aria-busy={isPending}
-              onClick={() => updateStatus(true)}
+              onClick={() =>
+                onMarkDone(true, {
+                  play: () => doneRef.current?.play(),
+                  buzz,
+                  update: updateStatus,
+                })
+              }
             >
-              {isPending ? (
-                <>
-                  <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
-                  Saving…
-                </>
-              ) : (
-                <>
-                  <Check className="size-4" aria-hidden="true" />
-                  Mark this step as done
-                </>
-              )}
+              <StatusIcon ref={doneRef} kind="done" className="size-4 shrink-0" />
+              {isPending ? 'Saving…' : 'Mark this step as done'}
             </Button>
             {saveError && (
               <Alert variant="destructive" className="mt-3">
