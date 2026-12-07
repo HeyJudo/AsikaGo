@@ -11,7 +11,6 @@ import {
   ExternalLink,
   Info,
   ListChecks,
-  LoaderCircle,
   Tag,
 } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -314,17 +313,8 @@ function StepDetailContent({ number }: { number: number }) {
                 })
               }
             >
-              {isPending ? (
-                <>
-                  <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
-                  Saving…
-                </>
-              ) : (
-                <>
-                  <StatusIcon ref={doneRef} kind="done" className="size-4 shrink-0" />
-                  Mark this step as done
-                </>
-              )}
+              <StatusIcon ref={doneRef} kind="done" className="size-4 shrink-0" />
+              {isPending ? 'Saving…' : 'Mark this step as done'}
             </Button>
             {saveError && (
               <Alert variant="destructive" className="mt-3">
