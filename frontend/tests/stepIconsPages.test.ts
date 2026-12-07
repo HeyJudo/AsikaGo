@@ -194,12 +194,37 @@ test('mark as not done does not buzz', () => {
   assert.deepEqual(callsTrue, ['play', 'buzz', 'update:true'])
 })
 
-test('documents page uses consistent status icons for done and may not apply', () => {
-  const html = render('/roadmap/documents', createElement(mods.Documents))
+test('documents page uses consistent status icons for done, next, and may not apply', () => {
+  const c = client()
+  c.setQueryData(['roadmap-documents'], {
+    totalCount: 3,
+    preparedCount: 1,
+    steps: [
+      {
+        number: 1,
+        name: 'DTI Business Name Registration',
+        status: 'Completed',
+        requirements: [
+          { id: 'req-1', name: 'Valid government ID', description: null, appliesTo: null, source: null, isPrepared: true },
+        ],
+      },
+      {
+        number: 2,
+        name: 'Barangay Business Clearance',
+        status: 'NotStarted',
+        requirements: [
+          { id: 'req-2', name: 'Lease contract', description: null, appliesTo: null, source: null, isPrepared: false },
+          { id: 'req-3', name: 'If your business is a pet shop: BAI registration', description: null, appliesTo: null, source: null, isPrepared: false },
+        ],
+      },
+    ],
+  })
+  const html = render('/roadmap/documents', createElement(mods.Documents), c)
   assert.doesNotMatch(html, /lucide-triangle-alert/)
   assert.match(
     html,
-    /<svg[^>]*stroke-width="1\.5"[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/svg>Some items may not apply to you\./,
+    /<svg[^>]*stroke-width="1\.5"[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/svg><span>\+1 only for some businesses<\/span>/,
   )
-  assert.match(html, /data-jiggicon="saved"[\s\S]*?Done/)
+  assert.match(html, /<svg[^>]*stroke-width="1\.5"[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/svg>Next<\/h2>/)
+  assert.match(html, /Done<\/h2>[\s\S]*?data-jiggicon="saved"/)
 })

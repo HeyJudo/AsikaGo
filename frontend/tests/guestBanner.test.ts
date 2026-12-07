@@ -75,9 +75,9 @@ test('guests see the shared banner on step detail, between the back link and the
   assert.match(html, /My roadmap[\s\S]*Save your progress with Google[\s\S]*Save with Google[\s\S]*Step 1 of 2/)
 })
 
-test('guests see the shared banner on All documents, above the title', () => {
+test('guests see the shared banner on All documents, below the Next card so first screen stays focused', () => {
   const html = render('/roadmap/documents', true, pages()['/roadmap/documents'])
-  assert.match(html, /My roadmap[\s\S]*Save your progress with Google[\s\S]*All documents to bring/)
+  assert.match(html, /My roadmap[\s\S]*All documents[\s\S]*Register business[\s\S]*Save your progress with Google/)
 })
 
 test('guests see the shared text on the roadmap', () => {
