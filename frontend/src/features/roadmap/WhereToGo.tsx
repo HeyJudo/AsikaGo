@@ -65,6 +65,7 @@ function phoneHref(phone: string) {
 
 export function WhereToGo({ offices, agency }: Pick<StepDetail, 'offices' | 'agency'>) {
   const [showAll, setShowAll] = useState(false)
+  const headingId = useId()
   const firstHidden = useRef<HTMLElement>(null)
   // The button disappears on click, so focus moves to the first card it revealed.
   useEffect(() => {
@@ -97,6 +98,7 @@ export function WhereToGo({ offices, agency }: Pick<StepDetail, 'offices' | 'age
                 key={index}
                 ref={index === 2 ? firstHidden : undefined}
                 tabIndex={index === 2 ? -1 : undefined}
+                aria-labelledby={`${headingId}-${index}`}
                 className="border-brand/15 focus-visible:ring-brand/50 min-w-0 rounded-2xl border bg-white p-3.5 shadow-sm outline-none focus-visible:ring-3"
               >
                 <div className="flex items-start gap-3">
@@ -104,7 +106,7 @@ export function WhereToGo({ offices, agency }: Pick<StepDetail, 'offices' | 'age
                     <Icon className="size-5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
-                    <h3 className="text-navy break-words font-bold leading-snug">{office.name}</h3>
+                    <h3 id={`${headingId}-${index}`} className="text-navy break-words font-bold leading-snug">{office.name}</h3>
                     <span className="bg-cream-deep text-navy mt-1.5 inline-block rounded-full px-2.5 py-1 text-xs font-bold">
                       {online ? 'Online' : 'In person'}
                     </span>
