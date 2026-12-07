@@ -84,10 +84,13 @@ function RoadmapStepItem({
       <Link
         to={`/roadmap/steps/${num}`}
         className="group relative flex min-h-[44px] items-center gap-3 rounded-xl outline-none"
-        onMouseEnter={() => setIconActive(true)}
-        onMouseLeave={() => setIconActive(false)}
+        onPointerEnter={(e) => {
+          if (e.pointerType !== 'touch') setIconActive(true)
+        }}
+        onPointerLeave={() => setIconActive(false)}
         onPointerDown={() => setIconActive(true)}
         onPointerUp={() => setIconActive(false)}
+        onPointerCancel={() => setIconActive(false)}
       >
         <span
           className={

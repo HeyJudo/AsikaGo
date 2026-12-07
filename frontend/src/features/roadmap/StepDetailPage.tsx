@@ -179,10 +179,13 @@ function StepDetailContent({ number }: { number: number }) {
           <div className="mt-2 flex items-start gap-3">
             <span
               className="bg-brand/10 text-brand mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-xl"
-              onMouseEnter={() => setIconActive(true)}
-              onMouseLeave={() => setIconActive(false)}
+              onPointerEnter={(e) => {
+                if (e.pointerType !== 'touch') setIconActive(true)
+              }}
+              onPointerLeave={() => setIconActive(false)}
               onPointerDown={() => setIconActive(true)}
               onPointerUp={() => setIconActive(false)}
+              onPointerCancel={() => setIconActive(false)}
             >
               {createElement(stepIcon(step.stepId), {
                 className: 'size-7 shrink-0',
