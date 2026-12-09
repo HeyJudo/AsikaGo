@@ -57,7 +57,10 @@ public sealed record RequirementResponse(
     string? Description,
     string? AppliesTo,
     SourceResponse? Source,
-    bool IsPrepared);
+    bool IsPrepared)
+{
+    public IReadOnlyList<PhotoResponse> Photos { get; init; } = [];
+}
 
 public sealed record SourceResponse(
     string Name,

@@ -17,7 +17,15 @@ public class TestAuthHandler(IOptionsMonitor<AuthenticationSchemeOptions> option
     {
         // X-Test-User lets a test act as a different user.
         var sub = Guid.TryParse(Request.Headers["X-Test-User"], out var id) ? id : GuestId;
-        var identity = new ClaimsIdentity([new Claim("sub", sub.ToString()), new Claim("is_anonymous", "true")], SchemeName);
+        var google = Request.Headers["X-Test-Google"] == "true";
+        var claims = new List<Claim> { new("sub", sub.ToString()), new("is_anonymous", google ? "false" : "true") };
+        if (google)
+        {
+            claims.Add(new Claim("email", "test@example.test"));
+            var provider = Request.Headers["X-Test-Provider"].FirstOrDefault() ?? "google";
+            claims.Add(new Claim("app_metadata", System.Text.Json.JsonSerializer.Serialize(new { provider, providers = new[] { provider } })));
+        }
+        var identity = new ClaimsIdentity(claims, SchemeName);
         return Task.FromResult(AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), SchemeName)));
     }
 }

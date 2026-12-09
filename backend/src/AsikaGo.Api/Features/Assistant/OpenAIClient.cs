@@ -89,6 +89,72 @@ public sealed class OpenAIClient(HttpClient http, IConfiguration config, IWebHos
             http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
     }
 
+    public async Task<VoiceSessionResponse> CreateVoiceSessionAsync(
+        string sdp, RoadmapPromptContext context, IReadOnlyList<VoiceDocument> documents, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(config["OpenAI:ApiKey"]))
+            throw new OpenAIException("Voice is not configured.");
+
+        var documentList = string.Join('\n', documents.Select(d => $"{d.Id}: {d.Name}"));
+        var instructions = AskInstructions.Replace("You cannot check documents or change anything.",
+            "You may call check_document only after the user explicitly confirms that they have the document ready. Never mark a step done.",
+            StringComparison.Ordinal) + "\n\n" + context.Text + "\n\nDocuments (requirementId: name):\n" + documentList;
+        var tool = new
+        {
+            type = "function", name = "check_document",
+            description = "Mark one of the user's roadmap documents ready, only after the user explicitly confirms they have it. Use a requirementId from the document list in the instructions.",
+            strict = true,
+            parameters = new
+            {
+                type = "object", additionalProperties = false,
+                properties = new { requirementId = new { type = "string", @enum = documents.Select(d => d.Id.ToString()).ToArray() } },
+                required = new[] { "requirementId" },
+            },
+        };
+        var body = new
+        {
+            session = new
+            {
+                model = config["OpenAI:VoiceModel"] ?? "gpt-live-1",
+                store = false,
+                instructions,
+                // Permit tool results, but keep the frontend from replacing instructions or tools.
+                client = new { data_channel = new { allowed_client_events = new[] { "response.item.create", "response.create" } } },
+                delegation = new
+                {
+                    type = "responses",
+                    responses = new
+                    {
+                        model = config["OpenAI:Model"] ?? "gpt-6.1-terra",
+                        instructions, max_output_tokens = 1000, parallel_tool_calls = false,
+                        tools = new[] { tool },
+                    },
+                },
+            },
+            transport = new { type = "webrtc", sdp },
+        };
+
+        var started = Stopwatch.GetTimestamp();
+        try
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeout.CancelAfter(TimeSpan.FromSeconds(15));
+            // Session creation may succeed even if its reply is lost; never retry and create a second paid session.
+            using var response = await http.PostAsJsonAsync("live/sessions", body, timeout.Token);
+            if (!response.IsSuccessStatusCode) throw new OpenAIException($"OpenAI returned {(int)response.StatusCode}.");
+            using var json = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(timeout.Token), cancellationToken: timeout.Token);
+            var root = json.RootElement;
+            var answer = root.GetProperty("transport").GetProperty("sdp").GetString();
+            if (string.IsNullOrWhiteSpace(answer) || !answer.StartsWith("v=0", StringComparison.Ordinal))
+                throw new OpenAIException("OpenAI returned no SDP answer.");
+            return new VoiceSessionResponse(answer, 180);
+        }
+        catch (Exception e) when (IsRecoverableOpenAIFailure(e, ct))
+        {
+            throw LogAndWrapFailure(e, started);
+        }
+    }
+
     public async Task<Extraction> ExtractAsync(string description, CancellationToken ct)
     {
         if (UsesFakeMode(environment, config))

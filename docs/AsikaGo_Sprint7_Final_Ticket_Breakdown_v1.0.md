@@ -135,6 +135,14 @@ AB#133's summary stays open. Its model and price are confirmed in US-017-BE-01
 
 ## 4. Part B: Features (due Dec 10, talk mode Dec 12)
 
+**Local implementation, December 7 (Krystelle):** AB#139 and AB#145 are on
+`feature/139-145-photo-and-voice-backend`, pending review, merge and live checks.
+AB#145 follows Krystelle's approved GPT-Live SDP exchange (D31), replacing the
+original client-secret response. The frontend contract and tool handoff are in
+`docs/design/US-016-backend-contract.md`; current validation is in `ROADMAP.md`.
+AB#140 remains Jude's independent check. No photo or talk-mode frontend is
+included in these backend changes.
+
 Acceptance criteria are unchanged from Sprint 6-7 Ticket Breakdown, Section 6,
 except where noted. Only owners and dates change.
 

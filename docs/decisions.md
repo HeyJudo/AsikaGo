@@ -60,6 +60,54 @@ docs are updated.
 | — | `users` becomes `profiles`, keyed by `auth.users.id`; `auth_provider` dropped (Supabase stores it). | Supabase Auth owns identities. |
 | — | `roadmap_progress` rows are a snapshot of the generated roadmap. | Research updates don't silently change a user's existing roadmap. |
 
+## Backend implementation notes, December 7, 2026
+
+### AB#139 implementation notes (December 7, 2026)
+
+The backend uses Supabase Storage's REST API through `IPhotoStorage`; no new
+package. `Supabase:ServiceRoleKey` stays server-side. The EF migration provisions
+the private bucket, its 5 MB/MIME limits, and metadata RLS without browser access
+policies. It does not remove the bucket on rollback, to avoid deleting files.
+Photo foreign keys restrict deletion of referenced roadmaps/requirements so
+metadata cannot disappear before storage cleanup. Profile changes still keep
+the roadmap in place (D16).
+
+A PostgreSQL roadmap row lock covers the photo count and insertion so parallel
+uploads cannot exceed five. Upload compensation removes a newly uploaded object
+if signing or metadata save fails. An uncertain commit preserves the object and
+logs its photo id for reconciliation; deletion keeps metadata when Storage fails,
+so it can be retried. No document checkmark changes when a photo is saved.
+Content validation identifies JPEG/PNG/WebP signatures; it does not decode or
+re-encode images. Live Storage and PostgreSQL concurrency checks remain pending.
+
+### D31: AB#145 approved GPT-Live transport (December 7, 2026)
+
+The successful AB#132 pre-check uses `gpt-live-1` with `POST /live/sessions` and
+server-side SDP exchange (`tools/voice-precheck/server.mjs`). AB#145 and D25
+describe a Realtime client-secret response instead. The current
+[Live session API](https://developers.openai.com/api/reference/resources/live/methods/create)
+and [Realtime client-secret API](https://developers.openai.com/api/reference/resources/realtime/subresources/client_secrets/methods/create)
+have different connection contracts. Krystelle approved retaining the tested
+GPT-Live flow. This replaces D25's client-secret exchange: the API accepts an
+SDP offer and returns only an SDP answer plus `maxDurationSeconds: 180`.
+The key stays on the server; media still travels browser-to-OpenAI.
+
+The shared text-chat grounding is supplied to Live and its Responses delegation.
+The latter uses the existing `OpenAI:Model` and one strict `check_document`
+tool with the current user's requirement ids. The frontend confirms the action,
+calls the existing authorized document endpoint, and reports the result through
+the data channel. Only tool-result/resume events are allowed from that channel;
+it cannot replace session configuration. Session storage is explicitly off.
+
+The Live creation API has no configurable three-minute duration field; AB#146
+must close its connection after the returned 180 seconds. Three session start
+attempts per UTC day are reserved atomically in memory, including failed calls.
+Session creation is never retried because a lost response may hide a successful
+paid session. This is an exception to D21's overload retry. Move the limit to a
+shared store before running multiple API instances. Voice stays off by default.
+The delegated model/tool flow still needs live QA; the earlier pre-check tested
+basic conversation only. Frontend contract: `docs/design/US-016-backend-contract.md`.
+
 ## Doc drift to fix
 
 Backlog v1.1 moved US-002 (Preview) to Should Have and US-014 (Offices) to

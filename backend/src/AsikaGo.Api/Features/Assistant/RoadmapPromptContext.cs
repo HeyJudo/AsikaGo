@@ -18,6 +18,12 @@ public sealed record RoadmapPromptContext(string Roadmap, string Progress, strin
         var roadmap = await RoadmapData.LoadRoadmap(db, userId, ct);
         if (roadmap is null) return null;
 
+        return await BuildAsync(db, roadmap, stepNumber, ct);
+    }
+
+    internal static async Task<RoadmapPromptContext> BuildAsync(
+        AppDbContext db, RoadmapData.LoadedRoadmap roadmap, int? stepNumber, CancellationToken ct)
+    {
         var stepIds = roadmap.Steps.Select(s => s.Step.Id).ToArray();
         var offices = await RoadmapData.LoadOffices(db, stepIds, roadmap.Profile.CityId, ct);
         var prepared = RoadmapData.GetPreparedRequirementIds(roadmap);

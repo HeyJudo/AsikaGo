@@ -158,6 +158,55 @@ namespace AsikaGo.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("AsikaGo.Api.Data.Entities.DocumentPhoto", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("content_type");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("RequirementId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("requirement_id");
+
+                    b.Property<Guid>("RoadmapId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("roadmap_id");
+
+                    b.Property<long>("SizeBytes")
+                        .HasColumnType("bigint")
+                        .HasColumnName("size_bytes");
+
+                    b.Property<string>("StoragePath")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("storage_path");
+
+                    b.HasKey("Id")
+                        .HasName("pk_document_photos");
+
+                    b.HasIndex("RequirementId")
+                        .HasDatabaseName("ix_document_photos_requirement_id");
+
+                    b.HasIndex("StoragePath")
+                        .IsUnique()
+                        .HasDatabaseName("ix_document_photos_storage_path");
+
+                    b.HasIndex("RoadmapId", "RequirementId")
+                        .HasDatabaseName("ix_document_photos_roadmap_id_requirement_id");
+
+                    b.ToTable("document_photos", (string)null);
+                });
+
             modelBuilder.Entity("AsikaGo.Api.Data.Entities.Office", b =>
                 {
                     b.Property<Guid>("Id")
@@ -546,6 +595,23 @@ namespace AsikaGo.Api.Data.Migrations
                     b.Navigation("City");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("AsikaGo.Api.Data.Entities.DocumentPhoto", b =>
+                {
+                    b.HasOne("AsikaGo.Api.Data.Entities.Requirement", null)
+                        .WithMany()
+                        .HasForeignKey("RequirementId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_document_photos_requirements_requirement_id");
+
+                    b.HasOne("AsikaGo.Api.Data.Entities.UserRoadmap", null)
+                        .WithMany()
+                        .HasForeignKey("RoadmapId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_document_photos_user_roadmaps_roadmap_id");
                 });
 
             modelBuilder.Entity("AsikaGo.Api.Data.Entities.Office", b =>

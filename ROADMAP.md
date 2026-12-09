@@ -1,0 +1,43 @@
+# Current implementation: Krystelle's Sprint 7 backend tickets
+
+Scope and acceptance criteria remain in `docs/AsikaGo_Sprint7_Final_Ticket_Breakdown_v1.0.md`
+and `docs/AsikaGo_Sprint6-7_Ticket_Breakdown_v1.0.md`. Krystelle authorized
+implementation on December 7, 2026. Build order: AB#139, then AB#145.
+
+## AB#139: private document photos
+
+- [x] Inspect callers, existing auth, roadmap rules, storage decision and API contracts.
+- [x] Entity and migration, including private bucket provisioning and metadata RLS.
+- [x] Upload validation, ownership, five-photo limit, signed URLs and deletion.
+- [x] Fake-storage tests, generated OpenAPI/types and frontend compatibility checks.
+- [x] Review access control, failure handling, generated contracts and migration SQL.
+
+The full implementation is verified by 224 backend tests (zero compiler warnings),
+frontend build and 108 frontend tests. Lint passes with existing warnings.
+Live Supabase upload/sign/delete and PostgreSQL concurrent uploads are not
+exercised. Migration SQL is generated and inspected, not applied.
+
+## AB#145: voice session endpoint
+
+- [x] Confirm prerequisites; identify the tested GPT-Live/client-secret flow mismatch.
+- [x] Grounded session, own-document tool, Google-provider restriction and daily cap.
+- [x] Default-off flag and `/api/me` capability.
+- [x] Fake-handler tests, generated contracts and review.
+
+Validation covers shared text/voice context, document tool allowlist, disabled
+and guest/non-Google access, invalid/oversized SDP, invalid steps, provider
+failure/timeout, no session retries, and the atomic per-user daily limit/reset.
+Live SDP/media/delegated-tool behavior and client timeout remain AB#146/AB#147
+integration checks. The default-off flag is unchanged.
+
+Krystelle approved retaining the pre-checked GPT-Live flow (backend SDP exchange).
+D31 records the change to D25. Seth's connection contract is documented in
+`docs/design/US-016-backend-contract.md`. Both backend tickets are Active on Azure;
+neither is closed or merged.
+
+Krystelle authorized committing, pushing and opening a PR on December 7, 2026.
+Live migrations, deployments and ticket closure remain outside this handoff.
+AB#140 remains Jude's independent photo integration check. Parent stories AB#38
+and AB#39 remain open until their remaining child work and QA are complete.
+
+The working system diagram is `graphify-out/krystelle-backend.mmd`, ignored by Git.

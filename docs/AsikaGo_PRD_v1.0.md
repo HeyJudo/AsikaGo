@@ -471,3 +471,13 @@ Following the PRD, the next deliverables are:
 4.  Research Knowledge Base Specification
 5.  Technical Architecture Document
 6.  Project Timeline/Gantt Plan
+
+## Sprint 7 backend acceptance reference (December 7, 2026)
+
+US-010's backend acceptance criteria are maintained under AB#139 in the
+Sprint 6–7 ticket breakdown, with current ownership in the Sprint 7 final plan.
+Implementation and verification are tracked in `ROADMAP.md`; a local backend
+implementation does not mean the photo frontend or live acceptance is complete.
+Krystelle approved retaining the tested GPT-Live transport for US-016 on
+December 7: AB#145 exchanges browser SDP through the backend instead of returning
+a Realtime client secret. See D31 and `docs/design/US-016-backend-contract.md`.

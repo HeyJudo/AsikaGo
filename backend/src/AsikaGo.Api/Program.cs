@@ -16,6 +16,7 @@ builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Ad
 builder.Services.AddOpenApi();
 builder.Services.AddSupabaseAuth(builder.Configuration);
 builder.Services.AddAssistant();
+builder.Services.AddHttpClient<IPhotoStorage, PhotoStorage>(http => http.Timeout = TimeSpan.FromSeconds(15));
 
 // Render's proxy appends the caller's IP to X-Forwarded-For. Trust only that last hop, so the per-IP rate limit sees real callers.
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
@@ -72,7 +73,9 @@ api.MapMeEndpoints();
 api.MapAssessmentEndpoints();
 api.MapBusinessProfileEndpoints();
 api.MapRoadmapEndpoints();
+api.MapDocumentPhotoEndpoints();
 api.MapAssistantEndpoints();
+api.MapVoiceSessionEndpoints();
 
 app.Run();
 

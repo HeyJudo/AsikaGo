@@ -13,7 +13,7 @@ public static class RoadmapEndpoints
         var group = app.MapGroup("/roadmap");
 
         group.MapGet("/", GetRoadmap).ProducesProblem(StatusCodes.Status404NotFound);
-        group.MapGet("/steps/{number:int}", GetStep).ProducesProblem(StatusCodes.Status404NotFound);
+        group.MapGet("/steps/{number:int}", GetStep).ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(503);
         group.MapPut("/steps/{number:int}/status", UpdateStepStatus)
              .Produces(StatusCodes.Status204NoContent)
              .ProducesValidationProblem()
@@ -26,6 +26,7 @@ public static class RoadmapEndpoints
              .ProducesProblem(StatusCodes.Status404NotFound);
         group.MapGet("/documents", GetDocuments)
              .Produces<DocumentsResponse>(StatusCodes.Status200OK)
+             .ProducesProblem(503)
              .ProducesProblem(StatusCodes.Status401Unauthorized)
              .ProducesProblem(StatusCodes.Status404NotFound);
 
@@ -94,7 +95,7 @@ public static class RoadmapEndpoints
     }
 
     private static async Task<Results<Ok<StepDetailResponse>, UnauthorizedHttpResult, ProblemHttpResult>> GetStep(
-        HttpContext http, AppDbContext db, int number, CancellationToken ct)
+        HttpContext http, AppDbContext db, IPhotoStorage storage, int number, CancellationToken ct)
     {
         var userId = GetUserId(http);
         if (userId is null) return TypedResults.Unauthorized();
@@ -108,7 +109,15 @@ public static class RoadmapEndpoints
 
         var stepId = roadmap.Steps[number - 1].Step.Id;
         var offices = await LoadOffices(db, [stepId], roadmap.Profile.CityId, ct);
-        return TypedResults.Ok(BuildStepDetail(roadmap, number, GetPreparedRequirementIds(roadmap), offices[stepId]));
+        var detail = BuildStepDetail(roadmap, number, GetPreparedRequirementIds(roadmap), offices[stepId]);
+        try
+        {
+            return TypedResults.Ok(detail with { Requirements = await DocumentPhotoEndpoints.WithPhotos(db, storage, roadmap.Id, detail.Requirements, ct) });
+        }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException)
+        {
+            return TypedResults.Problem(statusCode: 503, detail: "Photos could not be loaded. Please try again.");
+        }
     }
 
     private static async Task<Results<NoContent, UnauthorizedHttpResult, ProblemHttpResult, ValidationProblem>> UpdateStepStatus(
@@ -204,7 +213,7 @@ public static class RoadmapEndpoints
     }
 
     private static async Task<Results<Ok<DocumentsResponse>, UnauthorizedHttpResult, ProblemHttpResult>> GetDocuments(
-        HttpContext http, AppDbContext db, CancellationToken ct)
+        HttpContext http, AppDbContext db, IPhotoStorage storage, CancellationToken ct)
     {
         var userId = GetUserId(http);
         if (userId is null) return TypedResults.Unauthorized();
@@ -235,6 +244,18 @@ public static class RoadmapEndpoints
 
         int totalCount = stepResponses.Sum(s => s.Requirements.Count);
         int preparedCount = stepResponses.SelectMany(s => s.Requirements).Count(r => r.IsPrepared);
+
+        try
+        {
+            var withPhotos = await DocumentPhotoEndpoints.WithPhotos(db, storage, roadmap.Id,
+                stepResponses.SelectMany(s => s.Requirements).ToList(), ct);
+            var byId = withPhotos.DistinctBy(r => r.Id).ToDictionary(r => r.Id);
+            stepResponses = stepResponses.Select(s => s with { Requirements = s.Requirements.Select(r => byId[r.Id]).ToList() }).ToList();
+        }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException)
+        {
+            return TypedResults.Problem(statusCode: 503, detail: "Photos could not be loaded. Please try again.");
+        }
 
         return TypedResults.Ok(new DocumentsResponse(totalCount, preparedCount, stepResponses));
     }
