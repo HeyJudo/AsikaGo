@@ -181,10 +181,10 @@ public static class DocumentPhotoEndpoints
         var ids = requirements.Select(r => r.Id).ToArray();
         var photos = await db.DocumentPhotos.AsNoTracking().Where(p => p.RoadmapId == roadmapId && ids.Contains(p.RequirementId))
             .OrderBy(p => p.CreatedAt).ThenBy(p => p.Id).ToListAsync(ct);
-        var signed = new List<(Guid RequirementId, PhotoResponse Photo)>();
-        foreach (var photo in photos)
-            signed.Add((photo.RequirementId, ToResponse(photo, await storage.Sign(photo.StoragePath, ct))));
-        return requirements.Select(r => r with { Photos = signed.Where(p => p.RequirementId == r.Id).Select(p => p.Photo).ToList() }).ToList();
+        if (photos.Count == 0) return requirements;
+        var urls = await storage.SignMany(photos.Select(p => p.StoragePath).ToArray(), ct);
+        var byRequirement = photos.ToLookup(p => p.RequirementId, p => ToResponse(p, urls[p.StoragePath]));
+        return requirements.Select(r => r with { Photos = byRequirement[r.Id].ToList() }).ToList();
     }
 }
 

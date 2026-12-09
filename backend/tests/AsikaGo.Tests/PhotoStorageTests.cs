@@ -61,4 +61,42 @@ public class PhotoStorageTests
         using var http = new HttpClient(handler);
         await Assert.ThrowsAsync<HttpRequestException>(() => Storage(http).Sign("user/photo", default));
     }
+
+    [Fact]
+    public async Task BatchSign_PostsPathsWithTenMinuteExpiry_AndMapsUrls()
+    {
+        using var handler = new Handler
+        {
+            SignResponse = """
+            [
+              {"error":null,"path":"user/one","signedURL":"/object/sign/document-photos/user/one?token=t1"},
+              {"error":null,"path":"user/two","signedURL":"/object/sign/document-photos/user/two?token=t2"}
+            ]
+            """,
+        };
+        using var http = new HttpClient(handler);
+        var urls = await Storage(http).SignMany(["user/one", "user/two"], default);
+
+        var sent = Assert.Single(handler.Requests);
+        Assert.Equal(HttpMethod.Post, sent.Method);
+        Assert.Equal("/storage/v1/object/sign/document-photos", sent.Path);
+        using var body = JsonDocument.Parse(sent.Body);
+        Assert.Equal(600, body.RootElement.GetProperty("expiresIn").GetInt32());
+        Assert.Equal(["user/one", "user/two"], body.RootElement.GetProperty("paths").EnumerateArray().Select(p => p.GetString()!).ToArray());
+        Assert.Equal("https://project.example.test/storage/v1/object/sign/document-photos/user/one?token=t1", urls["user/one"]);
+        Assert.Equal("https://project.example.test/storage/v1/object/sign/document-photos/user/two?token=t2", urls["user/two"]);
+    }
+
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("""[{"error":"Object not found","path":"user/one","signedURL":null}]""")]
+    [InlineData("""[{"error":null,"path":"user/one","signedURL":null}]""")]
+    [InlineData("""[{"error":null,"path":"user/one","signedURL":"https://other.example.test/photo"}]""")]
+    [InlineData("""[{"error":null,"path":"user/one","signedURL":"/object/sign/document-photos/user/one?token=t1"}]""")]
+    public async Task BatchSign_InvalidOrErrorResponse_FailsClosed(string response)
+    {
+        using var handler = new Handler { SignResponse = response };
+        using var http = new HttpClient(handler);
+        await Assert.ThrowsAsync<HttpRequestException>(() => Storage(http).SignMany(["user/one", "user/two"], default));
+    }
 }

@@ -32,6 +32,7 @@ public sealed class FakePhotoStorage : IPhotoStorage
     public Dictionary<string, byte[]> Files { get; } = [];
     public bool FailSign { get; set; }
     public bool FailDelete { get; set; }
+    public int SignManyCalls { get; private set; }
     public Task Upload(string path, byte[] bytes, string contentType, CancellationToken ct)
     {
         Files.Add(path, bytes);
@@ -40,6 +41,13 @@ public sealed class FakePhotoStorage : IPhotoStorage
     public Task<string> Sign(string path, CancellationToken ct) => FailSign
         ? throw new HttpRequestException("Storage unavailable")
         : Task.FromResult($"https://storage.example.test/{path}?expires=600");
+    public Task<IReadOnlyDictionary<string, string>> SignMany(IReadOnlyList<string> paths, CancellationToken ct)
+    {
+        SignManyCalls++;
+        if (FailSign) throw new HttpRequestException("Storage unavailable");
+        return Task.FromResult<IReadOnlyDictionary<string, string>>(
+            paths.ToDictionary(p => p, p => $"https://storage.example.test/{p}?expires=600"));
+    }
     public Task Delete(string path, CancellationToken ct)
     {
         if (FailDelete) throw new HttpRequestException("Storage unavailable");
@@ -254,5 +262,26 @@ public class DocumentPhotoTests
         using var other = Client(factory, otherUser);
         var documents = (await other.GetFromJsonAsync<DocumentsResponse>("/api/roadmap/documents", JsonOptions))!;
         Assert.Empty(documents.Steps.SelectMany(s => s.Requirements).Single(r => r.Id == requirement).Photos);
+    }
+
+    [Fact]
+    public async Task ListingDocuments_SkipsBatchSignWhenEmpty_AndSignsMultiplePhotosInOneCall()
+    {
+        using var factory = new PhotoFactory();
+        var (user, requirement) = await Seed(factory);
+        using var client = Client(factory, user);
+
+        await client.GetFromJsonAsync<DocumentsResponse>("/api/roadmap/documents", JsonOptions);
+        Assert.Equal(0, factory.Storage.SignManyCalls);
+
+        for (var i = 0; i < 2; i++)
+        {
+            using var form = Photo();
+            Assert.Equal(HttpStatusCode.Created, (await client.PostAsync($"/api/roadmap/documents/{requirement}/photos", form)).StatusCode);
+        }
+
+        var documents = (await client.GetFromJsonAsync<DocumentsResponse>("/api/roadmap/documents", JsonOptions))!;
+        Assert.Equal(2, documents.Steps.SelectMany(s => s.Requirements).Single(r => r.Id == requirement).Photos.Count);
+        Assert.Equal(1, factory.Storage.SignManyCalls);
     }
 }
