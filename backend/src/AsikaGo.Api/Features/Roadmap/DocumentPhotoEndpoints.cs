@@ -105,7 +105,7 @@ public static class DocumentPhotoEndpoints
             }
             return Results.Created($"/api/roadmap/documents/photos/{photo.Id}", ToResponse(photo, url));
         }
-        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or DbUpdateException or System.Text.Json.JsonException)
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or DbUpdateException or System.Data.Common.DbException or System.Text.Json.JsonException)
         {
             if (committing)
             {
