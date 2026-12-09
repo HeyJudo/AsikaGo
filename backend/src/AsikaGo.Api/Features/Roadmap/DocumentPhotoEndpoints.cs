@@ -128,8 +128,8 @@ public static class DocumentPhotoEndpoints
 
     internal static string? DetectType(ReadOnlySpan<byte> bytes)
     {
-        if (bytes.Length >= 12 && bytes[0] == 0xff && bytes[1] == 0xd8 && bytes[2] == 0xff
-            && bytes[^2] == 0xff && bytes[^1] == 0xd9) return "image/jpeg";
+        if (bytes.Length >= 12 && bytes[0] == 0xff && bytes[1] == 0xd8 && bytes[2] == 0xff)
+            return "image/jpeg";
         if (bytes.Length >= 33 && bytes[..8].SequenceEqual(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 })
             && bytes.Slice(12, 4).SequenceEqual("IHDR"u8)) return "image/png";
         if (bytes.Length >= 20 && bytes[..4].SequenceEqual("RIFF"u8) && bytes.Slice(8, 4).SequenceEqual("WEBP"u8)

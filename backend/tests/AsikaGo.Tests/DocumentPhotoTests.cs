@@ -87,13 +87,13 @@ public class DocumentPhotoTests
         return (user, requirement);
     }
 
-    private static MultipartFormDataContent Photo(byte[]? bytes = null)
+    private static MultipartFormDataContent Photo(byte[]? bytes = null, string fileName = "untrusted.txt", string contentType = "application/octet-stream")
     {
         var form = new MultipartFormDataContent();
         var file = new ByteArrayContent(bytes ?? Png);
         // Filename and claimed type are deliberately wrong: bytes determine the stored type.
-        file.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
-        form.Add(file, "file", "untrusted.txt");
+        file.Headers.ContentType = new MediaTypeHeaderValue(contentType);
+        form.Add(file, "file", fileName);
         return form;
     }
 
@@ -158,6 +158,40 @@ public class DocumentPhotoTests
         using var form = Photo(oversize ? new byte[5 * 1024 * 1024 + 1] : "this is not an image"u8.ToArray());
         Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsync($"/api/roadmap/documents/{requirement}/photos", form)).StatusCode);
         Assert.Empty(factory.Storage.Files);
+    }
+
+    [Fact]
+    public async Task JpegWithTrailingBytes_AndValidWebp_Upload_WhileFakeJpgReturns400()
+    {
+        using var factory = new PhotoFactory();
+        var (user, requirement) = await Seed(factory);
+        using var client = Client(factory, user);
+
+        byte[] jpegWithTrailing = [0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0xff, 0xd9, 0x01, 0x02, 0x03];
+        using (var form = Photo(jpegWithTrailing, "phone.jpg", "image/jpeg"))
+        {
+            var response = await client.PostAsync($"/api/roadmap/documents/{requirement}/photos", form);
+            Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+            var photo = (await response.Content.ReadFromJsonAsync<PhotoResponse>())!;
+            Assert.Equal("image/jpeg", photo.ContentType);
+        }
+
+        byte[] webp = [(byte)'R', (byte)'I', (byte)'F', (byte)'F', 18, 0, 0, 0, (byte)'W', (byte)'E', (byte)'B', (byte)'P', (byte)'V', (byte)'P', (byte)'8', (byte)'L', 6, 0, 0, 0, 0x2f, 0x00, 0x00, 0x00, 0x10, 0x07];
+        using (var form = Photo(webp, "scan.webp", "image/webp"))
+        {
+            var response = await client.PostAsync($"/api/roadmap/documents/{requirement}/photos", form);
+            Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+            var photo = (await response.Content.ReadFromJsonAsync<PhotoResponse>())!;
+            Assert.Equal("image/webp", photo.ContentType);
+        }
+
+        using (var form = Photo("not actually a jpeg image"u8.ToArray(), "spoofed.jpg", "image/jpeg"))
+        {
+            var response = await client.PostAsync($"/api/roadmap/documents/{requirement}/photos", form);
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        }
+
+        Assert.Equal(2, factory.Storage.Files.Count);
     }
 
     [Fact]
