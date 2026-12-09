@@ -14,19 +14,27 @@ export function GuestBanner() {
   if (!user?.is_anonymous) return null
 
   return (
-    <div className="border-brand/30 bg-brand/5 flex flex-col gap-4 rounded-xl border p-4 md:flex-row md:items-center md:justify-between md:p-5">
-      <p className="text-navy font-semibold">Save your progress with Google so you don't lose it.</p>
-      <div className="flex w-full flex-col gap-2 md:w-72 md:shrink-0">
-        <GoogleButton onClick={() => void link()} disabled={pending}>
+    <div className="flex flex-col gap-2">
+      {/* One line at 360 px: the border hugs the button, so the banner is never taller than it. */}
+      <div className="border-brand/30 bg-brand/5 flex items-center justify-between gap-2 rounded-full border pl-3 md:gap-3 md:pl-4">
+        <p className="text-navy min-w-0 truncate text-xs leading-tight font-semibold md:text-sm">
+          <span className="md:hidden">Keep your progress.</span>
+          <span className="hidden md:inline">Save your progress with Google so you don't lose it.</span>
+        </p>
+        <GoogleButton
+          className="w-auto shrink-0 gap-2 px-3 text-xs whitespace-nowrap md:gap-3 md:px-4 md:text-sm"
+          onClick={() => void link()}
+          disabled={pending}
+        >
           Save with Google
         </GoogleButton>
-        {error && (
-          <Alert variant="destructive">
-            <AlertCircle />
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
-        )}
       </div>
+      {error && (
+        <Alert variant="destructive">
+          <AlertCircle />
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
     </div>
   )
 }
