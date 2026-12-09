@@ -32,6 +32,7 @@ public sealed class FakePhotoStorage : IPhotoStorage
     public Dictionary<string, byte[]> Files { get; } = [];
     public bool FailSign { get; set; }
     public bool FailDelete { get; set; }
+    public Func<string, Task>? OnDelete { get; set; }
     public int SignManyCalls { get; private set; }
     public Task Upload(string path, byte[] bytes, string contentType, CancellationToken ct)
     {
@@ -48,11 +49,11 @@ public sealed class FakePhotoStorage : IPhotoStorage
         return Task.FromResult<IReadOnlyDictionary<string, string>>(
             paths.ToDictionary(p => p, p => $"https://storage.example.test/{p}?expires=600"));
     }
-    public Task Delete(string path, CancellationToken ct)
+    public async Task Delete(string path, CancellationToken ct)
     {
         if (FailDelete) throw new HttpRequestException("Storage unavailable");
+        if (OnDelete is not null) await OnDelete(path);
         Files.Remove(path);
-        return Task.CompletedTask;
     }
 }
 
@@ -283,5 +284,30 @@ public class DocumentPhotoTests
         var documents = (await client.GetFromJsonAsync<DocumentsResponse>("/api/roadmap/documents", JsonOptions))!;
         Assert.Equal(2, documents.Steps.SelectMany(s => s.Requirements).Single(r => r.Id == requirement).Photos.Count);
         Assert.Equal(1, factory.Storage.SignManyCalls);
+    }
+
+    [Fact]
+    public async Task ConcurrentDelete_ReturnsNoContent()
+    {
+        using var factory = new PhotoFactory();
+        var (user, requirement) = await Seed(factory);
+        using var client = Client(factory, user);
+        using var form = Photo();
+        var upload = await client.PostAsync($"/api/roadmap/documents/{requirement}/photos", form);
+        var photo = (await upload.Content.ReadFromJsonAsync<PhotoResponse>())!;
+        factory.Storage.OnDelete = async _ =>
+        {
+            using var scope = factory.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var existing = await db.DocumentPhotos.FindAsync(photo.Id);
+            if (existing is not null)
+            {
+                db.DocumentPhotos.Remove(existing);
+                await db.SaveChangesAsync();
+            }
+        };
+
+        var response = await client.DeleteAsync($"/api/roadmap/documents/photos/{photo.Id}");
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
     }
 }

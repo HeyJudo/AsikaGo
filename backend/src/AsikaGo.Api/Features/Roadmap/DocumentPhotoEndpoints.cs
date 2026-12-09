@@ -166,6 +166,10 @@ public static class DocumentPhotoEndpoints
             await db.SaveChangesAsync(ct);
             return Results.NoContent();
         }
+        catch (DbUpdateConcurrencyException)
+        {
+            return Results.NoContent();
+        }
         catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException)
         {
             return Error(503, "The photo could not be deleted. Please try again.");
