@@ -107,6 +107,59 @@ public class VoiceSessionTests
     }
 
     [Fact]
+    public async Task LargeRoadmap_KeepsToolDescriptionShort_AndListsDocumentsInInstructions()
+    {
+        using var factory = new VoiceFactory();
+        factory.OpenAI.Respond = Session;
+        var user = Guid.NewGuid();
+        using var client = Client(factory, user);
+        await client.GetAsync("/api/me");
+        var requirementIds = new List<Guid>(60);
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var step = Guid.NewGuid();
+            db.RegistrationSteps.Add(new RegistrationStep { Id = step, Name = "Large step", Agency = "BPLD", Description = "Test", Actions = "Submit forms." });
+            db.RoadmapRules.Add(new RoadmapRule { Id = Guid.NewGuid(), StepId = step, SortOrder = 1, Effect = RoadmapRuleEffect.Include });
+            for (var i = 0; i < 60; i++)
+            {
+                var id = Guid.NewGuid();
+                requirementIds.Add(id);
+                db.Requirements.Add(new Requirement { Id = id, StepId = step, Name = $"Pasig registration requirement document {i:D2}" });
+                db.RoadmapRules.Add(new RoadmapRule { Id = Guid.NewGuid(), StepId = step, RequirementId = id, SortOrder = i + 1, Effect = RoadmapRuleEffect.Include });
+            }
+            await db.SaveChangesAsync();
+            (await client.PutAsJsonAsync("/api/business-profile", new
+            {
+                businessType = "Sole Proprietorship", categoryId = db.BusinessCategories.First().Id, registrationStatus = "Started",
+            })).EnsureSuccessStatusCode();
+        }
+
+        using var response = await client.PostAsJsonAsync("/api/assistant/voice-session", new { sdp = Offer });
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var sent = Assert.Single(factory.OpenAI.Requests);
+        using var body = JsonDocument.Parse(sent.Body);
+        var session = body.RootElement.GetProperty("session");
+        var sessionInstructions = session.GetProperty("instructions").GetString()!;
+        var backend = session.GetProperty("delegation").GetProperty("responses");
+        var backendInstructions = backend.GetProperty("instructions").GetString()!;
+        var tool = Assert.Single(backend.GetProperty("tools").EnumerateArray());
+        var description = tool.GetProperty("description").GetString()!;
+        Assert.True(description.Length <= 1024, $"Expected tool description <= 1024 chars, got {description.Length}.");
+
+        var allowed = tool.GetProperty("parameters").GetProperty("properties").GetProperty("requirementId")
+            .GetProperty("enum").EnumerateArray().Select(e => e.GetString()).ToHashSet();
+        foreach (var id in requirementIds)
+        {
+            var text = id.ToString();
+            Assert.Contains(text, allowed);
+            Assert.Contains(text, sessionInstructions);
+            Assert.Contains(text, backendInstructions);
+        }
+    }
+
+    [Fact]
     public async Task Disabled_Returns404_AndMeReportsFlag()
     {
         using var factory = new VoiceFactory { Enabled = false };

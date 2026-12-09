@@ -95,14 +95,14 @@ public sealed class OpenAIClient(HttpClient http, IConfiguration config, IWebHos
         if (string.IsNullOrWhiteSpace(config["OpenAI:ApiKey"]))
             throw new OpenAIException("Voice is not configured.");
 
+        var documentList = string.Join('\n', documents.Select(d => $"{d.Id}: {d.Name}"));
         var instructions = AskInstructions.Replace("You cannot check documents or change anything.",
             "You may call check_document only after the user explicitly confirms that they have the document ready. Never mark a step done.",
-            StringComparison.Ordinal) + "\n\n" + context.Text;
+            StringComparison.Ordinal) + "\n\n" + context.Text + "\n\nDocuments (requirementId: name):\n" + documentList;
         var tool = new
         {
             type = "function", name = "check_document",
-            description = "Mark a document ready only after explicit confirmation. Available documents: "
-                + string.Join("; ", documents.Select(d => $"{d.Id}: {d.Name}")),
+            description = "Mark one of the user's roadmap documents ready, only after the user explicitly confirms they have it. Use a requirementId from the document list in the instructions.",
             strict = true,
             parameters = new
             {
