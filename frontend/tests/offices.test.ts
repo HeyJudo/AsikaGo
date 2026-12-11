@@ -81,41 +81,45 @@ test('multiple offices retain API order and avoid calling different agencies int
   assert.doesNotMatch(html, /Go to any one/)
 })
 
+// A closed fold: the button names its panel, and the panel is inert so its links can't be reached.
+const CONTACT_FOLD = /<button[^>]*aria-expanded="false"[^>]*aria-controls="([^"]+)"[^>]*>(?:(?!<\/button>)[\s\S])*Contact(?:(?!<\/button>)[\s\S])*<\/button><div id="\1" inert=""[\s\S]*?<\/div><\/div>/
+
 test('phones and email sit in one Contact fold, after address and hours', () => {
   const html = render([office])
-  assert.match(html, /<details[^>]*>\s*<summary[^>]*>[\s\S]*Contact[\s\S]*<\/summary>[\s\S]*tel:0286431111,1158[\s\S]*tel:0286431111,1222[\s\S]*mailto:bpld[\s\S]*<\/details>/)
-  assert.doesNotMatch(html, /<details[^>]*\bopen\b/)
-  const detailsIndex = html.indexOf('<details')
+  const fold = html.match(CONTACT_FOLD)
+  assert.ok(fold)
+  assert.match(fold[0], /tel:0286431111,1158[\s\S]*tel:0286431111,1222[\s\S]*mailto:bpld/)
+  const foldIndex = fold.index!
   const addressIndex = html.indexOf(office.address!)
   const hoursIndex = html.indexOf(office.hours!)
-  assert.notEqual(detailsIndex, -1)
+  assert.notEqual(foldIndex, -1)
   assert.notEqual(addressIndex, -1)
   assert.notEqual(hoursIndex, -1)
-  assert.ok(addressIndex < detailsIndex)
-  assert.ok(hoursIndex < detailsIndex)
+  assert.ok(addressIndex < foldIndex)
+  assert.ok(hoursIndex < foldIndex)
 })
 
 test('Contact fold renders when only phone or only email is present', () => {
   const phoneOnly = render([{ ...office, email: null }])
-  assert.match(phoneOnly, /<details[^>]*>\s*<summary[^>]*>[\s\S]*Contact[\s\S]*<\/summary>[\s\S]*href="tel:[\s\S]*<\/details>/)
+  assert.match(phoneOnly.match(CONTACT_FOLD)?.[0] ?? '', /href="tel:/)
   assert.doesNotMatch(phoneOnly, /mailto:/)
 
   const emailOnly = render([{ ...office, phone: null }])
-  assert.match(emailOnly, /<details[^>]*>\s*<summary[^>]*>[\s\S]*Contact[\s\S]*<\/summary>[\s\S]*href="mailto:[\s\S]*<\/details>/)
+  assert.match(emailOnly.match(CONTACT_FOLD)?.[0] ?? '', /href="mailto:/)
   assert.doesNotMatch(emailOnly, /tel:/)
 })
 
 test('no Contact fold without phone or email', () => {
-  assert.doesNotMatch(render([{ ...office, phone: null, email: null }]), /<details|Contact/)
+  assert.doesNotMatch(render([{ ...office, phone: null, email: null }]), /Contact/)
 })
 
 test('the unverified note stays outside the Contact fold', () => {
   const html = render([{ ...office, isVerified: false }])
   const noteIndex = html.indexOf('Confirm before you go')
-  const detailsIndex = html.indexOf('<details')
+  const foldIndex = html.search(CONTACT_FOLD)
   assert.notEqual(noteIndex, -1)
-  assert.notEqual(detailsIndex, -1)
-  assert.ok(noteIndex < detailsIndex)
+  assert.notEqual(foldIndex, -1)
+  assert.ok(noteIndex < foldIndex)
 })
 
 test('more than 2 offices shows the first 2 and a +N more button', () => {
@@ -149,8 +153,8 @@ test('in-person offices with an address get a Show map button, and no map loads 
   const html = render([office])
   assert.match(html, /Show map/)
   assert.match(html, /aria-expanded="false"/)
-  // The controlled region exists (aria-controls target) but stays hidden and empty
-  assert.match(html, /<div id="[^"]+" hidden=""[^>]*><\/div>/)
+  // The controlled region exists (aria-controls target) but stays closed and loads no map
+  assert.match(html, /aria-controls="([^"]+)"[^>]*>(?:(?!<\/button>)[\s\S])*Show map<\/button><div id="\1" inert=""/)
   assert.doesNotMatch(html, /<iframe/)
 })
 

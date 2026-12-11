@@ -2,6 +2,7 @@ import { createElement, useMemo } from 'react'
 import { Link } from 'react-router'
 import { ArrowRight, Check, ChevronRight, ClipboardList, Flag, Info, PartyPopper } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { ProgressBar } from '@/components/Motion'
 import { StatusIcon } from '@/components/StatusIcon'
 import { GuestBanner } from '@/features/auth/GuestBanner'
 import { Centered, FullPageError, FullPageLoader } from '@/components/PageStates'
@@ -221,12 +222,7 @@ export function RoadmapPage() {
             <b className="text-navy font-bold">{roadmap.completedSteps} of {roadmap.steps.length} steps done</b>
             <span className="text-brand text-2xl font-extrabold leading-none">{roadmap.progressPercent}%</span>
           </div>
-          <div className="bg-cream-deep h-3 overflow-hidden rounded-full">
-            <div
-              className="bg-gold h-full rounded-full transition-[width]"
-              style={{ width: `${roadmap.progressPercent}%` }}
-            />
-          </div>
+          <ProgressBar percent={Number(roadmap.progressPercent)} className="h-3" />
         </section>
 
         {/* Main action row */}

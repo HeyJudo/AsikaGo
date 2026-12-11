@@ -1,6 +1,6 @@
 import { Link, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
-import { motion } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
 import { ArrowUpRight, ChevronDown, LogOut, MapIcon, Store, UserRound } from 'lucide-react'
 import { useAuth } from '@/app/AuthProvider'
 import {
@@ -11,6 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { PAGE_FADE } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import { supabase } from '@/lib/supabase'
 import logo from '@/assets/logo-white.png'
@@ -126,15 +127,16 @@ function SiteHeader() {
 
 export function AppLayout() {
   const location = useLocation()
+  const reducedMotion = useReducedMotion()
 
   return (
     <>
       <SiteHeader />
       <motion.main
         key={location.pathname}
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.25, ease: 'easeOut' }}
+        initial={reducedMotion ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={PAGE_FADE}
       >
         <Outlet />
       </motion.main>

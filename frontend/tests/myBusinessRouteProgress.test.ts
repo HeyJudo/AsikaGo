@@ -43,7 +43,7 @@ test('progress uses API values, accessible counts, and the next step name and de
   const html = render(roadmap)
   assert.match(html, />33%<\/p>/)
   assert.match(html, /role="progressbar" aria-label="Steps done" aria-valuemin="0" aria-valuemax="3" aria-valuenow="1" aria-valuetext="1 of 3 steps done"/)
-  assert.match(html, /width:33%/)
+  assert.match(html, /translateX\(-67%\)/)
   assert.match(html, /href="\/roadmap\/steps\/2"/)
   assert.match(html, /Next: Step 2 · Apply for a business permit with a long name/)
   assert.doesNotMatch(html, /You&#x27;re here/)
