@@ -65,6 +65,9 @@ public class DocumentPhotoTests
     };
     private static readonly byte[] Png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aH3sAAAAASUVORK5CYII=");
 
+    // A real PNG header padded to size, so only the size limit can reject it.
+    private static byte[] PngOfSize(int size) => [.. Png, .. new byte[size - Png.Length]];
+
     private static HttpClient Client(PhotoFactory factory, Guid user, bool google = true)
     {
         var client = factory.CreateClient();
@@ -164,9 +167,19 @@ public class DocumentPhotoTests
         using var factory = new PhotoFactory();
         var (user, requirement) = await Seed(factory);
         using var client = Client(factory, user);
-        using var form = Photo(oversize ? new byte[5 * 1024 * 1024 + 1] : "this is not an image"u8.ToArray());
+        using var form = Photo(oversize ? PngOfSize(5 * 1024 * 1024 + 1) : "this is not an image"u8.ToArray());
         Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsync($"/api/roadmap/documents/{requirement}/photos", form)).StatusCode);
         Assert.Empty(factory.Storage.Files);
+    }
+
+    [Fact]
+    public async Task ExactlyFiveMegabytes_IsAccepted()
+    {
+        using var factory = new PhotoFactory();
+        var (user, requirement) = await Seed(factory);
+        using var client = Client(factory, user);
+        using var form = Photo(PngOfSize(5 * 1024 * 1024));
+        Assert.Equal(HttpStatusCode.Created, (await client.PostAsync($"/api/roadmap/documents/{requirement}/photos", form)).StatusCode);
     }
 
     [Fact]
@@ -204,10 +217,12 @@ public class DocumentPhotoTests
     }
 
     [Fact]
-    public async Task SixthPhoto_Returns400()
+    public async Task SixthPhoto_Returns400_ButOtherDocumentsAndUsersKeepTheirOwnLimit()
     {
         using var factory = new PhotoFactory();
-        var (user, requirement) = await Seed(factory);
+        var (otherUser, requirement) = await Seed(factory);
+        // The second user's roadmap has both seeded documents.
+        var (user, otherRequirement) = await Seed(factory);
         using var client = Client(factory, user);
         for (var i = 0; i < 6; i++)
         {
@@ -216,10 +231,16 @@ public class DocumentPhotoTests
             Assert.Equal(i < 5 ? HttpStatusCode.Created : HttpStatusCode.BadRequest, response.StatusCode);
         }
         Assert.Equal(5, factory.Storage.Files.Count);
+
+        using var otherDocument = Photo();
+        Assert.Equal(HttpStatusCode.Created, (await client.PostAsync($"/api/roadmap/documents/{otherRequirement}/photos", otherDocument)).StatusCode);
+        using var other = Client(factory, otherUser);
+        using var otherUsersPhoto = Photo();
+        Assert.Equal(HttpStatusCode.Created, (await other.PostAsync($"/api/roadmap/documents/{requirement}/photos", otherUsersPhoto)).StatusCode);
     }
 
     [Fact]
-    public async Task ForeignDelete_Returns404_AndStorageFailureKeepsRowForRetry()
+    public async Task ForeignDelete_Returns404_GuestDelete_Returns403_AndStorageFailureKeepsRowForRetry()
     {
         using var factory = new PhotoFactory();
         var (user, requirement) = await Seed(factory);
@@ -230,6 +251,9 @@ public class DocumentPhotoTests
         using var foreign = Client(factory, Guid.NewGuid());
         Assert.Equal(HttpStatusCode.NotFound, (await foreign.DeleteAsync($"/api/roadmap/documents/photos/{photo.Id}")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await foreign.GetAsync("/api/roadmap/documents")).StatusCode);
+        // Same user id, so only the Google check can reject it.
+        using var guest = Client(factory, user, false);
+        Assert.Equal(HttpStatusCode.Forbidden, (await guest.DeleteAsync($"/api/roadmap/documents/photos/{photo.Id}")).StatusCode);
         factory.Storage.FailDelete = true;
         Assert.Equal(HttpStatusCode.ServiceUnavailable, (await client.DeleteAsync($"/api/roadmap/documents/photos/{photo.Id}")).StatusCode);
         using var scope = factory.Services.CreateScope();
@@ -262,7 +286,10 @@ public class DocumentPhotoTests
         var (otherUser, _) = await Seed(factory);
         using var other = Client(factory, otherUser);
         var documents = (await other.GetFromJsonAsync<DocumentsResponse>("/api/roadmap/documents", JsonOptions))!;
-        Assert.Empty(documents.Steps.SelectMany(s => s.Requirements).Single(r => r.Id == requirement).Photos);
+        var step = documents.Steps.Single(s => s.Requirements.Any(r => r.Id == requirement));
+        Assert.Empty(step.Requirements.Single(r => r.Id == requirement).Photos);
+        var detail = (await other.GetFromJsonAsync<StepDetailResponse>($"/api/roadmap/steps/{step.Number}", JsonOptions))!;
+        Assert.Empty(detail.Requirements.Single(r => r.Id == requirement).Photos);
     }
 
     [Fact]

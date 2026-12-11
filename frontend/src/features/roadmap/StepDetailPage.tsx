@@ -17,6 +17,7 @@ import { ProgressBar } from '@/components/Motion'
 import { StatusIcon, type StatusIconHandle } from '@/components/StatusIcon'
 import { FullPageError, FullPageLoader } from '@/components/PageStates'
 import { DocumentFold, DocumentRow, SharedSource } from '@/features/progress/DocumentRow'
+import { DocumentPhotos } from '@/features/progress/DocumentPhotos'
 import { formatCheckedDate, getSharedSource, partitionDocuments } from '@/features/progress/documentHelpers'
 import { StepCelebration } from '@/features/roadmap/StepCelebration'
 import { StepNotFound } from '@/features/roadmap/StepNotFound'
@@ -60,7 +61,9 @@ function StepDocumentRow({
       isError={isError}
       hideSource={hideSource}
       onToggle={(isPrepared) => mutate({ requirementId: req.id, isPrepared })}
-    />
+    >
+      <DocumentPhotos requirement={req} queryKey={['roadmap-step', stepNumber]} />
+    </DocumentRow>
   )
 }
 
