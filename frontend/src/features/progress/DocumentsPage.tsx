@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { ArrowLeft, ArrowRight, Check, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { ProgressBar } from '@/components/Motion'
 import { StatusIcon } from '@/components/StatusIcon'
 import { Centered, FullPageError, FullPageLoader } from '@/components/PageStates'
 import { DocumentFold, DocumentRow, SharedSource } from '@/features/progress/DocumentRow'
@@ -17,12 +18,10 @@ import {
 } from '@/features/progress/documentHelpers'
 import { NoProfileState } from '@/features/roadmap/RoadmapPage'
 import { GuestBanner } from '@/features/auth/GuestBanner'
+import { CONTENT_FADE, SMOOTH_SPRING } from '@/lib/motion'
 import { type Documents, type Requirement, useDocuments, useSetRequirementPrepared } from '@/lib/queries'
 
 type DocumentStep = Documents['steps'][number]
-
-const SMOOTH_SPRING = { type: 'spring' as const, bounce: 0, duration: 0.34 }
-const BAR_SPRING = { type: 'spring' as const, bounce: 0, duration: 0.38 }
 
 function EmptyIllustration() {
   return (
@@ -324,13 +323,12 @@ function DoneStepRow({ step }: { step: DocumentStep }) {
 }
 
 export function DocumentsView({ docs }: { docs: Documents }) {
-  const reducedMotion = useReducedMotion()
   const summary = computeDocumentsSummary(docs.steps)
-  const progressRatio = summary.total === 0 ? 0 : summary.ready / summary.total
+  const readyPercent = summary.total === 0 ? 0 : (summary.ready / summary.total) * 100
   const { nextStep, comingUpSteps, doneSteps } = groupDocumentSteps(docs.steps)
 
   return (
-    <div className="bg-cream min-h-[calc(100svh-4rem)] px-4 py-3 pb-12 md:px-8 md:py-6 md:pb-16">
+    <div className={`${CONTENT_FADE} bg-cream min-h-[calc(100svh-4rem)] px-4 py-3 pb-12 md:px-8 md:py-6 md:pb-16`}>
       <div className="mx-auto max-w-2xl">
         <Link
           to="/roadmap"
@@ -354,22 +352,16 @@ export function DocumentsView({ docs }: { docs: Documents }) {
               {summary.percent}%
             </span>
           </div>
-          <div
-            className="bg-cream-deep mt-2.5 h-2.5 overflow-hidden rounded-full"
+          <ProgressBar
+            percent={readyPercent}
+            className="mt-2.5 h-2.5"
             role="progressbar"
             aria-label="Documents ready"
             aria-valuemin={0}
             aria-valuemax={summary.total}
             aria-valuenow={summary.ready}
             aria-valuetext={`${summary.ready} of ${summary.total} documents ready`}
-          >
-            <motion.div
-              initial={false}
-              animate={{ scaleX: progressRatio }}
-              transition={reducedMotion ? { duration: 0 } : BAR_SPRING}
-              className="bg-gold h-full w-full origin-left rounded-full"
-            />
-          </div>
+          />
           {summary.uncheckedSomeBusinesses > 0 && (
             <p className="text-muted-foreground mt-2 flex items-center gap-1.5 text-xs font-medium">
               <StatusIcon kind="mayNotApply" className="text-brand size-3.5 shrink-0" />

@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { motion, type Variants } from 'motion/react'
 import { ArrowRight, Check, MapPin } from 'lucide-react'
+import { ProgressBar } from '@/components/Motion'
 import type { RoadmapResponse } from '@/lib/queries'
 
 const stops: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.25, delayChildren: 0.5 } } }
@@ -55,17 +56,16 @@ export function MyBusinessRouteProgress({ roadmap, isPending, isError, isFetchin
             {hasSteps ? (
               <>
                 <p className="text-4xl font-extrabold">{roadmap.progressPercent}%</p>
-                <div
+                <ProgressBar
+                  percent={Number(roadmap.progressPercent)}
                   role="progressbar"
                   aria-label="Steps done"
                   aria-valuemin={0}
                   aria-valuemax={roadmap.steps.length}
                   aria-valuenow={Number(roadmap.completedSteps)}
                   aria-valuetext={`${roadmap.completedSteps} of ${roadmap.steps.length} steps done`}
-                  className="my-2 h-3 overflow-hidden rounded-full bg-white/25"
-                >
-                  <div className="bg-gold h-full rounded-full transition-[width]" style={{ width: `${roadmap.progressPercent}%` }} />
-                </div>
+                  className="my-2 h-3 bg-white/25"
+                />
                 <p className="font-semibold">
                   {allDone ? `All ${roadmap.steps.length} steps done.` : `${roadmap.completedSteps} of ${roadmap.steps.length} steps done`}
                 </p>

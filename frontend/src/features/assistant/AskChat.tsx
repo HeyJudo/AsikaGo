@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { GoogleButton } from '@/components/GoogleButton'
 import { useLinkGoogle } from '@/features/auth/useLinkGoogle'
 import { ApiError } from '@/lib/api'
+import { CONTENT_FADE } from '@/lib/motion'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 import { chatError, chatHistory, readAssistantStream, type ChatTurn } from './chat'
@@ -53,6 +54,8 @@ export function AskChat({ children, className, stepNumber = null }: { children: 
     if (!value) {
       request.current?.abort()
       request.current = null
+    } else {
+      // Cleared on open, not on close, so the conversation doesn't vanish while the sheet slides away.
       setTurns([])
       setDraft('')
       setAnnouncement('')
@@ -63,7 +66,8 @@ export function AskChat({ children, className, stepNumber = null }: { children: 
 
   async function send(question: string, retryIndex?: number) {
     question = question.trim()
-    if (request.current || !question || question.length > 1000) return
+    // The form stays on screen while the sheet slides away, so Enter could still reach here.
+    if (!open || request.current || !question || question.length > 1000) return
     const controller = new AbortController()
     request.current = controller
     const index = retryIndex ?? turns.length
@@ -123,7 +127,7 @@ export function AskChat({ children, className, stepNumber = null }: { children: 
 
   return (
     <Dialog.Root open={open} onOpenChange={changeOpen} modal={!desktop}>
-      <div className={cn(className, 'bg-cream pb-24 md:pb-24', open && 'lg:mr-[400px]')}>{children}</div>
+      <div className={cn(className, CONTENT_FADE, 'bg-cream pb-24 md:pb-24', open && 'lg:mr-[400px]')}>{children}</div>
       <Dialog.Trigger asChild>
         <Button className={cn('fixed right-4 bottom-4 z-30 h-13 gap-3 rounded-full bg-gold pl-2 pr-5 font-bold text-navy shadow-xl ring-4 ring-white/70 hover:bg-gold/90 focus-visible:ring-navy md:right-6 md:bottom-6', open && 'hidden')}>
           <span className="grid size-9 place-items-center rounded-full bg-navy text-gold"><MessageCircleQuestion className="size-5" aria-hidden="true" /></span>
@@ -131,7 +135,7 @@ export function AskChat({ children, className, stepNumber = null }: { children: 
         </Button>
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-navy/45 lg:hidden" />
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-navy/45 duration-200 data-[state=closed]:pointer-events-none! motion-safe:data-[state=closed]:animate-out data-[state=closed]:fade-out motion-safe:data-[state=open]:animate-in data-[state=open]:fade-in lg:hidden" />
         <Dialog.Content aria-modal={desktop ? undefined : true}
           onOpenAutoFocus={(event) => { event.preventDefault(); inputRef.current?.focus() }}
           onInteractOutside={(event) => { if (desktop) event.preventDefault() }}
@@ -139,7 +143,12 @@ export function AskChat({ children, className, stepNumber = null }: { children: 
             // Radix loops Tab even for non-modal dialogs; let desktop Tab reach the page.
             if (desktop && event.key === 'Tab') event.stopPropagation()
           }}
-          className="fixed inset-x-0 bottom-0 z-50 flex h-[88dvh] flex-col overflow-hidden rounded-t-3xl border bg-white shadow-2xl outline-none lg:top-20 lg:right-0 lg:left-auto lg:h-[calc(100dvh-5rem)] lg:w-[400px] lg:rounded-none">
+          className={cn(
+            'fixed inset-x-0 bottom-0 z-50 flex h-[88dvh] flex-col overflow-hidden rounded-t-3xl border bg-white shadow-2xl outline-none lg:top-20 lg:right-0 lg:left-auto lg:h-[calc(100dvh-5rem)] lg:w-[400px] lg:rounded-none',
+            // Slides up as a sheet, and in from its own edge as the desktop side panel. Closing never blocks a tap behind it.
+            'ease-out data-[state=closed]:pointer-events-none! data-[state=closed]:duration-200 data-[state=open]:duration-300 motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=open]:animate-in',
+            'data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom lg:data-[state=closed]:slide-out-to-right lg:data-[state=closed]:slide-out-to-bottom-0 lg:data-[state=open]:slide-in-from-right lg:data-[state=open]:slide-in-from-bottom-0',
+          )}>
           <div className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-cream-deep lg:hidden" aria-hidden="true" />
           <div className="flex shrink-0 items-start gap-3 border-b p-4 text-navy">
             <Sparkles className="size-10 shrink-0 rounded-xl bg-gold p-2" aria-hidden="true" />

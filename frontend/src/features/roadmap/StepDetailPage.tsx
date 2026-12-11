@@ -1,6 +1,7 @@
-import { createElement, useRef } from 'react'
+import { createElement, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useIsMutating } from '@tanstack/react-query'
+import { useReducedMotion } from 'motion/react'
 import {
   AlertCircle,
   ArrowLeft,
@@ -12,10 +13,12 @@ import {
 } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { ProgressBar } from '@/components/Motion'
 import { StatusIcon, type StatusIconHandle } from '@/components/StatusIcon'
 import { FullPageError, FullPageLoader } from '@/components/PageStates'
 import { DocumentFold, DocumentRow, SharedSource } from '@/features/progress/DocumentRow'
 import { formatCheckedDate, getSharedSource, partitionDocuments } from '@/features/progress/documentHelpers'
+import { StepCelebration } from '@/features/roadmap/StepCelebration'
 import { StepNotFound } from '@/features/roadmap/StepNotFound'
 import { WhereToGo } from '@/features/roadmap/WhereToGo'
 import { stepIcon, useStepIconTrigger } from '@/features/roadmap/stepIcons'
@@ -77,6 +80,8 @@ function StepDetailContent({ number }: { number: number }) {
   const { mutate: updateStatus, isPending, isError: saveError } = useUpdateStepStatus(number)
   const doneRef = useRef<StatusIconHandle>(null)
   const { active: iconActive, handlers: iconHandlers } = useStepIconTrigger()
+  const reducedMotion = useReducedMotion()
+  const [celebrating, setCelebrating] = useState(false)
 
   if (isLoading) {
     return <FullPageLoader label="Finding your step…" />
@@ -98,6 +103,7 @@ function StepDetailContent({ number }: { number: number }) {
 
   return (
     <AskChat stepNumber={Number(step.number)} className="bg-cream min-h-[calc(100svh-4rem)] px-6 py-4 md:px-8 md:py-6">
+      {done && celebrating && <StepCelebration onEnd={() => setCelebrating(false)} />}
       <div className="mx-auto flex max-w-3xl flex-col gap-4">
         <Link
           to="/roadmap"
@@ -164,7 +170,10 @@ function StepDetailContent({ number }: { number: number }) {
                 onMarkDone(false, {
                   play: () => doneRef.current?.play(),
                   buzz,
-                  update: updateStatus,
+                  update: (value) => {
+                    setCelebrating(false)
+                    updateStatus(value)
+                  },
                 })
               }
             >
@@ -222,6 +231,18 @@ function StepDetailContent({ number }: { number: number }) {
               {preparedCount} of {step.requirements.length} ready
             </span>
           </h2>
+          {step.requirements.length > 0 && (
+            <ProgressBar
+              percent={(preparedCount / step.requirements.length) * 100}
+              className="mb-3 h-2.5"
+              role="progressbar"
+              aria-label="Documents ready"
+              aria-valuemin={0}
+              aria-valuemax={step.requirements.length}
+              aria-valuenow={preparedCount}
+              aria-valuetext={`${preparedCount} of ${step.requirements.length} documents ready`}
+            />
+          )}
           {sharedSource && <SharedSource source={sharedSource} className="mb-3" />}
           {step.requirements.length === 0 && (
             <p className="text-muted-foreground">Nothing to bring for this step.</p>
@@ -281,7 +302,8 @@ function StepDetailContent({ number }: { number: number }) {
                 onMarkDone(true, {
                   play: () => doneRef.current?.play(),
                   buzz,
-                  update: updateStatus,
+                  // Celebrate a saved step only, never a failed save.
+                  update: (value) => updateStatus(value, { onSuccess: () => setCelebrating(!reducedMotion) }),
                 })
               }
             >

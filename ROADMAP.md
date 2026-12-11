@@ -41,3 +41,10 @@ AB#140 remains Jude's independent photo integration check. Parent stories AB#38
 and AB#39 remain open until their remaining child work and QA are complete.
 
 The working system diagram is `graphify-out/krystelle-backend.mmd`, ignored by Git.
+
+# AB#156: one set of animations (S7-UX-05)
+
+- [x] Shared timings in `frontend/src/lib/motion.ts`; shared bar and fold in `frontend/src/components/Motion.tsx`.
+- [x] Reduced motion handled once, in `App.tsx` (`skipAnimations`). CSS animations use `motion-safe` / `motion-reduce`.
+- [x] Route fade, checkmark, ready bars, step-done celebration, folds and chat sheet checked live at 360 px and desktop, with reduced motion off and on.
+- [ ] Review by Keisuke.

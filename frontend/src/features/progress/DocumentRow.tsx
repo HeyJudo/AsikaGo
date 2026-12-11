@@ -1,13 +1,13 @@
-import { useId, useState, type ReactNode } from 'react'
+import { useEffect, useId, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { AlertCircle, Check, ChevronDown, ExternalLink, Info, Tag } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { formatCheckedDate } from '@/features/progress/documentHelpers'
+import { SMOOTH_SPRING } from '@/lib/motion'
 import type { Requirement } from '@/lib/queries'
 import { cn } from '@/lib/utils'
 
-const SMOOTH_SPRING = { type: 'spring' as const, bounce: 0, duration: 0.34 }
 const SNAPPY_SPRING = { type: 'spring' as const, bounce: 0, duration: 0.24 }
 
 export interface DocumentRowProps {
@@ -29,6 +29,14 @@ export function DocumentRow({
 }: DocumentRowProps) {
   const errorId = useId()
   const reducedMotion = useReducedMotion()
+  // The saved data reaches this row a few frames after a tap. Show the tapped value until then, or the
+  // box flips back first. Once the data catches up, or the save fails, the data decides again.
+  const [tapped, setTapped] = useState<boolean | null>(null)
+  if (tapped === requirement.isPrepared) setTapped(null)
+  useEffect(() => {
+    if (isError) setTapped(null)
+  }, [isError])
+  const checked = tapped ?? requirement.isPrepared
   const showSourceButton = requirement.source !== null && !hideSource
 
   return (
@@ -38,23 +46,26 @@ export function DocumentRow({
           <span className="relative grid shrink-0 place-items-center self-start transition-transform duration-100 ease-out group-active/check:scale-90 motion-reduce:transition-none motion-reduce:group-active/check:scale-100">
             <input
               type="checkbox"
-              checked={requirement.isPrepared}
+              checked={checked}
               disabled={disabled}
-              onChange={(event) => onToggle(event.target.checked)}
+              onChange={(event) => {
+                setTapped(event.target.checked)
+                onToggle(event.target.checked)
+              }}
               aria-describedby={isError ? errorId : undefined}
-              className="peer border-brand checked:bg-brand focus-visible:ring-brand m-2.5 size-6 cursor-pointer appearance-none rounded-md border-2 bg-white transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-wait"
+              className="peer border-brand checked:bg-brand focus-visible:ring-brand m-2.5 size-6 cursor-pointer appearance-none rounded-md border-2 bg-white transition-colors duration-150 motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-wait"
             />
             <motion.span
               initial={false}
               animate={{
-                opacity: requirement.isPrepared ? 1 : 0,
-                scale: requirement.isPrepared ? 1 : 0.72,
-                clipPath: requirement.isPrepared ? 'inset(0 0% 0 0)' : 'inset(0 100% 0 0)',
+                opacity: checked ? 1 : 0,
+                scale: checked ? 1 : 0.72,
+                clipPath: checked ? 'inset(0 0% 0 0)' : 'inset(0 100% 0 0)',
               }}
               transition={
                 reducedMotion
                   ? { duration: 0 }
-                  : requirement.isPrepared
+                  : checked
                     ? {
                         clipPath: { duration: 0.22, ease: [0.22, 1, 0.36, 1] },
                         scale: { type: 'spring', bounce: 0, duration: 0.28 },
