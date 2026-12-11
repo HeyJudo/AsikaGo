@@ -1310,7 +1310,8 @@
           "description",
           "appliesTo",
           "source",
-          "isPrepared"
+          "isPrepared",
+          "allowsPhoto"
         ],
         "type": "object",
         "properties": {
@@ -1344,6 +1345,9 @@
             ]
           },
           "isPrepared": {
+            "type": "boolean"
+          },
+          "allowsPhoto": {
             "type": "boolean"
           },
           "photos": {

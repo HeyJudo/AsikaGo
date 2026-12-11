@@ -1042,6 +1042,7 @@ export interface components {
             appliesTo: null | string;
             source: null | components["schemas"]["SourceResponse"];
             isPrepared: boolean;
+            allowsPhoto: boolean;
             photos?: components["schemas"]["PhotoResponse"][];
         };
         RoadmapResponse: {

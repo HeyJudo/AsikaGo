@@ -124,7 +124,8 @@ internal static class RoadmapData
             r.Requirement.Description,
             r.AppliesToCategoryId is null ? null : categoryName,
             ToSource(r.Requirement.Source),
-            preparedRequirementIds.Contains(r.Requirement.Id))).ToList();
+            preparedRequirementIds.Contains(r.Requirement.Id),
+            r.Requirement.AllowsPhoto)).ToList();
 
         return new StepDetailResponse(
             number,

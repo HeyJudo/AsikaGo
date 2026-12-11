@@ -34,6 +34,7 @@ const makeReq = (overrides: Partial<Requirement> & { id: string; name: string })
   appliesTo: null,
   source: null,
   isPrepared: false,
+  allowsPhoto: true,
   ...overrides,
 })
 
@@ -283,4 +284,41 @@ test('DocumentsPage uses DocumentRow with description and folds some-businesses 
   assert.match(html, /Source for Lease contract/)
   assert.match(html, /Only for some businesses \(1\)/)
   assert.doesNotMatch(html, /BAI registration/)
+})
+
+// D32: a fee or a fact has no paper to photograph, so its row has no photo area at all.
+test('Add photo shows only on documents that allow photos, on step detail and All documents', async () => {
+  const DocsPage = (await server.ssrLoadModule('/src/features/progress/DocumentsPage.tsx')).DocumentsPage
+  const requirements = [
+    makeReq({ id: 'd1', name: 'Filipino citizen, at least 18 years old', allowsPhoto: false }),
+    makeReq({ id: 'd2', name: 'One valid government ID' }),
+  ]
+  const step: StepDetail = {
+    number: 1, totalSteps: 8, stepId: 'step-1', name: 'DTI Business Name Registration', agency: 'DTI', description: 'Register.',
+    actions: [], conditionNote: null, previousNumber: null, nextNumber: 2, status: 'NotStarted', completedAt: null, offices: [], requirements,
+  }
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  client.setQueryData(['roadmap-step', 1], step)
+  client.setQueryData(['roadmap-documents'], {
+    totalCount: 2, preparedCount: 0, steps: [{ number: 1, name: step.name, status: 'NotStarted', requirements }],
+  })
+
+  for (const path of ['/roadmap/steps/1', '/documents']) {
+    const html = renderToStaticMarkup(
+      createElement(QueryClientProvider, { client },
+        createElement(Auth, null,
+          createElement(MemoryRouter, { initialEntries: [path] },
+            createElement(Routes, null,
+              createElement(Route, { path: '/roadmap/steps/:number', element: createElement(StepPage) }),
+              createElement(Route, { path: '/documents', element: createElement(DocsPage) }),
+            ),
+          ),
+        ),
+      ),
+    )
+    const rowOf = (name: string) => html.split('<li').find((row) => row.includes('type="checkbox"') && row.includes(name))!
+
+    assert.match(rowOf('One valid government ID'), /Add photo/, path)
+    assert.doesNotMatch(rowOf('Filipino citizen'), /Add photo|type="file"|ml-9/, path)
+  }
 })

@@ -76,7 +76,7 @@ public class DocumentPhotoTests
         return client;
     }
 
-    private static async Task<(Guid User, Guid Requirement)> Seed(PhotoFactory factory)
+    private static async Task<(Guid User, Guid Requirement)> Seed(PhotoFactory factory, bool allowsPhoto = true)
     {
         var user = Guid.NewGuid();
         using var client = Client(factory, user);
@@ -86,7 +86,7 @@ public class DocumentPhotoTests
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         db.RegistrationSteps.Add(new RegistrationStep { Id = step, Name = "Photo step", Agency = "DTI", Description = "Test", Actions = "Bring ID" });
-        db.Requirements.Add(new Requirement { Id = requirement, StepId = step, Name = "Photo test ID" });
+        db.Requirements.Add(new Requirement { Id = requirement, StepId = step, Name = "Photo test ID", AllowsPhoto = allowsPhoto });
         db.RoadmapRules.AddRange(
             new RoadmapRule { Id = Guid.NewGuid(), StepId = step, SortOrder = 1, Effect = RoadmapRuleEffect.Include },
             new RoadmapRule { Id = Guid.NewGuid(), StepId = step, RequirementId = requirement, SortOrder = 1, Effect = RoadmapRuleEffect.Include });
@@ -132,6 +132,28 @@ public class DocumentPhotoTests
         Assert.Empty(factory.Storage.Files);
         using var scope = factory.Services.CreateScope();
         Assert.Empty(scope.ServiceProvider.GetRequiredService<AppDbContext>().DocumentPhotos);
+    }
+
+    [Theory]
+    [InlineData(true, HttpStatusCode.Created)]
+    [InlineData(false, HttpStatusCode.BadRequest)]
+    public async Task OnlyDocumentsThatAllowPhotos_AcceptUploads_AndBothResponsesSayWhich(bool allowsPhoto, HttpStatusCode expected)
+    {
+        using var factory = new PhotoFactory();
+        var (user, requirement) = await Seed(factory, allowsPhoto);
+        using var client = Client(factory, user);
+
+        var documents = (await client.GetFromJsonAsync<DocumentsResponse>("/api/roadmap/documents", JsonOptions))!;
+        var step = documents.Steps.Single(s => s.Requirements.Any(r => r.Id == requirement));
+        Assert.Equal(allowsPhoto, step.Requirements.Single(r => r.Id == requirement).AllowsPhoto);
+        var detail = (await client.GetFromJsonAsync<StepDetailResponse>($"/api/roadmap/steps/{step.Number}", JsonOptions))!;
+        Assert.Equal(allowsPhoto, detail.Requirements.Single(r => r.Id == requirement).AllowsPhoto);
+
+        using var form = Photo();
+        var upload = await client.PostAsync($"/api/roadmap/documents/{requirement}/photos", form);
+        Assert.Equal(expected, upload.StatusCode);
+        Assert.Equal(allowsPhoto ? 1 : 0, factory.Storage.Files.Count);
+        if (!allowsPhoto) Assert.Contains("This item doesn't need a photo.", (await upload.Content.ReadFromJsonAsync<JsonElement>()).ToString());
     }
 
     [Fact]
