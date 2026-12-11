@@ -327,7 +327,7 @@ function PhotoViewer({
         overlayClassName="bg-[#0d1640] md:bg-navy/60"
         className="inset-0 flex flex-col bg-[#0d1640] text-white md:inset-auto md:top-1/2 md:left-1/2 md:h-[min(90vh,820px)] md:w-[760px] md:max-w-[calc(100vw-2rem)] md:-translate-x-1/2 md:-translate-y-1/2 md:overflow-hidden md:rounded-[20px] md:shadow-2xl"
       >
-        <div className="flex items-start justify-between gap-3 p-4">
+        <div className="flex shrink-0 items-start justify-between gap-3 p-4">
           <div className="min-w-0">
             <DialogTitle className="text-base leading-snug font-semibold break-words">{name}</DialogTitle>
             <DialogDescription className="text-sm text-white/70">Photo {index + 1} of {total}</DialogDescription>
@@ -337,11 +337,12 @@ function PhotoViewer({
           </DialogClose>
         </div>
 
-        <div className="relative grid min-h-0 flex-1 place-items-center px-4">
+        <div className="relative min-h-0 flex-1">
+          {/* Absolute fill so a tall photo is scaled into the space instead of stretching the dialog. */}
           <img
             src={photo.url}
             alt={`Photo ${index + 1} of ${total} of ${name}`}
-            className="max-h-full max-w-full object-contain"
+            className="absolute inset-0 size-full object-contain px-4"
           />
           {total > 1 && (
             <>
@@ -355,7 +356,7 @@ function PhotoViewer({
           )}
         </div>
 
-        <div className="flex flex-col gap-3 p-4">
+        <div className="flex shrink-0 flex-col gap-3 p-4">
           {deleteFailed ? (
             <Alert variant="destructive">
               <AlertCircle />
