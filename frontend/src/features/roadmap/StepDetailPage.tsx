@@ -62,7 +62,7 @@ function StepDocumentRow({
       hideSource={hideSource}
       onToggle={(isPrepared) => mutate({ requirementId: req.id, isPrepared })}
     >
-      <DocumentPhotos requirement={req} queryKey={['roadmap-step', stepNumber]} />
+      {req.allowsPhoto && <DocumentPhotos requirement={req} queryKey={['roadmap-step', stepNumber]} />}
     </DocumentRow>
   )
 }

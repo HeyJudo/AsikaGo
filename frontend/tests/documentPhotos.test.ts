@@ -35,6 +35,7 @@ const lease = (count: number): Requirement => ({
   appliesTo: null,
   source: null,
   isPrepared: false,
+  allowsPhoto: true,
   photos: Array.from({ length: count }, (_, i) => photo(i + 1)),
 })
 

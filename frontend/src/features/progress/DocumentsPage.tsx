@@ -70,7 +70,7 @@ function DocumentsPageRow({
         mutate(isPrepared)
       }}
     >
-      <DocumentPhotos requirement={req} queryKey={['roadmap-documents']} />
+      {req.allowsPhoto && <DocumentPhotos requirement={req} queryKey={['roadmap-documents']} />}
     </DocumentRow>
   )
 }

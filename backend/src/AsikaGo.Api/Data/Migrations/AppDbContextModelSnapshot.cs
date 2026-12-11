@@ -360,6 +360,12 @@ namespace AsikaGo.Api.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<bool>("AllowsPhoto")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("allows_photo");
+
                     b.Property<string>("Description")
                         .HasColumnType("text")
                         .HasColumnName("description");

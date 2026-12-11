@@ -232,7 +232,8 @@ public static class RoadmapEndpoints
                 r.Requirement.Description,
                 r.AppliesToCategoryId is null ? null : categoryName,
                 ToSource(r.Requirement.Source),
-                preparedReqIds.Contains(r.Requirement.Id)
+                preparedReqIds.Contains(r.Requirement.Id),
+                r.Requirement.AllowsPhoto
             )).ToList();
 
             return new DocumentStepResponse(

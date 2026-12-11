@@ -54,8 +54,10 @@ public static class DocumentPhotoEndpoints
         if (!http.User.IsGoogleUser()) return Error(403, "Sign in with Google to save photos.");
         if (!Guid.TryParse(http.User.FindFirst("sub")?.Value, out var userId)) return Results.Unauthorized();
         var roadmap = await LoadRoadmap(db, userId, ct);
-        if (roadmap is null || !roadmap.Steps.SelectMany(s => s.Requirements).Any(r => r.Requirement.Id == requirementId))
-            return Error(404, "This document is not in your roadmap.");
+        var requirement = roadmap?.Steps.SelectMany(s => s.Requirements)
+            .FirstOrDefault(r => r.Requirement.Id == requirementId)?.Requirement;
+        if (roadmap is null || requirement is null) return Error(404, "This document is not in your roadmap.");
+        if (!requirement.AllowsPhoto) return Error(400, "This item doesn't need a photo.");
 
         if (!http.Request.HasFormContentType || http.Request.ContentLength > MaxBytes + 65536)
             return Error(400, "Choose one JPEG, PNG or WebP photo, up to 5 MB.");

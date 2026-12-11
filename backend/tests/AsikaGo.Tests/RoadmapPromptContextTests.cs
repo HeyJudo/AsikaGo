@@ -12,7 +12,7 @@ public class RoadmapPromptContextTests
         var first = new StepDetailResponse(
             1, 2, Guid.NewGuid(), "Barangay clearance", "Barangay hall", "Apply for clearance.",
             ["Apply in person.", "Pay the fee."], "For new businesses.",
-            [new RequirementResponse(Guid.NewGuid(), "Valid ID", "Bring a copy.", "Retail", null, true)],
+            [new RequirementResponse(Guid.NewGuid(), "Valid ID", "Bring a copy.", "Retail", null, true, true)],
             [
                 new OfficeResponse("Branch B", OfficeAccess.InPerson, "Main Street", null,
                     "8 AM–5 PM", "555-0100", "office@example.test", "https://example.test/map", false),
