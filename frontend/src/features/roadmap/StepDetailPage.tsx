@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button'
 import { StatusIcon, type StatusIconHandle } from '@/components/StatusIcon'
 import { FullPageError, FullPageLoader } from '@/components/PageStates'
 import { DocumentFold, DocumentRow, SharedSource } from '@/features/progress/DocumentRow'
+import { DocumentPhotos } from '@/features/progress/DocumentPhotos'
 import { formatCheckedDate, getSharedSource, partitionDocuments } from '@/features/progress/documentHelpers'
 import { StepNotFound } from '@/features/roadmap/StepNotFound'
 import { WhereToGo } from '@/features/roadmap/WhereToGo'
@@ -57,7 +58,9 @@ function StepDocumentRow({
       isError={isError}
       hideSource={hideSource}
       onToggle={(isPrepared) => mutate({ requirementId: req.id, isPrepared })}
-    />
+    >
+      <DocumentPhotos requirement={req} queryKey={['roadmap-step', stepNumber]} />
+    </DocumentRow>
   )
 }
 
