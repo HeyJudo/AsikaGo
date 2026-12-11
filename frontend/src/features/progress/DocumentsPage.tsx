@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { StatusIcon } from '@/components/StatusIcon'
 import { Centered, FullPageError, FullPageLoader } from '@/components/PageStates'
 import { DocumentFold, DocumentRow, SharedSource } from '@/features/progress/DocumentRow'
+import { DocumentPhotos } from '@/features/progress/DocumentPhotos'
 import {
   type DocumentBucket,
   computeDocumentsSummary,
@@ -69,7 +70,9 @@ function DocumentsPageRow({
         onBeforeToggle?.(req)
         mutate(isPrepared)
       }}
-    />
+    >
+      <DocumentPhotos requirement={req} queryKey={['roadmap-documents']} />
+    </DocumentRow>
   )
 }
 
