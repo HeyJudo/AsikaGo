@@ -5,7 +5,7 @@ import type { RoadmapResponse } from '@/lib/queries'
 // The Rive cheers run 66 and 175 frames at 60 fps (1.1 s and 2.9 s). Each gets a 0.1 s fade in and a 0.2 s fade out.
 export const CELEBRATION_SECONDS = { cheer: 1.4, big: 3.2 }
 
-// Reads the roadmap from before this save, so the step just marked done counts as done.
+// The step just saved counts as done whether or not the cached roadmap has caught up with it.
 // No cached roadmap (the step page was opened directly): play the normal cheer.
 export function isLastStep(roadmap: RoadmapResponse | null | undefined, stepNumber: number) {
   return !!roadmap && roadmap.steps.every((s) => s.status === 'Completed' || Number(s.number) === stepNumber)

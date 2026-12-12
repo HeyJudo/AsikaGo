@@ -59,6 +59,9 @@ test('saving a step as done updates the cached roadmap, so Next step knows it is
     renderToStaticMarkup(createElement(QueryClientProvider, { client }, createElement(Probe)))
     await save(true)
     assert.equal(mod.isLastStep(client.getQueryData(['roadmap']), 3), true)
+    // The totals on the roadmap page match the patched steps (same sums as RoadmapEndpoints.cs).
+    const after = client.getQueryData<RoadmapResponse>(['roadmap'])!
+    assert.deepEqual([after.completedSteps, after.progressPercent, after.nextStepNumber], [2, 66, 3])
     await save(false)
     assert.equal(mod.isLastStep(client.getQueryData(['roadmap']), 3), false)
   } finally {
