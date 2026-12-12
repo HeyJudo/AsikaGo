@@ -25,6 +25,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
+import { useAuth } from '@/app/AuthProvider'
 import { ApiError, apiFetch } from '@/lib/api'
 import { useAssessmentOptions, useBusinessProfile, type BusinessProfile } from '@/lib/queries'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
@@ -35,6 +36,7 @@ import { RadioGroup } from '@/components/ui/radio-group'
 import { ChoiceCard } from './ChoiceCard'
 import { NOT_SURE, NotSureHelper, answerOwner, helperAfterPick, type HelperAnswer } from './NotSureHelper'
 import { RouteProgress } from './RouteProgress'
+import { draftKey, parseDraft } from './draft'
 import { applySuggestions, EMPTY_SUGGESTIONS, readSuggestions, suggestionNotice, type SuggestedField, type Suggestions } from './extraction'
 
 type Field = 'businessName' | 'businessType' | 'categoryId' | 'registrationStatus'
@@ -193,15 +195,16 @@ export function AssessmentPage() {
   const { data: options, isLoading: optionsLoading, isError: optionsError, refetch: refetchOptions } = useAssessmentOptions()
   const { data: profile, isLoading: profileLoading, isError: profileError, refetch: refetchProfile } = useBusinessProfile()
 
-  const [values, setValues] = useState<Values>({
-    businessName: '',
-    businessType: '',
-    categoryId: '',
-    registrationStatus: '',
-  })
+  const { user } = useAuth()
+  const key = draftKey(user?.id ?? 'none')
+  // A refresh mid-onboarding restores the answers so Back shows them (S7-UX-07). It wins over the saved profile.
+  const [restored] = useState(() => parseDraft(sessionStorage.getItem(key)))
+  const [values, setValues] = useState<Values>(
+    restored?.values ?? { businessName: '', businessType: '', categoryId: '', registrationStatus: '' },
+  )
 
-  const [prefilled, setPrefilled] = useState(false)
-  const [description, setDescription] = useState('')
+  const [prefilled, setPrefilled] = useState(!!restored)
+  const [description, setDescription] = useState(restored?.description ?? '')
   const [descriptionError, setDescriptionError] = useState(false)
   const descriptionRef = useRef<HTMLTextAreaElement>(null)
   const [extracting, setExtracting] = useState(false)
@@ -223,6 +226,13 @@ export function AssessmentPage() {
   const [saveNetworkError, setSaveNetworkError] = useState(false)
   const [focusField, setFocusField] = useState(false)
   const returnToReview = useRef(false)
+
+  // Kept across a refresh only: leaving the page (or saving, which navigates away) drops the draft.
+  useEffect(() => {
+    if (profileLoading) return
+    sessionStorage.setItem(key, JSON.stringify({ values, description }))
+    return () => sessionStorage.removeItem(key)
+  }, [key, profileLoading, values, description])
 
   const isLoading = optionsLoading || profileLoading
   const isError = optionsError || profileError

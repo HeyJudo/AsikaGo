@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { motion, useReducedMotion } from 'motion/react'
@@ -11,6 +12,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
+import { GoogleButton } from '@/components/GoogleButton'
+import { useLinkGoogle } from '@/features/auth/useLinkGoogle'
 import { PAGE_FADE } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import { supabase } from '@/lib/supabase'
@@ -31,6 +42,9 @@ function SiteHeader() {
   const { pathname } = useLocation()
   const onSignIn = pathname === '/sign-in'
   const name = user?.email || 'Guest'
+  // A guest's progress is tied to this browser session, so signing out loses it for good (S7-UX-07).
+  const [confirmGuestSignOut, setConfirmGuestSignOut] = useState(false)
+  const { link, pending, error } = useLinkGoogle(pathname)
 
   async function signOut() {
     await supabase.auth.signOut()
@@ -88,7 +102,7 @@ function SiteHeader() {
               <DropdownMenuItem
                 variant="destructive"
                 className="min-h-11 rounded-lg px-3 text-sm"
-                onSelect={() => void signOut()}
+                onSelect={() => (user.is_anonymous ? setConfirmGuestSignOut(true) : void signOut())}
               >
                 <LogOut aria-hidden="true" />
                 Sign Out
@@ -121,6 +135,30 @@ function SiteHeader() {
             )}
           </nav>
         ))}
+      <AlertDialog open={confirmGuestSignOut} onOpenChange={setConfirmGuestSignOut}>
+        <AlertDialogContent>
+          <AlertDialogTitle className="text-lg font-bold">Sign out as a guest?</AlertDialogTitle>
+          <AlertDialogDescription className="text-muted-foreground mt-1 text-sm">
+            Your roadmap and checklist are saved only in this browser. If you sign out now, you can't get them back.
+            Save with Google first to keep them.
+          </AlertDialogDescription>
+          <div className="mt-4 flex flex-col gap-2">
+            <GoogleButton onClick={() => void link()} disabled={pending}>
+              Save with Google
+            </GoogleButton>
+            {error && <p role="alert" className="text-destructive text-sm">{error}</p>}
+            <AlertDialogAction
+              onClick={() => void signOut()}
+              className="text-destructive inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full px-4 text-sm font-semibold hover:bg-destructive/10"
+            >
+              Sign out anyway
+            </AlertDialogAction>
+            <AlertDialogCancel className="text-navy inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full px-4 text-sm font-semibold hover:bg-muted">
+              Cancel
+            </AlertDialogCancel>
+          </div>
+        </AlertDialogContent>
+      </AlertDialog>
     </header>
   )
 }

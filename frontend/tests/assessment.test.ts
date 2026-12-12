@@ -8,12 +8,22 @@ import { createServer, type ViteDevServer } from 'vite'
 
 let server: ViteDevServer
 let AssessmentPage: typeof import('../src/features/assessment/AssessmentPage.tsx').AssessmentPage
+let AuthContext: typeof import('../src/app/AuthProvider.tsx').AuthContext
+
+// The page keeps an onboarding draft in sessionStorage (S7-UX-07); Node has none, so a Map stands in.
+const store = new Map<string, string>()
+globalThis.sessionStorage = {
+  getItem: (k: string) => store.get(k) ?? null,
+  setItem: (k: string, v: string) => void store.set(k, v),
+  removeItem: (k: string) => void store.delete(k),
+} as Storage
 
 before(async () => {
   process.env.VITE_SUPABASE_URL ??= 'http://localhost'
   process.env.VITE_SUPABASE_ANON_KEY ??= 'test-anon-key'
   server = await createServer({ server: { middlewareMode: true, watch: null, ws: false } })
   AssessmentPage = (await server.ssrLoadModule('/src/features/assessment/AssessmentPage.tsx')).AssessmentPage
+  AuthContext = (await server.ssrLoadModule('/src/app/AuthProvider.tsx')).AuthContext
 })
 
 after(async () => { await server?.close() })
@@ -30,8 +40,10 @@ function render(step: string, saved = false) {
     registrationStatuses: ['Planning', 'Started'],
   })
   client.setQueryData(['business-profile'], saved ? profile : null)
+  const auth = { session: null, user: { id: 'guest-1' } as never, loading: false }
   const html = renderToStaticMarkup(createElement(QueryClientProvider, { client },
-    createElement(MemoryRouter, { initialEntries: [`/assessment?step=${step}`] }, createElement(AssessmentPage))))
+    createElement(AuthContext.Provider, { value: auth },
+      createElement(MemoryRouter, { initialEntries: [`/assessment?step=${step}`] }, createElement(AssessmentPage)))))
   client.clear()
   return html
 }
@@ -98,4 +110,16 @@ test('Describe no longer shows the gold sparkles badge', () => {
 
 test('Review has no Piko', () => {
   assert.doesNotMatch(render('review', true), /data-mood/)
+})
+
+test('after a refresh, Back to an answered question shows the saved answer', () => {
+  store.set('asikago:onboarding-draft:guest-1', JSON.stringify({
+    values: { businessName: 'Aling Nena Store', businessType: 'Sole Proprietorship', categoryId: '', registrationStatus: '' },
+    description: '',
+  }))
+  try {
+    assert.match(render('name'), /value="Aling Nena Store"/)
+  } finally {
+    store.clear()
+  }
 })
