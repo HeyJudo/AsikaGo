@@ -171,7 +171,7 @@ export const PIKO: { full: Artboard; face: Artboard } = ${JSON.stringify(data)}
 
 const output = generate()
 if (process.argv.includes('--check')) {
-  if (readFileSync(OUT, 'utf8') !== output) {
+  if (readFileSync(OUT, 'utf8').replace(/\r\n/g, '\n') !== output) {
     console.error('piko-data.ts is stale. Run: node scripts/piko-export.mjs')
     process.exit(1)
   }
