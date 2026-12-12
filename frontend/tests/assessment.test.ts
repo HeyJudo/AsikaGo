@@ -84,6 +84,14 @@ for (const [step, title] of [
   })
 }
 
+test('speech bubbles hug their text instead of stretching across wide screens', () => {
+  for (const html of [render('intro'), render('type')]) {
+    const bubble = html.match(/<div data-piko-bubble="true" class="([^"]+)"/)?.[1]
+    assert.ok(bubble, 'bubble rendered')
+    assert.doesNotMatch(bubble, /(^| )flex-1( |$)/)
+  }
+})
+
 test('Describe no longer shows the gold sparkles badge', () => {
   assert.doesNotMatch(render('describe'), /lucide-sparkles/)
 })

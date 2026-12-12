@@ -121,7 +121,7 @@ const slide = {
 // Piko speaks from the left, the way onboarding flows like Duolingo's put the guide beside the question.
 function Bubble({ children }: { children: React.ReactNode }) {
   return (
-    <div data-piko-bubble className="relative min-w-0 flex-1 rounded-2xl border border-cream-deep bg-white px-4 py-3 shadow-sm shadow-navy/5 before:absolute before:top-1/2 before:-left-[7px] before:size-3 before:-translate-y-1/2 before:rotate-45 before:border-b before:border-l before:border-cream-deep before:bg-white">
+    <div data-piko-bubble className="relative min-w-0 rounded-2xl border border-cream-deep bg-white px-4 py-3 shadow-sm shadow-navy/5 before:absolute before:top-1/2 before:-left-[7px] before:size-3 before:-translate-y-1/2 before:rotate-45 before:border-b before:border-l before:border-cream-deep before:bg-white">
       {children}
     </div>
   )
