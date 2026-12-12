@@ -48,3 +48,12 @@ The working system diagram is `graphify-out/krystelle-backend.mmd`, ignored by G
 - [x] Reduced motion handled once, in `App.tsx` (`skipAnimations`). CSS animations use `motion-safe` / `motion-reduce`.
 - [x] Route fade, checkmark, ready bars, step-done celebration, folds and chat sheet checked live at 360 px and desktop, with reduced motion off and on.
 - [ ] Review by Keisuke.
+
+# Piko mascot (no AB ticket)
+
+- [x] `scene.rml` converted to `frontend/src/components/piko/piko-data.ts`; `Piko` plays it with the Rive easings and state machine (D32).
+- [x] Onboarding: Piko asks each question from a speech bubble; thinks while Describe reads the answer.
+- [x] Ask chat: Piko's head on the brand tint; only the newest answer moves.
+- [x] Step done: Piko cheers; the last step gets the big cheer. Nothing plays with reduced motion.
+- [x] Checked live at 360 px and desktop, with reduced motion off and on.
+- [ ] Review by Keisuke.
