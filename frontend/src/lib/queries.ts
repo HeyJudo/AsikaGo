@@ -1,5 +1,6 @@
 import { useMutation, useMutationState, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/app/AuthProvider'
+import { computeDocumentsSummary } from '@/features/progress/documentHelpers'
 import { ApiError, apiFetch } from '@/lib/api'
 import type { components } from '@/lib/api-types'
 
@@ -184,8 +185,8 @@ export function setPrepared(docs: Documents, requirementId: string, isPrepared: 
     ...s,
     requirements: s.requirements.map((r) => (r.id === requirementId ? { ...r, isPrepared } : r)),
   }))
-  const preparedCount = steps.reduce((n, s) => n + s.requirements.filter((r) => r.isPrepared).length, 0)
-  return { ...docs, steps, preparedCount }
+  const summary = computeDocumentsSummary(steps)
+  return { ...docs, steps, preparedCount: summary.ready, totalCount: summary.total }
 }
 
 export function useSetRequirementPrepared(requirementId: string) {

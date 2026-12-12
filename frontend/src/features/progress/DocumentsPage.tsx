@@ -467,9 +467,9 @@ export function DocumentsPage() {
     return <NoProfileState />
   }
 
-  const total = Number(docs.totalCount)
+  const hasRequirements = docs.steps.some((step) => step.requirements.length > 0)
 
-  if (total === 0) {
+  if (!hasRequirements) {
     return (
       <Centered>
         <EmptyIllustration />

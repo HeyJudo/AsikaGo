@@ -99,3 +99,42 @@ test('Describe no longer shows the gold sparkles badge', () => {
 test('Review has no Piko', () => {
   assert.doesNotMatch(render('review', true), /data-mood/)
 })
+
+test('describeRoadmapChange prompts only when editing an existing profile with a new business type or category', async () => {
+  const { describeRoadmapChange } = await server.ssrLoadModule('/src/features/assessment/roadmapChange.ts')
+  const categories = [
+    { id: 'retail', name: 'Retail', description: 'Shops' },
+    { id: 'food', name: 'Food and Beverage', description: 'Restaurants' },
+  ]
+  const savedProfile = {
+    businessType: 'Sole Proprietorship',
+    categoryId: 'retail',
+    categoryName: 'Retail',
+  }
+
+  // First-time onboarding: no confirmation
+  assert.equal(describeRoadmapChange(null, { businessType: 'Sole Proprietorship', categoryId: 'retail' }, categories), null)
+
+  // Editing name or status only (same type and category): no confirmation
+  assert.equal(describeRoadmapChange(savedProfile, { businessType: 'Sole Proprietorship', categoryId: 'retail' }, categories), null)
+
+  // Changing business type on an existing profile: confirms roadmap rebuild, D16 kept done steps, D19 hidden checks
+  const typeChange = describeRoadmapChange(savedProfile, { businessType: 'Partnership', categoryId: 'retail' }, categories)
+  assert.ok(typeChange)
+  assert.match(typeChange.summary, /Sole Proprietorship/)
+  assert.match(typeChange.summary, /Partnership/)
+  assert.match(typeChange.summary, /roadmap/i)
+  assert.ok(typeChange.points.some((p: string) => /keep their done status/i.test(p)))
+  assert.ok(typeChange.points.some((p: string) => /hidden/i.test(p)))
+
+  // Changing category on an existing profile
+  const categoryChange = describeRoadmapChange(savedProfile, { businessType: 'Sole Proprietorship', categoryId: 'food' }, categories)
+  assert.ok(categoryChange)
+  assert.match(categoryChange.summary, /Retail/)
+  assert.match(categoryChange.summary, /Food and Beverage/)
+
+  // Changing both business type and category
+  const bothChange = describeRoadmapChange(savedProfile, { businessType: 'Partnership', categoryId: 'food' }, categories)
+  assert.ok(bothChange)
+  assert.match(bothChange.summary, /business type and category/i)
+})

@@ -28,6 +28,14 @@ import { AnimatePresence, motion } from 'motion/react'
 import { ApiError, apiFetch } from '@/lib/api'
 import { useAssessmentOptions, useBusinessProfile, type BusinessProfile } from '@/lib/queries'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Piko } from '@/components/piko/Piko'
@@ -36,6 +44,7 @@ import { ChoiceCard } from './ChoiceCard'
 import { NOT_SURE, NotSureHelper, answerOwner, helperAfterPick, type HelperAnswer } from './NotSureHelper'
 import { RouteProgress } from './RouteProgress'
 import { applySuggestions, EMPTY_SUGGESTIONS, readSuggestions, suggestionNotice, type SuggestedField, type Suggestions } from './extraction'
+import { describeRoadmapChange } from './roadmapChange'
 
 type Field = 'businessName' | 'businessType' | 'categoryId' | 'registrationStatus'
 type Values = Record<Field, string>
@@ -221,6 +230,7 @@ export function AssessmentPage() {
 
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({})
   const [saveNetworkError, setSaveNetworkError] = useState(false)
+  const [confirmingRoadmapChange, setConfirmingRoadmapChange] = useState(false)
   const [focusField, setFocusField] = useState(false)
   const returnToReview = useRef(false)
 
@@ -457,6 +467,8 @@ export function AssessmentPage() {
     return !message
   }
 
+  const roadmapChange = options ? describeRoadmapChange(profile, values, options.categories) : null
+
   function save() {
     setSaveNetworkError(false)
     const errs: Partial<Record<Field, string>> = {}
@@ -465,6 +477,16 @@ export function AssessmentPage() {
       if (message) errs[f] = message
     }
     if (Object.keys(errs).length > 0) return showErrors(errs)
+    if (roadmapChange) {
+      setConfirmingRoadmapChange(true)
+      return
+    }
+    saveMutation.mutate(values)
+  }
+
+  function confirmSave() {
+    setSaveNetworkError(false)
+    setConfirmingRoadmapChange(false)
     saveMutation.mutate(values)
   }
 
@@ -803,7 +825,7 @@ export function AssessmentPage() {
                 <AlertTitle>We couldn't save your answers.</AlertTitle>
                 <AlertDescription className="mt-2 flex flex-col items-start gap-3">
                   Something went wrong on our end. Your answers are still here — don't refresh the page.
-                  <Button variant="outline" className="h-11" onClick={save} disabled={saveMutation.isPending}>
+                  <Button variant="outline" className="h-11" onClick={confirmSave} disabled={saveMutation.isPending}>
                     Try again
                   </Button>
                 </AlertDescription>
@@ -862,6 +884,37 @@ export function AssessmentPage() {
             <p className="mt-4 text-center text-sm text-muted-foreground">
               <strong>Pasig City only</strong> for now. You can change your answers later.
             </p>
+            <AlertDialog
+              open={confirmingRoadmapChange && roadmapChange !== null}
+              onOpenChange={setConfirmingRoadmapChange}
+            >
+              <AlertDialogContent className="max-w-md">
+                <AlertDialogTitle className="text-lg font-bold">
+                  {roadmapChange?.title}
+                </AlertDialogTitle>
+                <AlertDialogDescription asChild>
+                  <div className="text-muted-foreground mt-2 space-y-2.5 text-sm leading-relaxed">
+                    <p>{roadmapChange?.summary}</p>
+                    <ul className="text-navy list-disc space-y-1 pl-5">
+                      {roadmapChange?.points.map((point) => (
+                        <li key={point}>{point}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </AlertDialogDescription>
+                <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                  <AlertDialogCancel className="border-border text-navy hover:bg-cream inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border bg-white px-5 text-sm font-semibold">
+                    Cancel
+                  </AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={confirmSave}
+                    className="bg-navy hover:bg-navy/90 inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full px-5 text-sm font-semibold text-white"
+                  >
+                    Update roadmap
+                  </AlertDialogAction>
+                </div>
+              </AlertDialogContent>
+            </AlertDialog>
           </StepFrame>
         )
     }
