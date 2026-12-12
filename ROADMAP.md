@@ -56,4 +56,4 @@ The working system diagram is `graphify-out/krystelle-backend.mmd`, ignored by G
 - [x] Ask chat: Piko's head on the brand tint; only the newest answer moves.
 - [x] Step done: Piko cheers; the last step gets the big cheer. Nothing plays with reduced motion.
 - [x] Checked live at 360 px and desktop, with reduced motion off and on.
-- [ ] Review by Keisuke.
+- [ ] PR review.
