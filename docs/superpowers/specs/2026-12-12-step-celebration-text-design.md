@@ -22,7 +22,7 @@ should tie to the tagline "Guiding you up, from A to Biz."
   - regular steps: random from Great!, Nice!, Awesome!, Amazing!, Good job!,
     Well done!, Nailed it!, One step closer!, never the same twice in a row;
   - last step: always "You made it to Biz!".
-  - Poppins, `text-navy font-extrabold text-2xl md:text-3xl`; pops in at 1.5 s
+  - Poppins, `text-navy font-extrabold text-2xl md:text-3xl` on a cream pill so confetti never crosses it; pops in at 1.5 s
     (with Piko's confetti), scale about 0.6 to 1 with a small overshoot, fades
     out with the overlay.
 - Confetti: bigger pieces, strips and squares, Piko's four colours.

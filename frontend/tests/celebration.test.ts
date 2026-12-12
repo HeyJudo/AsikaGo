@@ -42,6 +42,8 @@ test('a cheer line shows under Piko: a random one per step, the tagline line on 
   assert.ok(mod.CHEERS.includes(line(celebrate(false))!))
   assert.equal(line(celebrate(true)), 'You made it to Biz!')
   assert.match(celebrate(false), /<p[^>]*data-cheer[^>]*class="[^"]*text-navy[^"]*font-extrabold/)
+  // The confetti flies behind the line, never over it.
+  assert.match(celebrate(true), /<p[^>]*data-cheer[^>]*class="[^"]*relative z-10[^"]*bg-cream /)
 })
 
 test('the cheer pool is the agreed eight, and never the same one twice in a row', () => {

@@ -89,7 +89,7 @@ export function StepCelebration({ big, onEnd }: { big: boolean; onEnd: () => voi
         </div>
         <motion.p
           data-cheer
-          className="text-navy text-2xl font-extrabold md:text-3xl"
+          className="relative z-10 rounded-full bg-cream px-5 py-1 text-navy text-2xl font-extrabold md:text-3xl"
           initial={{ opacity: 0, scale: 0.6 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 1.5, type: 'spring', bounce: 0.5, visualDuration: 0.35, opacity: { delay: 1.5, duration: 0.15 } }}
