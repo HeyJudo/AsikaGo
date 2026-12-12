@@ -22,17 +22,28 @@ const roadmap = (statuses: string[]) => ({
   steps: statuses.map((status, i) => ({ number: i + 1, status })),
 }) as unknown as RoadmapResponse
 
-test('step done shows Piko cheering instead of the check burst', () => {
-  const html = renderToStaticMarkup(createElement(mod.StepCelebration, { big: false, onEnd: () => {} }))
-  assert.match(html, /data-celebration="cheer"/)
-  assert.match(html, /aria-hidden="true"/)
-  assert.match(html, /<svg[^>]*viewBox="0 0 1200 1300"/)
-  assert.doesNotMatch(html, /M-18 1 L-5 14 L19 -12/)
-  assert.match(renderToStaticMarkup(createElement(mod.StepCelebration, { big: true, onEnd: () => {} })), /data-celebration="big"/)
+const celebrate = (big: boolean) => renderToStaticMarkup(createElement(mod.StepCelebration, { big, onEnd: () => {} }))
+
+test('every step done plays the big cheer with confetti, large, over a soft backdrop', () => {
+  for (const big of [false, true]) {
+    const html = celebrate(big)
+    assert.match(html, /aria-hidden="true"/)
+    assert.match(html, /<svg[^>]*viewBox="0 0 1200 1300"[^>]*data-cue="bigCheer"/)
+    assert.match(html, /<svg[^>]*class="[^"]*w-\[min\(90vw,26rem\)\]/)
+    assert.match(html, /data-celebration="[a-z]+"[^>]*class="[^"]*bg-cream\//)
+    assert.doesNotMatch(html, /M-18 1 L-5 14 L19 -12/)
+  }
 })
 
-test('overlay lengths wrap the Rive cheers: 1.1 s and 2.9 s plus fades', () => {
-  assert.deepEqual(mod.CELEBRATION_SECONDS, { cheer: 1.4, big: 3.2 })
+test('only the last step adds the screen-wide confetti burst', () => {
+  assert.match(celebrate(false), /data-celebration="cheer"/)
+  assert.doesNotMatch(celebrate(false), /data-burst/)
+  assert.match(celebrate(true), /data-celebration="big"/)
+  assert.ok((celebrate(true).match(/data-burst/g) ?? []).length >= 24)
+})
+
+test('the overlay wraps the 2.9 s Rive big cheer with a 0.1 s fade in and 0.2 s fade out', () => {
+  assert.equal(mod.CELEBRATION_SECONDS, 3.2)
 })
 
 test('the big cheer plays only when this was the last step left', () => {

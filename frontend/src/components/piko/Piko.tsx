@@ -123,7 +123,7 @@ export function Piko({ board = 'full', mood = 0, cue, still = false, className }
   }
 
   return (
-    <svg key={frozen ? 'still' : 'live'} ref={svgRef} viewBox={`0 0 ${art.width} ${art.height}`} aria-hidden="true" focusable="false" data-mood={mood}
+    <svg key={frozen ? 'still' : 'live'} ref={svgRef} viewBox={`0 0 ${art.width} ${art.height}`} aria-hidden="true" focusable="false" data-mood={mood} data-cue={cue}
       className={cn('pointer-events-none select-none', className)}>
       {draw(art.root)}
     </svg>

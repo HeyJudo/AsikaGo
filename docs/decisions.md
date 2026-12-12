@@ -118,7 +118,8 @@ easings and blend times. This costs 12 kB gzipped instead of the Rive runtime
 and a `.riv` file, and keeps reduced motion and sizing in our hands. Edits go
 in `scene.rml`, then `node scripts/piko-export.mjs` in `frontend/` (the tests fail while the data
 is stale). Piko appears in onboarding, the Ask chat and the step-done
-celebration; the big cheer plays when the last step is marked done.
+celebration. Every step done plays the big cheer (with confetti); the last step
+adds a screen-wide burst in the same colours.
 
 ## Doc drift to fix
 
