@@ -5,7 +5,6 @@ import { cueState, mixPose, nextState, sampleKeys, samplePose } from '../src/com
 
 const idle = PIKO.full.anims['Idle']
 const headY = idle.tracks.find((t) => t.node === 'Head' && t.prop === 'y')!.keys
-const calm = { mood: 0 as const, reducedMotion: false }
 
 test('the midpoint of a symmetric ease is half way', () => {
   assert.equal(sampleKeys(headY, 33), -203.5)
@@ -36,43 +35,34 @@ test('looping animations wrap and one-shots hold their last frame', () => {
 })
 
 test('mood changes use the scene.rml transitions', () => {
-  assert.deepEqual(nextState('full', 'idle', { mood: 1, reducedMotion: false }, false), { to: 'askIn', mixMs: 220 })
-  assert.deepEqual(nextState('full', 'idle', { mood: 2, reducedMotion: false }, false), { to: 'think', mixMs: 220 })
-  assert.deepEqual(nextState('full', 'askIn', { mood: 1, reducedMotion: false }, true), { to: 'askHold', mixMs: 120 })
-  assert.equal(nextState('full', 'askIn', { mood: 1, reducedMotion: false }, false), null)
-  assert.deepEqual(nextState('full', 'askHold', { mood: 2, reducedMotion: false }, false), { to: 'think', mixMs: 220 })
-  assert.deepEqual(nextState('full', 'think', calm, false), { to: 'idle', mixMs: 220 })
-  assert.equal(nextState('full', 'idle', calm, false), null)
+  assert.deepEqual(nextState('full', 'idle', 1, false), { to: 'askIn', mixMs: 220 })
+  assert.deepEqual(nextState('full', 'idle', 2, false), { to: 'think', mixMs: 220 })
+  assert.deepEqual(nextState('full', 'askIn', 1, true), { to: 'askHold', mixMs: 120 })
+  assert.equal(nextState('full', 'askIn', 1, false), null)
+  assert.deepEqual(nextState('full', 'askHold', 2, false), { to: 'think', mixMs: 220 })
+  assert.deepEqual(nextState('full', 'think', 0, false), { to: 'idle', mixMs: 220 })
+  assert.equal(nextState('full', 'idle', 0, false), null)
 })
 
 test('cheers finish before mood applies, then return to idle', () => {
-  assert.equal(nextState('full', 'cheer', { mood: 2, reducedMotion: false }, false), null)
-  assert.deepEqual(nextState('full', 'cheer', { mood: 2, reducedMotion: false }, true), { to: 'idle', mixMs: 180 })
-  assert.deepEqual(nextState('full', 'bigCheer', calm, true), { to: 'idle', mixMs: 220 })
-})
-
-test('reduced motion cuts to the still pose and back', () => {
-  assert.deepEqual(nextState('full', 'think', { mood: 2, reducedMotion: true }, false), { to: 'still', mixMs: 0 })
-  assert.deepEqual(nextState('full', 'cheer', { mood: 0, reducedMotion: true }, false), { to: 'still', mixMs: 0 })
-  assert.equal(nextState('full', 'still', { mood: 0, reducedMotion: true }, false), null)
-  assert.deepEqual(nextState('full', 'still', calm, false), { to: 'idle', mixMs: 200 })
-  assert.deepEqual(nextState('face', 'idle', { mood: 0, reducedMotion: true }, false), { to: 'still', mixMs: 0 })
+  assert.equal(nextState('full', 'cheer', 2, false), null)
+  assert.deepEqual(nextState('full', 'cheer', 2, true), { to: 'idle', mixMs: 180 })
+  assert.deepEqual(nextState('full', 'bigCheer', 0, true), { to: 'idle', mixMs: 220 })
 })
 
 test('the face only thinks or idles', () => {
-  assert.deepEqual(nextState('face', 'idle', { mood: 2, reducedMotion: false }, false), { to: 'think', mixMs: 220 })
-  assert.equal(nextState('face', 'idle', { mood: 1, reducedMotion: false }, false), null)
-  assert.equal(nextState('face', 'think', { mood: 1, reducedMotion: false }, false), null)
-  assert.deepEqual(nextState('face', 'think', calm, false), { to: 'idle', mixMs: 220 })
+  assert.deepEqual(nextState('face', 'idle', 2, false), { to: 'think', mixMs: 220 })
+  assert.equal(nextState('face', 'idle', 1, false), null)
+  assert.equal(nextState('face', 'think', 1, false), null)
+  assert.deepEqual(nextState('face', 'think', 0, false), { to: 'idle', mixMs: 220 })
 })
 
 test('cheer cues', () => {
-  assert.deepEqual(cueState('full', 'idle', 'cheer', false), { to: 'cheer', mixMs: 80 })
-  assert.deepEqual(cueState('full', 'cheer', 'bigCheer', false), { to: 'bigCheer', mixMs: 80 })
-  assert.equal(cueState('full', 'cheer', 'cheer', false), null)
-  assert.equal(cueState('full', 'bigCheer', 'cheer', false), null)
-  assert.equal(cueState('full', 'idle', 'bigCheer', true), null)
-  assert.equal(cueState('face', 'idle', 'cheer', false), null)
+  assert.deepEqual(cueState('full', 'idle', 'cheer'), { to: 'cheer', mixMs: 80 })
+  assert.deepEqual(cueState('full', 'cheer', 'bigCheer'), { to: 'bigCheer', mixMs: 80 })
+  assert.equal(cueState('full', 'cheer', 'cheer'), null)
+  assert.equal(cueState('full', 'bigCheer', 'cheer'), null)
+  assert.equal(cueState('face', 'idle', 'cheer'), null)
 })
 
 test('mixing is linear between poses', () => {

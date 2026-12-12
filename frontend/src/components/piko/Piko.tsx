@@ -68,7 +68,7 @@ export function Piko({ board = 'full', mood = 0, cue, still = false, className }
       const ended = !anim.loop && (now - start) * FRAMES_PER_MS >= anim.frames
       const pending = cueRef.current
       cueRef.current = undefined
-      const move = (pending && cueState(board, state, pending, false)) || nextState(board, state, { mood: moodRef.current, reducedMotion: false }, ended)
+      const move = (pending && cueState(board, state, pending)) || nextState(board, state, moodRef.current, ended)
       if (move) {
         // Rive keeps the outgoing animation playing while it mixes. If a mix is interrupted, mix from the pose on screen.
         from = now - mixStart < mixMs ? { pose: last } : { state, start }
