@@ -1,16 +1,26 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router'
 import { Dialog } from 'radix-ui'
-import { ArrowUp, CloudOff, Clock, MessageCircleQuestion, RotateCw, Scissors, Sparkles, X } from 'lucide-react'
+import { ArrowUp, CloudOff, Clock, MessageCircleQuestion, RotateCw, Scissors, X } from 'lucide-react'
 import { useAuth } from '@/app/AuthProvider'
 import { Button } from '@/components/ui/button'
 import { GoogleButton } from '@/components/GoogleButton'
+import { Piko } from '@/components/piko/Piko'
 import { useLinkGoogle } from '@/features/auth/useLinkGoogle'
 import { ApiError } from '@/lib/api'
 import { CONTENT_FADE } from '@/lib/motion'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 import { chatError, chatHistory, readAssistantStream, type ChatTurn } from './chat'
+
+// Piko's head on the brand tint: the blue sits opposite his tan coat, so he still reads at 28 px.
+export function ChatPiko({ className, streaming = false, older = false }: { className?: string; streaming?: boolean; older?: boolean }) {
+  return (
+    <span className={cn('block shrink-0 overflow-hidden bg-brand/10', className)}>
+      <Piko board="face" mood={streaming ? 2 : 0} still={older} className="size-full" />
+    </span>
+  )
+}
 
 function ChatGuestSave() {
   const { pathname } = useLocation()
@@ -151,7 +161,7 @@ export function AskChat({ children, className, stepNumber = null }: { children: 
           )}>
           <div className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-cream-deep lg:hidden" aria-hidden="true" />
           <div className="flex shrink-0 items-start gap-3 border-b p-4 text-navy">
-            <Sparkles className="size-10 shrink-0 rounded-xl bg-gold p-2" aria-hidden="true" />
+            <ChatPiko className="size-10 rounded-xl" />
             <div className="min-w-0 flex-1">
               <Dialog.Title className="font-bold">Ask about your roadmap</Dialog.Title>
               <Dialog.Description className="mt-1 text-xs text-muted-foreground">Answers come only from your roadmap.</Dialog.Description>
@@ -169,7 +179,7 @@ export function AskChat({ children, className, stepNumber = null }: { children: 
             }}>
             {turns.length === 0 && (
               <div className="flex flex-col gap-3 py-4 text-navy">
-                <Sparkles className="size-12 rounded-2xl bg-gold p-2.5" aria-hidden="true" />
+                <ChatPiko className="size-12 rounded-2xl" />
                 <h3 className="text-lg font-bold">Ask me about your steps, documents, and offices.</h3>
                 <p className="text-sm">Type in English, Tagalog, or Taglish.</p>
                 <p className="mt-3 text-xs font-semibold uppercase tracking-wide">Try asking</p>
@@ -189,7 +199,7 @@ export function AskChat({ children, className, stepNumber = null }: { children: 
                       <span className="sr-only">You: </span>{turn.question}
                     </p>
                     <div className="flex min-w-0 items-start gap-2">
-                      <Sparkles className="mt-1 size-7 shrink-0 rounded-full bg-gold p-1.5 text-navy" aria-hidden="true" />
+                      <ChatPiko older={index !== turns.length - 1} streaming={turn.status === 'streaming'} className="mt-1 size-7 rounded-full" />
                       <div className="min-w-0 flex-1 space-y-3">
                         {(turn.answer.trim() || turn.status === 'streaming') && (
                           <div className="rounded-2xl rounded-bl-md border border-cream-deep bg-white px-4 py-3 text-navy">

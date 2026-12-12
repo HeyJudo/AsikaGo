@@ -109,6 +109,25 @@ shared store before running multiple API instances. Voice stays off by default.
 The delegated model/tool flow still needs live QA; the earlier pre-check tested
 basic conversation only. Frontend contract: `docs/design/US-016-backend-contract.md`.
 
+### D33: Piko plays the Rive keyframes without the Rive runtime (December 12, 2026)
+
+The approved mascot, Piko, comes from `docs/design/piko/scene.rml`. A script
+(`frontend/scripts/piko-export.mjs`) turns it into `piko-data.ts`, and the
+`Piko` component plays it as plain SVG with the Rive state machine's own
+easings and blend times. This costs 12 kB gzipped instead of the Rive runtime
+and a `.riv` file, and keeps reduced motion and sizing in our hands. Edits go
+in `scene.rml`, then `node scripts/piko-export.mjs` in `frontend/` (the tests fail while the data
+is stale). Piko appears in onboarding, the Ask chat and the step-done
+celebration. Every step done plays the big cheer at a modest size with a random
+cheer line (never the same twice in a row) and a confetti burst around Piko; the
+last step says "You made it to Biz!", after the tagline, and fills the screen
+with a burst and a rain in the same colours.
+
+This replaces S7-UX-05 (AB#156)'s "short celebration on step detail (under 1 s)".
+The cheer runs 3.2 s, the length of Piko's Rive big cheer, over a soft cream
+backdrop. It takes no taps, so it delays nothing, and it still does not play
+with reduced motion. The rest of AB#156 is unchanged.
+
 ## Doc drift to fix
 
 Backlog v1.1 moved US-002 (Preview) to Should Have and US-014 (Offices) to

@@ -134,7 +134,24 @@ export function useUpdateStepStatus(stepNumber: number) {
         method: 'PUT',
         body: JSON.stringify({ completed }),
       }),
-    onSuccess: () => {
+    onSuccess: (_, completed) => {
+      // The roadmap may not refetch until its page mounts; keep its statuses right so the
+      // celebration can tell when the last step is done.
+      const prepared = queryClient.getQueryData<StepDetail | null>(['roadmap-step', stepNumber])?.requirements.some((r) => r.isPrepared)
+      queryClient.setQueryData<RoadmapResponse | null>(['roadmap'], (roadmap) => {
+        if (!roadmap) return roadmap
+        const steps = roadmap.steps.map((s) => Number(s.number) !== stepNumber ? s
+          : { ...s, status: completed ? 'Completed' as const : prepared ? 'InProgress' as const : 'NotStarted' as const })
+        // Same sums as RoadmapEndpoints.BuildRoadmapResponse.
+        const done = steps.filter((s) => s.status === 'Completed').length
+        return {
+          ...roadmap,
+          steps,
+          completedSteps: done,
+          progressPercent: steps.length ? Math.floor((done * 100) / steps.length) : 0,
+          nextStepNumber: steps.find((s) => s.status !== 'Completed')?.number ?? null,
+        }
+      })
       void queryClient.invalidateQueries({ queryKey: ['roadmap'] })
       void queryClient.invalidateQueries({ queryKey: ['roadmap-step', stepNumber] })
       void queryClient.invalidateQueries({ queryKey: ['roadmap-documents'] })

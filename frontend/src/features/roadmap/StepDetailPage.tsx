@@ -1,6 +1,6 @@
 import { createElement, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { useIsMutating } from '@tanstack/react-query'
+import { useIsMutating, useQueryClient } from '@tanstack/react-query'
 import { useReducedMotion } from 'motion/react'
 import {
   AlertCircle,
@@ -19,14 +19,14 @@ import { FullPageError, FullPageLoader } from '@/components/PageStates'
 import { DocumentFold, DocumentRow, SharedSource } from '@/features/progress/DocumentRow'
 import { DocumentPhotos } from '@/features/progress/DocumentPhotos'
 import { formatCheckedDate, getSharedSource, partitionDocuments } from '@/features/progress/documentHelpers'
-import { StepCelebration } from '@/features/roadmap/StepCelebration'
+import { isLastStep, StepCelebration } from '@/features/roadmap/StepCelebration'
 import { StepNotFound } from '@/features/roadmap/StepNotFound'
 import { WhereToGo } from '@/features/roadmap/WhereToGo'
 import { stepIcon, useStepIconTrigger } from '@/features/roadmap/stepIcons'
 import { GuestBanner } from '@/features/auth/GuestBanner'
 import { AskChat } from '@/features/assistant/AskChat'
 import { buzz } from '@/lib/feedback'
-import { type Requirement, useRoadmapStep, useUpdateRequirement, useUpdateStepStatus } from '@/lib/queries'
+import { type Requirement, type RoadmapResponse, useRoadmapStep, useUpdateRequirement, useUpdateStepStatus } from '@/lib/queries'
 
 export function onMarkDone(
   done: boolean,
@@ -84,7 +84,8 @@ function StepDetailContent({ number }: { number: number }) {
   const doneRef = useRef<StatusIconHandle>(null)
   const { active: iconActive, handlers: iconHandlers } = useStepIconTrigger()
   const reducedMotion = useReducedMotion()
-  const [celebrating, setCelebrating] = useState(false)
+  const [celebrating, setCelebrating] = useState<null | 'cheer' | 'big'>(null)
+  const queryClient = useQueryClient()
 
   if (isLoading) {
     return <FullPageLoader label="Finding your step…" />
@@ -106,7 +107,7 @@ function StepDetailContent({ number }: { number: number }) {
 
   return (
     <AskChat stepNumber={Number(step.number)} className="bg-cream min-h-[calc(100svh-4rem)] px-6 py-4 md:px-8 md:py-6">
-      {done && celebrating && <StepCelebration onEnd={() => setCelebrating(false)} />}
+      {done && celebrating && <StepCelebration big={celebrating === 'big'} onEnd={() => setCelebrating(null)} />}
       <div className="mx-auto flex max-w-3xl flex-col gap-4">
         <Link
           to="/roadmap"
@@ -174,7 +175,7 @@ function StepDetailContent({ number }: { number: number }) {
                   play: () => doneRef.current?.play(),
                   buzz,
                   update: (value) => {
-                    setCelebrating(false)
+                    setCelebrating(null)
                     updateStatus(value)
                   },
                 })
@@ -306,7 +307,13 @@ function StepDetailContent({ number }: { number: number }) {
                   play: () => doneRef.current?.play(),
                   buzz,
                   // Celebrate a saved step only, never a failed save.
-                  update: (value) => updateStatus(value, { onSuccess: () => setCelebrating(!reducedMotion) }),
+                  update: (value) => updateStatus(value, {
+                    onSuccess: () => {
+                      if (reducedMotion) return
+                      const roadmap = queryClient.getQueryData<RoadmapResponse | null>(['roadmap'])
+                      setCelebrating(isLastStep(roadmap, Number(step.number)) ? 'big' : 'cheer')
+                    },
+                  }),
                 })
               }
             >

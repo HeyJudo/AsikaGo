@@ -12,7 +12,6 @@ import {
   Loader2,
   Info,
   Lock,
-  MapPin,
   MapPinned,
   Route,
   ShoppingBag,
@@ -31,6 +30,7 @@ import { useAssessmentOptions, useBusinessProfile, type BusinessProfile } from '
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Piko } from '@/components/piko/Piko'
 import { RadioGroup } from '@/components/ui/radio-group'
 import { ChoiceCard } from './ChoiceCard'
 import { NOT_SURE, NotSureHelper, answerOwner, helperAfterPick, type HelperAnswer } from './NotSureHelper'
@@ -118,17 +118,28 @@ const slide = {
 }
 
 // One screen. On mount focuses the first field (after a failed step) or the heading (screen readers announce it).
+// Piko speaks from the left, the way onboarding flows like Duolingo's put the guide beside the question.
+function Bubble({ children }: { children: React.ReactNode }) {
+  return (
+    <div data-piko-bubble className="relative min-w-0 rounded-2xl border border-cream-deep bg-white px-4 py-3 shadow-sm shadow-navy/5 before:absolute before:top-1/2 before:-left-[7px] before:size-3 before:-translate-y-1/2 before:rotate-45 before:border-b before:border-l before:border-cream-deep before:bg-white">
+      {children}
+    </div>
+  )
+}
+
 function StepFrame({
   title,
   dir,
   focusField,
   lead,
+  piko,
   children,
 }: {
   title: string
   dir: number
   focusField: boolean
   lead?: React.ReactNode
+  piko?: 0 | 1 | 2
   children: React.ReactNode
 }) {
   const rootRef = useRef<HTMLDivElement>(null)
@@ -141,9 +152,20 @@ function StepFrame({
   return (
     <motion.div ref={rootRef} custom={dir} variants={slide} initial="enter" animate="center">
       {lead}
-      <h1 ref={headingRef} tabIndex={-1} className="mb-2 text-2xl font-bold text-navy outline-none">
-        {title}
-      </h1>
+      {piko === undefined ? (
+        <h1 ref={headingRef} tabIndex={-1} className="mb-2 text-2xl font-bold text-navy outline-none">
+          {title}
+        </h1>
+      ) : (
+        <div className="mb-3 flex items-center gap-3">
+          <Piko mood={piko} className="h-22 w-auto shrink-0 sm:h-26" />
+          <Bubble>
+            <h1 ref={headingRef} tabIndex={-1} className="text-xl font-bold text-balance text-navy outline-none sm:text-2xl">
+              {title}
+            </h1>
+          </Bubble>
+        </div>
+      )}
       {children}
     </motion.div>
   )
@@ -505,31 +527,18 @@ export function AssessmentPage() {
     switch (step) {
       case 'intro':
         return (
-          <StepFrame key={step} title="Let's map your route." dir={travel.dir} focusField={false}>
-            <p className="text-muted-foreground text-sm">
+          <StepFrame
+            key={step} title="Let's map your route." dir={travel.dir} focusField={false}
+            lead={
+              <div className="mb-4 flex items-center gap-3">
+                <Piko className="h-32 w-auto shrink-0 sm:h-40" />
+                <Bubble><p className="text-base font-bold text-navy">Hi, I'm Piko.</p></Bubble>
+              </div>
+            }
+          >
+            <p className="mb-6 text-muted-foreground text-sm">
               Answer 4 quick questions and we'll build your Pasig City registration roadmap.
             </p>
-            <div className="my-6 flex items-center justify-between px-6" aria-hidden="true">
-              {[0, 1, 2].map((i) => (
-                <div key={i} className="flex flex-1 items-center first:flex-none last:flex-none">
-                  <motion.span
-                    initial={{ scale: 0, y: -8 }}
-                    animate={{ scale: 1, y: 0 }}
-                    transition={{ type: 'spring', stiffness: 420, damping: 18, delay: 0.25 + i * 0.25 }}
-                  >
-                    <MapPin className="size-8 fill-gold text-navy" strokeWidth={1.75} />
-                  </motion.span>
-                  {i < 2 && (
-                    <motion.span
-                      className="mx-2 h-0 flex-1 origin-left border-t-2 border-dashed border-gold"
-                      initial={{ scaleX: 0 }}
-                      animate={{ scaleX: 1 }}
-                      transition={{ duration: 0.25, delay: 0.4 + i * 0.25 }}
-                    />
-                  )}
-                </div>
-              ))}
-            </div>
             <ul className="space-y-3">
               {INTRO_ROWS.map(({ icon: Icon, text }, i) => (
                 <motion.li
@@ -561,15 +570,8 @@ export function AssessmentPage() {
       case 'describe':
         return (
           <StepFrame
-            key={step} title="Tell us about your business." dir={travel.dir} focusField={false}
-            lead={
-              <div className="mb-4 flex flex-wrap items-center gap-3">
-                <span className="flex size-12 items-center justify-center rounded-2xl bg-gold text-navy shadow-lg shadow-gold/40">
-                  <Sparkles aria-hidden="true" />
-                </span>
-                <span className="rounded-full bg-cream-deep px-3 py-1 text-xs font-semibold text-navy">Optional · saves you time</span>
-              </div>
-            }
+            key={step} title="Tell us about your business." dir={travel.dir} focusField={false} piko={extracting ? 2 : 1}
+            lead={<span className="mb-3 inline-block rounded-full bg-cream-deep px-3 py-1 text-xs font-semibold text-navy">Optional · saves you time</span>}
           >
             <form onSubmit={extractDescription} noValidate>
               <p id="describe-help" className="text-sm text-muted-foreground">
@@ -619,8 +621,8 @@ export function AssessmentPage() {
               <div role="status">
                 {extracting && (
                   <div className="relative mt-4 flex items-center gap-3 overflow-hidden rounded-2xl border border-cream-deep bg-cream p-4 text-navy">
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gold motion-safe:animate-[reading-pulse_1.6s_ease-in-out_infinite]">
-                      <Sparkles className="size-5" aria-hidden="true" />
+                    <span className="flex size-10 shrink-0 overflow-hidden rounded-xl bg-brand/10">
+                      <Piko board="face" mood={2} className="size-10" />
                     </span>
                     <p className="text-sm">
                       <strong>Reading what you wrote…</strong>
@@ -644,7 +646,7 @@ export function AssessmentPage() {
 
       case 'name':
         return (
-          <StepFrame key={step} title="What's your business called?" dir={travel.dir} focusField={focusField}>
+          <StepFrame key={step} title="What's your business called?" dir={travel.dir} focusField={focusField} piko={1}>
             <form onSubmit={submitStep('businessName')} noValidate>
               <p id="businessName-help" className="text-sm text-muted-foreground">
                 You can use your own name if you haven't picked one yet. This won't be your official registered name.
@@ -678,7 +680,7 @@ export function AssessmentPage() {
 
       case 'type':
         return (
-          <StepFrame key={step} title="What type of business is it?" dir={travel.dir} focusField={focusField}>
+          <StepFrame key={step} title="What type of business is it?" dir={travel.dir} focusField={focusField} piko={1}>
             <form onSubmit={submitStep('businessType')} noValidate>
               <p className="text-sm text-muted-foreground">Choose the structure that best fits how you run your business.</p>
               {suggestionHint('businessType')}
@@ -730,7 +732,7 @@ export function AssessmentPage() {
 
       case 'category':
         return (
-          <StepFrame key={step} title="What does your business do?" dir={travel.dir} focusField={focusField}>
+          <StepFrame key={step} title="What does your business do?" dir={travel.dir} focusField={focusField} piko={1}>
             <form onSubmit={submitStep('categoryId')} noValidate>
               <p className="text-sm text-muted-foreground">
                 Pick the category that best describes what your business does. This helps us find the right permits for you.
@@ -761,7 +763,7 @@ export function AssessmentPage() {
 
       case 'status':
         return (
-          <StepFrame key={step} title="Where are you in the process?" dir={travel.dir} focusField={focusField}>
+          <StepFrame key={step} title="Where are you in the process?" dir={travel.dir} focusField={focusField} piko={1}>
             <form onSubmit={submitStep('registrationStatus')} noValidate>
               <p className="text-sm text-muted-foreground">
                 Already done some steps? You can mark them as done on your roadmap.
