@@ -48,3 +48,11 @@ test('pupils are clipped by a copy of the eye white', () => {
   assert.match(html, /<clipPath id="[^"]+"><path data-node="WhiteRight"/)
   assert.match(html, /<g clip-path="url\(#[^"]+\)"><g data-node="PupilRight"/)
 })
+
+test('freezing remounts the drawing, so no part keeps its last animated pose', async () => {
+  // The loop writes transforms outside React; React would only rewrite the attributes whose props changed.
+  // Checked in a browser: without the key, Head, Tag and Piko stayed mid-move after still turned on.
+  const { readFileSync } = await import('node:fs')
+  const source = readFileSync(new URL('../src/components/piko/Piko.tsx', import.meta.url), 'utf8')
+  assert.match(source, /<svg[^>]*\bkey=\{frozen \? 'still' : 'live'\}/)
+})
