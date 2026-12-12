@@ -62,3 +62,32 @@ test('Name keeps the existing four-question progress and direct links still clam
   assert.match(html, /Step 2 of 4/)
   assert.doesNotMatch(html, /Suggested from your description|We couldn&#x27;t tell/)
 })
+
+test('Intro greets with Piko above the heading, replacing the map pins', () => {
+  const html = render('intro')
+  assert.match(html, /<svg[^>]*data-mood="0"[\s\S]*Hi, I&#x27;m Piko\.[\s\S]*<h1[^>]*>Let&#x27;s map your route\.<\/h1>/)
+  assert.doesNotMatch(html, /lucide-map-pin[ "]/)
+  assert.match(html, /Answer 4 quick questions/)
+})
+
+for (const [step, title] of [
+  ['name', 'What&#x27;s your business called?'],
+  ['type', 'What type of business is it?'],
+  ['category', 'What does your business do?'],
+  ['status', 'Where are you in the process?'],
+  ['describe', 'Tell us about your business.'],
+]) {
+  test(`${step}: Piko asks the unchanged question from a speech bubble`, () => {
+    // A saved profile fills the earlier answers, so direct links to later questions are not clamped.
+    const html = render(step, step === 'category' || step === 'status')
+    assert.match(html, new RegExp(`<svg[^>]*data-mood="1"[\\s\\S]*?data-piko-bubble[^>]*>\\s*<h1[^>]*>${title.replace(/[?.]/g, '\\$&')}</h1>`))
+  })
+}
+
+test('Describe no longer shows the gold sparkles badge', () => {
+  assert.doesNotMatch(render('describe'), /lucide-sparkles/)
+})
+
+test('Review has no Piko', () => {
+  assert.doesNotMatch(render('review', true), /data-mood/)
+})
