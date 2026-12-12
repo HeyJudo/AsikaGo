@@ -24,22 +24,44 @@ const roadmap = (statuses: string[]) => ({
 
 const celebrate = (big: boolean) => renderToStaticMarkup(createElement(mod.StepCelebration, { big, onEnd: () => {} }))
 
-test('every step done plays the big cheer with confetti, large, over a soft backdrop', () => {
+const count = (html: string, attr: string) => (html.match(new RegExp(attr, 'g')) ?? []).length
+
+test('every step done plays the big cheer with confetti, smaller, over a soft backdrop', () => {
   for (const big of [false, true]) {
     const html = celebrate(big)
     assert.match(html, /aria-hidden="true"/)
     assert.match(html, /<svg[^>]*viewBox="0 0 1200 1300"[^>]*data-cue="bigCheer"/)
-    assert.match(html, /<svg[^>]*class="[^"]*w-\[min\(90vw,26rem\)\]/)
+    assert.match(html, /<svg[^>]*class="[^"]*w-\[min\(60vw,15rem\)\]/)
     assert.match(html, /data-celebration="[a-z]+"[^>]*class="[^"]*bg-cream\//)
     assert.doesNotMatch(html, /M-18 1 L-5 14 L19 -12/)
   }
 })
 
-test('only the last step adds the screen-wide confetti burst', () => {
+test('a cheer line shows under Piko: a random one per step, the tagline line on the last', () => {
+  const line = (html: string) => html.match(/<p[^>]*data-cheer[^>]*>([^<]+)<\/p>/)?.[1]
+  assert.ok(mod.CHEERS.includes(line(celebrate(false))!))
+  assert.equal(line(celebrate(true)), 'You made it to Biz!')
+  assert.match(celebrate(false), /<p[^>]*data-cheer[^>]*class="[^"]*text-navy[^"]*font-extrabold/)
+})
+
+test('the cheer pool is the agreed eight, and never the same one twice in a row', () => {
+  assert.deepEqual(mod.CHEERS, ['Great!', 'Nice!', 'Awesome!', 'Amazing!', 'Good job!', 'Well done!', 'Nailed it!', 'One step closer!'])
+  assert.equal(mod.pickCheer(true, 'Great!', () => 0), mod.LAST_STEP_CHEER)
+  const seen = new Set<string>()
+  for (let r = 0; r < 1; r += 0.01) {
+    seen.add(mod.pickCheer(false, undefined, () => r))
+    for (const previous of mod.CHEERS) assert.notEqual(mod.pickCheer(false, previous, () => r), previous)
+  }
+  assert.equal(seen.size, 8)
+})
+
+test('regular steps burst confetti from Piko; the last step fills the screen with a burst and a rain', () => {
   assert.match(celebrate(false), /data-celebration="cheer"/)
-  assert.doesNotMatch(celebrate(false), /data-burst/)
+  assert.equal(count(celebrate(false), 'data-burst'), 30)
+  assert.equal(count(celebrate(false), 'data-rain'), 0)
   assert.match(celebrate(true), /data-celebration="big"/)
-  assert.ok((celebrate(true).match(/data-burst/g) ?? []).length >= 24)
+  assert.equal(count(celebrate(true), 'data-burst'), 80)
+  assert.equal(count(celebrate(true), 'data-rain'), 40)
 })
 
 test('the overlay wraps the 2.9 s Rive big cheer with a 0.1 s fade in and 0.2 s fade out', () => {
