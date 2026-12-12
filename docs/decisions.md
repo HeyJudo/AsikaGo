@@ -123,6 +123,11 @@ cheer line (never the same twice in a row) and a confetti burst around Piko; the
 last step says "You made it to Biz!", after the tagline, and fills the screen
 with a burst and a rain in the same colours.
 
+This replaces S7-UX-05 (AB#156)'s "short celebration on step detail (under 1 s)".
+The cheer runs 3.2 s, the length of Piko's Rive big cheer, over a soft cream
+backdrop. It takes no taps, so it delays nothing, and it still does not play
+with reduced motion. The rest of AB#156 is unchanged.
+
 ## Doc drift to fix
 
 Backlog v1.1 moved US-002 (Preview) to Should Have and US-014 (Offices) to
