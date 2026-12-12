@@ -7,7 +7,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { FullPageError, FullPageLoader } from '@/components/PageStates'
 import { GoogleButton } from '@/components/GoogleButton'
 import { useAuth } from '@/app/AuthProvider'
-import { useBusinessProfile, useRoadmap } from '@/lib/queries'
+import { type BusinessProfile, type RoadmapResponse, useBusinessProfile, useRoadmap } from '@/lib/queries'
 import { MyBusinessRouteProgress } from './MyBusinessRouteProgress'
 import { useLinkGoogle } from '@/features/auth/useLinkGoogle'
 import { AskChat } from '@/features/assistant/AskChat'
@@ -50,6 +50,23 @@ function GuestBanner() {
       </div>
     </motion.div>
   )
+}
+
+function deriveRegistrationStatus(
+  roadmap: RoadmapResponse | null | undefined,
+  isPending: boolean,
+  startingStatus: BusinessProfile['registrationStatus'],
+): string {
+  if (roadmap && roadmap.steps.length > 0) {
+    if (roadmap.nextStepNumber === null) return 'All steps done'
+    const hasProgress =
+      Number(roadmap.completedSteps) > 0 ||
+      roadmap.steps.some((step) => step.status === 'InProgress' || Number(step.preparedCount) > 0)
+    if (hasProgress) return 'In progress'
+    return startingStatus === 'Started' ? 'In progress' : 'Not started'
+  }
+  if (isPending && roadmap === undefined) return '—'
+  return startingStatus === 'Started' ? 'In progress' : 'Not started'
 }
 
 export function MyBusinessPage() {
@@ -110,7 +127,9 @@ export function MyBusinessPage() {
                   <Field label="Business Type">{data.businessType}</Field>
                   <Field label="Category">{data.categoryName}</Field>
                   <Field label="City">{data.cityName}</Field>
-                  <Field label="Registration Status">{data.registrationStatus}</Field>
+                  <Field label="Registration Status">
+                    {deriveRegistrationStatus(roadmap.data, roadmap.isPending, data.registrationStatus)}
+                  </Field>
                 </dl>
               </CardContent>
             </Card>

@@ -16,6 +16,7 @@ public class RoadmapTests : IClassFixture<CustomWebApplicationFactory>
 {
     private static readonly Guid FoodId = new("22222222-2222-2222-2222-222222222201");
     private static readonly Guid RetailId = new("22222222-2222-2222-2222-222222222202");
+    private static readonly Guid ServicesId = new("22222222-2222-2222-2222-222222222203");
 
     private static readonly Guid SourceId = new("77777777-0000-0000-0000-000000000001");
     private static readonly Guid DtiId = new("77777777-0000-0000-0000-0000000000a1");
@@ -27,6 +28,7 @@ public class RoadmapTests : IClassFixture<CustomWebApplicationFactory>
     private static readonly Guid RetailReq = new("77777777-0000-0000-0000-0000000000b3");
     private static readonly Guid PartnershipId = new("77777777-0000-0000-0000-0000000000a5");
     private static readonly Guid PartnershipDeedReq = new("77777777-0000-0000-0000-0000000000b4");
+    private static readonly Guid TravelAgencyReq = new("77777777-0000-0000-0000-0000000000b5");
     private static readonly Guid RetailStepId = new("77777777-0000-0000-0000-0000000000a6");
 
     private static readonly JsonSerializerOptions JsonOptions =
@@ -59,7 +61,8 @@ public class RoadmapTests : IClassFixture<CustomWebApplicationFactory>
             new Requirement { Id = ValidIdReq, StepId = BarangayId, Name = "Valid ID", Description = "Any government ID.", SourceId = SourceId },
             new Requirement { Id = SanitaryReq, StepId = BarangayId, Name = "Sanitary permit" },
             new Requirement { Id = RetailReq, StepId = BarangayId, Name = "Retail permit" },
-            new Requirement { Id = PartnershipDeedReq, StepId = PartnershipId, Name = "Partnership deed" });
+            new Requirement { Id = PartnershipDeedReq, StepId = PartnershipId, Name = "Partnership deed" },
+            new Requirement { Id = TravelAgencyReq, StepId = BarangayId, Name = "If your business is a travel agency: DOT accreditation" });
         db.RoadmapRules.AddRange(
             Rule(DtiId, sortOrder: 1, businessType: "Sole Proprietorship"),
             Rule(SecId, sortOrder: 1, businessType: "Corporation"),
@@ -69,6 +72,7 @@ public class RoadmapTests : IClassFixture<CustomWebApplicationFactory>
             Rule(BarangayId, sortOrder: 1, requirementId: ValidIdReq),
             Rule(BarangayId, sortOrder: 2, requirementId: SanitaryReq, categoryId: FoodId),
             Rule(BarangayId, sortOrder: 3, requirementId: RetailReq, categoryId: RetailId),
+            Rule(BarangayId, sortOrder: 4, requirementId: TravelAgencyReq, categoryId: ServicesId),
             Rule(PartnershipId, sortOrder: 1, businessType: "Partnership"),
             Rule(PartnershipId, sortOrder: 1, requirementId: PartnershipDeedReq));
         db.SaveChanges();
@@ -828,5 +832,50 @@ public class RoadmapTests : IClassFixture<CustomWebApplicationFactory>
         await PutProfile(client, "Retail Shop", "Corporation", RetailId, "Started");
         var roadmapRestored = await Read<RoadmapResponse>(await client.GetAsync("/api/roadmap"));
         Assert.Equal(1, roadmapRestored.Steps.Single(s => s.Number == 2).PreparedCount);
+    }
+
+    [Fact]
+    public async Task RoadmapAndDocuments_ApplyD28CountsForSomeBusinessesRequirements()
+    {
+        var user = Guid.NewGuid();
+        using var client = Client(user);
+        await PutProfile(client, "Services Shop", "Corporation", ServicesId, "Planning");
+
+        // Unchecked "If your business..." doc is excluded from ready/total counts on both /roadmap and /roadmap/documents (D28)
+        var roadmap = await Read<RoadmapResponse>(await client.GetAsync("/api/roadmap"));
+        var docs = await Read<DocumentsResponse>(await client.GetAsync("/api/roadmap/documents"));
+        var barangay = roadmap.Steps.Single(s => s.Number == 2);
+
+        Assert.Equal(1, barangay.RequirementCount);
+        Assert.Equal(0, barangay.PreparedCount);
+        Assert.Equal(1, roadmap.Steps.Sum(s => s.RequirementCount));
+        Assert.Equal(0, roadmap.Steps.Sum(s => s.PreparedCount));
+        Assert.Equal(1, docs.TotalCount);
+        Assert.Equal(0, docs.PreparedCount);
+        Assert.Equal(2, docs.Steps.Single(s => s.Number == 2).Requirements.Count);
+
+        // Checking the conditional doc includes it in both ready and total counts and marks the step InProgress (D17 + D28)
+        Assert.Equal(HttpStatusCode.NoContent, (await client.PutAsJsonAsync($"/api/roadmap/requirements/{TravelAgencyReq}", new { isPrepared = true })).StatusCode);
+
+        var roadmapChecked = await Read<RoadmapResponse>(await client.GetAsync("/api/roadmap"));
+        var docsChecked = await Read<DocumentsResponse>(await client.GetAsync("/api/roadmap/documents"));
+        var barangayChecked = roadmapChecked.Steps.Single(s => s.Number == 2);
+
+        Assert.Equal(2, barangayChecked.RequirementCount);
+        Assert.Equal(1, barangayChecked.PreparedCount);
+        Assert.Equal(RoadmapStepStatus.InProgress, barangayChecked.Status);
+        Assert.Equal(2, docsChecked.TotalCount);
+        Assert.Equal(1, docsChecked.PreparedCount);
+        Assert.Equal(RoadmapStepStatus.InProgress, docsChecked.Steps.Single(s => s.Number == 2).Status);
+
+        // Switching to Food hides the checked Services conditional doc (D19)
+        await PutProfile(client, "Services Shop", "Corporation", FoodId, "Planning");
+        var roadmapFood = await Read<RoadmapResponse>(await client.GetAsync("/api/roadmap"));
+        var docsFood = await Read<DocumentsResponse>(await client.GetAsync("/api/roadmap/documents"));
+
+        Assert.Equal(2, roadmapFood.Steps.Single(s => s.Number == 2).RequirementCount);
+        Assert.Equal(0, roadmapFood.Steps.Single(s => s.Number == 2).PreparedCount);
+        Assert.Equal(2, docsFood.TotalCount);
+        Assert.Equal(0, docsFood.PreparedCount);
     }
 }

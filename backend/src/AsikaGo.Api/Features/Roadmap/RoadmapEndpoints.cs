@@ -55,14 +55,15 @@ public static class RoadmapEndpoints
         var steps = roadmap.Steps
             .Select((s, i) =>
             {
-                var preparedCount = s.Requirements.Count(r => preparedReqIds.Contains(r.Requirement.Id));
+                var (preparedCount, requirementCount) = CountDocuments(
+                    s.Requirements.Select(r => (r.Requirement.Name, preparedReqIds.Contains(r.Requirement.Id))));
                 return new RoadmapStepResponse(
                     i + 1,
                     s.Step.Id,
                     s.Step.Name,
                     s.Step.Agency,
                     s.Step.ConditionNote,
-                    s.Requirements.Count,
+                    requirementCount,
                     StepStatus(s.Progress, preparedCount),
                     preparedCount);
             })
@@ -243,8 +244,8 @@ public static class RoadmapEndpoints
                 reqs);
         }).ToList();
 
-        int totalCount = stepResponses.Sum(s => s.Requirements.Count);
-        int preparedCount = stepResponses.SelectMany(s => s.Requirements).Count(r => r.IsPrepared);
+        var (preparedCount, totalCount) = CountDocuments(
+            stepResponses.SelectMany(s => s.Requirements).Select(r => (r.Name, r.IsPrepared)));
 
         try
         {
