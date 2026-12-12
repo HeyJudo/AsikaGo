@@ -11,7 +11,7 @@ import { ApiError } from '@/lib/api'
 import { CONTENT_FADE } from '@/lib/motion'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
-import { chatError, chatHistory, readAssistantStream, type ChatTurn } from './chat'
+import { askButtonVisible, chatError, coversControl, chatHistory, readAssistantStream, type ChatTurn } from './chat'
 
 // Piko's head on the brand tint: the blue sits opposite his tan coat, so he still reads at 28 px.
 export function ChatPiko({ className, streaming = false, older = false }: { className?: string; streaming?: boolean; older?: boolean }) {
@@ -20,6 +20,17 @@ export function ChatPiko({ className, streaming = false, older = false }: { clas
       <Piko board="face" mood={streaming ? 2 : 0} still={older} className="size-full" />
     </span>
   )
+}
+
+// offset* give the button's resting spot: they ignore the translate that hides it.
+function buttonCoversControl(button: HTMLElement | null) {
+  if (!button) return false
+  const rest = { left: button.offsetLeft, top: button.offsetTop, width: button.offsetWidth, height: button.offsetHeight }
+  return Array.from(document.querySelectorAll<HTMLElement>('a, button, input, select, textarea, [role="button"]')).some((el) => {
+    if (button.contains(el) || !el.offsetParent) return false
+    const { left, top, width, height } = el.getBoundingClientRect()
+    return coversControl(rest, { left, top, width, height })
+  })
 }
 
 function ChatGuestSave() {
@@ -55,6 +66,37 @@ export function AskChat({ children, className, stepNumber = null }: { children: 
     update()
     query.addEventListener('change', update)
     return () => query.removeEventListener('change', update)
+  }, [])
+  const [showButton, setShowButton] = useState(true)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    let last = window.scrollY
+    let scrollVisible = true
+    let settle: ReturnType<typeof setTimeout> | undefined
+    const update = () => {
+      const y = window.scrollY
+      const page = { scrollHeight: document.documentElement.scrollHeight, viewport: window.innerHeight }
+      scrollVisible = askButtonVisible(scrollVisible, last, y, page)
+      last = y
+      setShowButton(scrollVisible && !buttonCoversControl(buttonRef.current))
+    }
+    // Content loading in or folding open moves controls under the button without a scroll, and so do
+    // in-view animations that are still running when the scroll stops: check again once they settle.
+    const onScroll = () => {
+      update()
+      clearTimeout(settle)
+      settle = setTimeout(update, 300)
+    }
+    const resize = new ResizeObserver(update)
+    resize.observe(document.body)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      clearTimeout(settle)
+      resize.disconnect()
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', update)
+    }
   }, [])
   useLayoutEffect(() => {
     if (follow.current && listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight
@@ -139,7 +181,9 @@ export function AskChat({ children, className, stepNumber = null }: { children: 
     <Dialog.Root open={open} onOpenChange={changeOpen} modal={!desktop}>
       <div className={cn(className, CONTENT_FADE, 'bg-cream pb-24 md:pb-24', open && 'lg:mr-[400px]')}>{children}</div>
       <Dialog.Trigger asChild>
-        <Button className={cn('fixed right-4 bottom-4 z-30 h-13 gap-3 rounded-full bg-gold pl-2 pr-5 font-bold text-navy shadow-xl ring-4 ring-white/70 hover:bg-gold/90 focus-visible:ring-navy md:right-6 md:bottom-6', open && 'hidden')}>
+        <Button ref={buttonRef} className={cn('fixed right-4 bottom-4 z-30 h-13 gap-3 rounded-full bg-gold pl-2 pr-5 font-bold text-navy shadow-xl ring-4 ring-white/70 hover:bg-gold/90 focus-visible:ring-navy md:right-6 md:bottom-6 motion-safe:transition-[translate,opacity] motion-safe:duration-200',
+          !showButton && 'pointer-events-none translate-y-[calc(100%+2rem)] opacity-0 focus-visible:pointer-events-auto focus-visible:translate-y-0 focus-visible:opacity-100',
+          open && 'hidden')}>
           <span className="grid size-9 place-items-center rounded-full bg-navy text-gold"><MessageCircleQuestion className="size-5" aria-hidden="true" /></span>
           Ask a question
         </Button>

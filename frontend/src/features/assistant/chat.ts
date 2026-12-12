@@ -97,3 +97,29 @@ export async function readAssistantStream(body: ReadableStream<Uint8Array>, onDe
     try { await reader.cancel().catch(() => {}) } finally { reader.releaseLock() }
   }
 }
+
+// S7-UX-07 (AB#161): the floating Ask button hides while the user scrolls down, so it never sits on a
+// control they are scrolling to. It returns on scroll up and at the bottom, where the page reserves room for it.
+export function askButtonVisible(
+  visible: boolean,
+  previousY: number,
+  y: number,
+  page: { scrollHeight: number; viewport: number },
+) {
+  if (y >= page.scrollHeight - page.viewport - 8) return true
+  if (Math.abs(y - previousY) < 4) return visible
+  return y < previousY
+}
+
+type Box = { left: number; top: number; width: number; height: number }
+
+// The Ask button hides over a control it would cover. A card more than twice its height (a roadmap step at
+// 360 px) stays tappable around it, and an overlap of 8 px or less is only an edge, so neither counts.
+export function coversControl(button: Box, control: Box) {
+  const overlap = (a: number, aSize: number, b: number, bSize: number) => Math.min(a + aSize, b + bSize) - Math.max(a, b)
+  return (
+    control.height <= button.height * 2 &&
+    overlap(button.left, button.width, control.left, control.width) > 8 &&
+    overlap(button.top, button.height, control.top, control.height) > 8
+  )
+}

@@ -1,7 +1,9 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { motion } from 'motion/react'
 import { MapPinOff, RotateCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { loaderStage, SLOW_AFTER_MS, WAKING_AFTER_MS } from './loaderStage'
 
 // Compass ticks: skip the four cardinal zones, keep the fine marks between them.
 const TICK_ANGLES = Array.from({ length: 24 }, (_, i) => i * 15).filter(
@@ -34,6 +36,13 @@ export function Centered({ children }: { children: React.ReactNode }) {
 }
 
 export function FullPageLoader({ label = 'Loading', message }: { label?: string; message?: string }) {
+  const [elapsed, setElapsed] = useState(0)
+  useEffect(() => {
+    const timers = [WAKING_AFTER_MS, SLOW_AFTER_MS].map((ms) => setTimeout(() => setElapsed(ms), ms))
+    return () => timers.forEach(clearTimeout)
+  }, [])
+  const stage = loaderStage(elapsed)
+
   return (
     <Centered>
       <div role="status" className="flex flex-col items-center gap-4">
@@ -68,7 +77,22 @@ export function FullPageLoader({ label = 'Loading', message }: { label?: string;
           <circle cx="50" cy="50" r="2" fill="var(--gold)" />
         </svg>
         <h1 className="text-navy text-xl font-bold">{label}</h1>
-        {message && <p className="text-muted-foreground max-w-sm text-sm">{message}</p>}
+        {stage === 'loading' ? (
+          message && <p className="text-muted-foreground max-w-sm text-sm">{message}</p>
+        ) : (
+          <p className="text-muted-foreground max-w-sm text-sm">
+            {stage === 'waking'
+              ? 'Starting the server. This can take up to a minute the first time.'
+              : 'This is taking longer than usual. Check your connection and try again.'}
+          </p>
+        )}
+        {/* ponytail: a reload retries whatever this loader waits on, so no caller passes its own retry. */}
+        {stage === 'slow' && (
+          <Button className="h-11 rounded-full px-6 font-semibold" onClick={() => window.location.reload()}>
+            <RotateCw aria-hidden="true" />
+            Retry
+          </Button>
+        )}
         <div aria-hidden="true" className="mt-1 flex w-55 items-center gap-2">
           <style>{`
             .pagestates-dot { animation: pagestates-travel 1.8s ease-in-out infinite; }
