@@ -109,7 +109,7 @@ shared store before running multiple API instances. Voice stays off by default.
 The delegated model/tool flow still needs live QA; the earlier pre-check tested
 basic conversation only. Frontend contract: `docs/design/US-016-backend-contract.md`.
 
-### D32: Piko plays the Rive keyframes without the Rive runtime (December 12, 2026)
+### D33: Piko plays the Rive keyframes without the Rive runtime (December 12, 2026)
 
 The approved mascot, Piko, comes from `docs/design/piko/scene.rml`. A script
 (`frontend/scripts/piko-export.mjs`) turns it into `piko-data.ts`, and the

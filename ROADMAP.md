@@ -51,7 +51,7 @@ The working system diagram is `graphify-out/krystelle-backend.mmd`, ignored by G
 
 # Piko mascot (no AB ticket)
 
-- [x] `scene.rml` converted to `frontend/src/components/piko/piko-data.ts`; `Piko` plays it with the Rive easings and state machine (D32).
+- [x] `scene.rml` converted to `frontend/src/components/piko/piko-data.ts`; `Piko` plays it with the Rive easings and state machine (D33).
 - [x] Onboarding: Piko asks each question from a speech bubble; thinks while Describe reads the answer.
 - [x] Ask chat: Piko's head on the brand tint; only the newest answer moves.
 - [x] Step done: Piko does the big cheer over a soft backdrop (3.2 s), with a random cheer line (Great!, Nice!, Awesome!, Amazing!, Good job!, Well done!, Nailed it!, One step closer!; never the same twice in a row) and a confetti burst around him. The last step says "You made it to Biz!" and fills the screen with a burst and a rain. Nothing plays with reduced motion.
