@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { applySuggestions, EMPTY_SUGGESTIONS, readSuggestions, suggestionNotice } from '../src/features/assessment/extraction.ts'
+import { applySuggestions, EMPTY_SUGGESTIONS, extractionNextAction, readSuggestions, suggestionNotice } from '../src/features/assessment/extraction.ts'
 
 const options = { businessTypes: ['Sole Proprietorship', 'Partnership'], categories: [{ id: 'retail' }, { id: 'food' }] }
 const values = { businessName: 'My shop', businessType: 'Sole Proprietorship', categoryId: 'retail', registrationStatus: 'Planning' }
@@ -46,4 +46,12 @@ test('the quiet fallback shows only for an unanswered field with no suggestion a
   assert.equal(suggestionNotice('', null, true), 'fallback')
   assert.equal(suggestionNotice('Partnership', null, true), null)
   assert.equal(suggestionNotice('', null, false), null)
+})
+
+test('extraction stays on Describe only when the call succeeds with both fields null (D39)', () => {
+  assert.equal(extractionNextAction(EMPTY_SUGGESTIONS, 'succeeded'), 'stay')
+  assert.equal(extractionNextAction({ businessType: 'Sole Proprietorship', categoryId: null }, 'succeeded'), 'continue')
+  assert.equal(extractionNextAction({ businessType: null, categoryId: 'retail' }, 'succeeded'), 'continue')
+  assert.equal(extractionNextAction({ businessType: 'Sole Proprietorship', categoryId: 'retail' }, 'succeeded'), 'continue')
+  assert.equal(extractionNextAction(EMPTY_SUGGESTIONS, 'failed'), 'continue')
 })

@@ -1,3 +1,11 @@
+# AB#167: onboarding that fits a phone (S7-UX-13)
+
+- [x] Sign-in copy (#18): the panel and the guest note both say guest answers stay in this browser only.
+- [x] Skip in reach (#19) and rephrase right away (#20, D39) on Describe. Unit test for `extractionNextAction`.
+- [x] Sari-sari store is Retail (#21): extraction prompt rule, cases 26-27, Retail description migration `RetailCategoryExamples`. Live OpenAI check: 7 of 7 cases correct.
+- [x] Next in reach (#22): sticky on phones on Type, Category and Status. Checked in a browser at 360 and 1280 px.
+- [ ] Review, and CI migration after merge.
+
 # AB#165: Ask, official forms and registration costs (S7-UX-11)
 
 - [x] Step detail and All documents use the same PDF link as Ask for the Pasig form and BIR 1901 or 1903. [Guest screenshots](docs/qa/AB-165) cover 360 and 1280 px.

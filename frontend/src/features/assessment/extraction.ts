@@ -36,3 +36,12 @@ export function suggestionNotice(value: string, suggestion: string | null, attem
   if (suggestion) return value === suggestion ? 'suggested' : null
   return attempted && !value ? 'fallback' : null
 }
+
+// Stay on Describe when extraction succeeded with neither field identified; errors still fall back quietly (D39).
+export function extractionNextAction(
+  result: Suggestions,
+  outcome: 'succeeded' | 'failed',
+): 'stay' | 'continue' {
+  if (outcome === 'succeeded' && !result.businessType && !result.categoryId) return 'stay'
+  return 'continue'
+}
