@@ -61,6 +61,21 @@ public sealed record RequirementResponse(
     bool AllowsPhoto)
 {
     public IReadOnlyList<PhotoResponse> Photos { get; init; } = [];
+
+    // Several supporting documents cite the same PDF. Only the form itself is downloadable.
+    public string? FormUrl => Id.ToString() switch
+    {
+        "55555555-5555-5555-5555-000000005002" => OfficialPdf("assets.pasigcity.gov.ph"),
+        "55555555-5555-5555-5555-00000010a001" or
+        "55555555-5555-5555-5555-00000010b001" => OfficialPdf("bir-cdn.bir.gov.ph"),
+        _ => null,
+    };
+
+    private string? OfficialPdf(string host) =>
+        Uri.TryCreate(Source?.Url, UriKind.Absolute, out var url) && url.Scheme == Uri.UriSchemeHttps &&
+        url.Host == host && url.IsDefaultPort && url.UserInfo.Length == 0 &&
+        url.AbsolutePath.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase) ? Source!.Url : null;
+
     // D35
     public bool MayNotApply { get; init; }
     public string? NotApplicableReason { get; init; }

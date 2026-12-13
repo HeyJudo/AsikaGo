@@ -103,7 +103,17 @@ function OfficeContact({ office }: { office: Office }) {
   )
 }
 
-function OfficeCard({ office, ref }: { office: Office; ref?: Ref<HTMLElement> }) {
+function unverifiedNote(office: Office, hasVerifiedFallback: boolean) {
+  if (office.phone || office.email) {
+    return 'Confirm before you go. Check details using Contact below before visiting.'
+  }
+  if (hasVerifiedFallback) {
+    return 'Confirm before you go. Call or email a verified office listed here to check the address and hours.'
+  }
+  return 'Confirm before you go.'
+}
+
+function OfficeCard({ office, hasVerifiedFallback = false, ref }: { office: Office; hasVerifiedFallback?: boolean; ref?: Ref<HTMLElement> }) {
   const headingId = useId()
   const online = office.access === 'Online'
   const Icon = online ? Globe : Building2
@@ -127,8 +137,8 @@ function OfficeCard({ office, ref }: { office: Office; ref?: Ref<HTMLElement> })
       </div>
       {!office.isVerified && (
         <p role="note" className="border-gold/70 bg-gold/20 text-navy mt-3 flex gap-2 rounded-xl border p-2.5 text-sm font-medium">
-          <TriangleAlert className="size-4 shrink-0" aria-hidden="true" />
-          Confirm before you go.
+          <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <span>{unverifiedNote(office, hasVerifiedFallback)}</span>
         </p>
       )}
       <div className="text-navy mt-3 flex flex-col gap-1 text-sm">
@@ -178,6 +188,7 @@ export function WhereToGo({ offices, agency }: Pick<StepDetail, 'offices' | 'age
     if (showAll) firstHidden.current?.focus({ preventScroll: true })
   }, [showAll])
   const moreCount = offices.length - 2
+  const hasVerifiedFallback = offices.some((office) => office.isVerified && Boolean(office.phone || office.email))
   const grid = cn('grid gap-3', offices.length > 1 && 'md:grid-cols-2')
   return (
     <section className="border-brand/40 rounded-2xl border bg-[#edf0fc] p-4 md:p-6">
@@ -198,7 +209,9 @@ export function WhereToGo({ offices, agency }: Pick<StepDetail, 'offices' | 'age
       ) : (
         <>
           <div className={grid}>
-            {offices.slice(0, 2).map((office, index) => <OfficeCard key={index} office={office} />)}
+            {offices.slice(0, 2).map((office, index) => (
+              <OfficeCard key={index} office={office} hasVerifiedFallback={hasVerifiedFallback} />
+            ))}
           </div>
           {moreCount > 0 && (
             <>
@@ -206,7 +219,7 @@ export function WhereToGo({ offices, agency }: Pick<StepDetail, 'offices' | 'age
               <FoldPanel open={showAll} className="-mx-1">
                 <div className={cn(grid, 'px-1 pt-3 pb-1')}>
                   {showAll && offices.slice(2).map((office, index) => (
-                    <OfficeCard key={index} office={office} ref={index === 0 ? firstHidden : undefined} />
+                    <OfficeCard key={index} office={office} hasVerifiedFallback={hasVerifiedFallback} ref={index === 0 ? firstHidden : undefined} />
                   ))}
                 </div>
               </FoldPanel>

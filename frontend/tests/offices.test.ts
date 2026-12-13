@@ -178,3 +178,61 @@ test('the map frame is titled with the office name and its overlay opens mapsUrl
   assert.ok(html.includes('<a href="https://maps.app.goo.gl/57Xn2rwdErBwe13X8" target="_blank" rel="noopener noreferrer" aria-hidden="true" tabindex="-1"'))
   assert.doesNotMatch(html, /referrerpolicy/i)
 })
+
+test('unverified barangay card paired with a verified fallback office gives a practical next action', () => {
+  const html = render([
+    {
+      name: 'Barangay hall (where your business is located)',
+      access: 'InPerson',
+      address: 'Your local barangay hall in Pasig City (exact address, phone, and hours vary by barangay)',
+      website: 'https://pasigcity.gov.ph/about-pasig-city/directory',
+      hours: null,
+      phone: null,
+      email: null,
+      mapsUrl: null,
+      isVerified: false,
+    },
+    {
+      name: 'Pasig City Barangay Affairs (CRIO) — to confirm your barangay hall',
+      access: 'InPerson',
+      address: '3/F, Temporary Pasig City Hall, Eulogio Amang Rodriguez Ave., Bridgetowne, Rosario, Pasig City',
+      website: 'https://pasigcity.gov.ph/about-pasig-city/directory',
+      hours: 'Mon-Thu, 7:00 AM-6:00 PM',
+      phone: '(02) 8643-1111 local 1851',
+      email: 'crio-bao@pasigcity.gov.ph',
+      mapsUrl: 'https://maps.app.goo.gl/QbDeGZrUv2jTp7859',
+      isVerified: true,
+    },
+    {
+      name: 'Liga ng mga Barangay (LNB) Pasig — to confirm your barangay hall',
+      access: 'InPerson',
+      address: '2/F, Temporary Pasig City Hall, Eulogio Amang Rodriguez Ave., Bridgetowne, Rosario, Pasig City',
+      website: 'https://pasigcity.gov.ph/about-pasig-city/directory',
+      hours: 'Mon-Thu, 7:00 AM-6:00 PM',
+      phone: '(02) 8643-1111 local 1762',
+      email: null,
+      mapsUrl: 'https://maps.app.goo.gl/QbDeGZrUv2jTp7859',
+      isVerified: true,
+    },
+  ])
+  assert.match(html, /Confirm before you go\. Call or email a verified office listed here to check the address and hours\./)
+  assert.match(html, /href="https:\/\/pasigcity\.gov\.ph\/about-pasig-city\/directory"/)
+  assert.match(html, /href="tel:0286431111,1851"/)
+  assert.match(html, /href="mailto:crio-bao@pasigcity\.gov\.ph"/)
+  assert.match(html, /\+1 more office</)
+  assert.match(html, /3 offices/)
+})
+
+test('unverified office with its own phone or email points directly to Contact below', () => {
+  const html = render([{ ...office, isVerified: false }])
+  assert.match(html, /Confirm before you go\. Check details using Contact below before visiting\./)
+})
+
+test('BIR RDO 43 East Wing address embeds cleanly without duplicating Pasig City', async () => {
+  const { mapEmbedUrl } = await server.ssrLoadModule('/src/features/roadmap/WhereToGo.tsx')
+  const address = 'Unit 504 & 506, 5th Floor, Estancia East Wing Building, Capitol Commons, Meralco Ave., Pasig City'
+  assert.equal(
+    mapEmbedUrl(address),
+    'https://www.google.com/maps?q=Unit%20504%20%26%20506%2C%205th%20Floor%2C%20Estancia%20East%20Wing%20Building%2C%20Capitol%20Commons%2C%20Meralco%20Ave.%2C%20Pasig%20City&output=embed'
+  )
+})

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using AsikaGo.Api.Data;
 using AsikaGo.Api.Features.Roadmap;
+using Microsoft.EntityFrameworkCore;
 
 namespace AsikaGo.Api.Features.Assistant;
 
@@ -30,8 +31,25 @@ public sealed record RoadmapPromptContext(string Roadmap, string Progress, strin
         var steps = stepIds.Select((id, index) =>
             RoadmapData.BuildStepDetail(roadmap, index + 1, prepared, offices[id])).ToList();
 
-        return Build(steps, stepNumber);
+        var context = Build(steps, stepNumber);
+        if (!stepIds.Intersect(BirSteps).Any()) return context;
+
+        // D37. This citation applies to either BIR route, without creating a checklist item.
+        var rule = await db.SourceReferences.AsNoTracking().SingleOrDefaultAsync(
+            source => source.Id == OnlineSellerRule, ct);
+        if (RoadmapData.ToSource(rule) is not { } citation) return context;
+        return context with
+        {
+            Roadmap = $"{context.Roadmap}\nOnline seller rule: {citation.Name} {citation.Url} (checked {citation.DateVerified:yyyy-MM-dd})",
+        };
     }
+
+    private static readonly Guid OnlineSellerRule = new("33333333-3333-3333-3333-000000000013");
+    private static readonly Guid[] BirSteps =
+    [
+        new("44444444-4444-4444-4444-00000000010a"),
+        new("44444444-4444-4444-4444-00000000010b"),
+    ];
 
     public static RoadmapPromptContext Build(IReadOnlyList<StepDetailResponse> steps, int? stepNumber = null)
     {
@@ -48,12 +66,17 @@ public sealed record RoadmapPromptContext(string Roadmap, string Progress, strin
             AppendField(roadmap, "Condition", step.ConditionNote);
 
             foreach (var action in step.Actions)
-                AppendField(roadmap, "Action", action);
+            {
+                // The legacy occupancy estimate has no verified Pasig turnaround.
+                AppendField(roadmap, "Action", action == "Get your certificate. It can take 3 to 7 working days."
+                    ? "Get your certificate. Confirm timing with BFP Pasig." : action);
+            }
 
             foreach (var requirement in step.Requirements)
             {
                 AppendField(roadmap, "Requirement", requirement.Name);
-                AppendField(roadmap, "  Details", requirement.Description);
+                AppendField(roadmap, "  Details", VerifiedDetails(requirement));
+                AppendField(roadmap, "  Official form PDF", requirement.FormUrl);
                 AppendField(roadmap, "  Applies to", requirement.AppliesTo);
             }
 
@@ -81,6 +104,20 @@ public sealed record RoadmapPromptContext(string Roadmap, string Progress, strin
 
         return new RoadmapPromptContext(roadmap.ToString(), progress.ToString(), currentStep);
     }
+
+    // The local estimates and conflicting fire rates must not enter the provider request.
+    // Leave the checklist and other teams' source rows intact.
+    private static string? VerifiedDetails(RequirementResponse requirement) => requirement.Id.ToString() switch
+    {
+        "55555555-5555-5555-5555-000000002005" or
+        "55555555-5555-5555-5555-000000002006" => "Amount and wait unverified. Confirm at your barangay hall.",
+        // AB#164 and AB#165 research disagree on what the 15% is based on.
+        "55555555-5555-5555-5555-000000004001" => "Confirm the occupancy fee with BFP Pasig.",
+        "55555555-5555-5555-5555-000000008007" => requirement.Description?.Replace(
+            "The fee is 10% of the regulatory fees on your Tax Order of Payment.",
+            "Confirm the business permit inspection fee with BFP Pasig."),
+        _ => requirement.Description,
+    };
 
     private static void AppendField(StringBuilder section, string label, string? value)
     {

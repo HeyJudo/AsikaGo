@@ -1,3 +1,10 @@
+# AB#165: Ask, official forms and registration costs (S7-UX-11)
+
+- [x] Step detail and All documents use the same PDF link as Ask for the Pasig form and BIR 1901 or 1903. [Guest screenshots](docs/qa/AB-165) cover 360 and 1280 px.
+- [x] Added BIR online seller guidance and updated cost and time information in a data-only migration. [Source checks and limits](docs/research/fees-and-online-sellers.md) cover each step.
+- [x] Tested both document endpoints and the fake OpenAI request for retail, café partnership and corporation profiles.
+- [ ] Review and CI migration after merge. Check actual guest answers for the three reported questions after deployment. Barangay and fire figures need separate confirmation.
+
 # Current implementation: Krystelle's Sprint 7 backend tickets
 
 Scope and acceptance criteria remain in `docs/AsikaGo_Sprint7_Final_Ticket_Breakdown_v1.0.md`

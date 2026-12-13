@@ -1419,6 +1419,12 @@
               "$ref": "#/components/schemas/PhotoResponse"
             }
           },
+          "formUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "mayNotApply": {
             "type": "boolean"
           },
