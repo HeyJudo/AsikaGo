@@ -123,3 +123,26 @@ export function coversControl(button: Box, control: Box) {
     overlap(button.top, button.height, control.top, control.height) > 8
   )
 }
+
+export type AnswerPart = { text: string; href?: string }
+
+// S7-UX-15 (#28, #29): answers are plain text. Drop the ** and # marks the model may still send,
+// then make emails, https links and Philippine phone numbers tappable. Nothing else becomes a link.
+const CONTACT = /(https:\/\/[^\s<>"']+)|([\w.%+-]+@[\w-]+(?:\.[\w-]+)+)|((?<![\w+])(?:\+63|\(\d{2,3}\)|0)[\d ()-]{6,}\d)/g
+
+export function answerParts(answer: string): AnswerPart[] {
+  const text = answer.replaceAll('**', '').replace(/^#{1,6}[ \t]+/gm, '')
+  const parts: AnswerPart[] = []
+  let last = 0
+  for (const match of text.matchAll(CONTACT)) {
+    const [, url, email] = match
+    const value = url ? match[0].replace(/[.,;:!?)]+$/, '') : match[0]
+    const digits = value.replace(/[^\d+]/g, '')
+    if (!url && !email && digits.replace('+', '').length < 7) continue
+    if (match.index > last) parts.push({ text: text.slice(last, match.index) })
+    parts.push({ text: value, href: url ? value : email ? `mailto:${value}` : `tel:${digits}` })
+    last = match.index + value.length
+  }
+  if (last < text.length) parts.push({ text: text.slice(last) })
+  return parts
+}

@@ -11,7 +11,7 @@ import { ApiError } from '@/lib/api'
 import { CONTENT_FADE } from '@/lib/motion'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
-import { askButtonVisible, chatError, coversControl, chatHistory, readAssistantStream, type ChatTurn } from './chat'
+import { answerParts, askButtonVisible, chatError, coversControl, chatHistory, readAssistantStream, type ChatTurn } from './chat'
 
 // Piko's head on the brand tint: the blue sits opposite his tan coat, so he still reads at 28 px.
 export function ChatPiko({ className, streaming = false, older = false }: { className?: string; streaming?: boolean; older?: boolean }) {
@@ -247,7 +247,11 @@ export function AskChat({ children, className, stepNumber = null }: { children: 
                       <div className="min-w-0 flex-1 space-y-3">
                         {(turn.answer.trim() || turn.status === 'streaming') && (
                           <div className="rounded-2xl rounded-bl-md border border-cream-deep bg-white px-4 py-3 text-navy">
-                            <p className="whitespace-pre-line break-words"><span className="sr-only">Assistant: </span>{turn.answer}
+                            <p className="whitespace-pre-line break-words"><span className="sr-only">Assistant: </span>
+                              {answerParts(turn.answer).map((part, i) => part.href ? (
+                                <a key={i} href={part.href} {...(part.href.startsWith('https:') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                                  className="break-all font-semibold text-brand underline underline-offset-2 hover:text-navy focus-visible:outline-2 focus-visible:outline-navy">{part.text}</a>
+                              ) : part.text)}
                               {turn.status === 'streaming' && <span aria-hidden="true" className="ml-1 inline-block h-4 w-0.5 animate-pulse bg-gold motion-reduce:animate-none" />}
                             </p>
                             {turn.status === 'streaming' && <p aria-hidden="true" className="mt-2 animate-pulse text-xs text-brand motion-reduce:animate-none">● ● ● Answering…</p>}

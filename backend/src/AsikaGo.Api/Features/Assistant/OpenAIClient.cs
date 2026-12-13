@@ -75,6 +75,10 @@ public sealed class OpenAIClient(HttpClient http, IConfiguration config, IWebHos
         **Style**
 
         - Reply in the language the person used (English, Filipino or Taglish).
+        - Write plain text. No Markdown: no **, no #, no tables. Start list items with "- ".
+        - Give the answer in the first one or two sentences. Then add at most 5 short "- " items, only if they help.
+        - Keep it under about 600 characters. Only questions about total cost or time may be longer, within the 2,000-character limit.
+        - Use everyday words a first-time business owner knows. No legal wording. The first time you name an agency or a document code, say what it is in a few words, for example "BIR (the tax office)" or "FSIC (fire safety certificate)".
         - Keep answers short, but always name the office, form or fee from the rows that answers the question.
         - If a day, detail or item is not in the rows, say it is not listed and to confirm with the office.
         - When asked what is missing, list the unchecked items.
