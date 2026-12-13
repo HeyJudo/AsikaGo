@@ -1,6 +1,6 @@
 import { useEffect, useId, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { AlertCircle, Check, ChevronDown, ExternalLink, Info, Tag } from 'lucide-react'
+import { AlertCircle, Check, ChevronDown, Download, ExternalLink, Info, Tag } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { formatCheckedDate } from '@/features/progress/documentHelpers'
@@ -139,6 +139,19 @@ export function DocumentRow({
           </Popover>
         )}
       </div>
+
+      {requirement.formUrl && (
+        <a
+          href={requirement.formUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-brand hover:text-brand-dark focus-visible:ring-brand ml-9 inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm font-semibold underline underline-offset-2 focus-visible:ring-2 focus-visible:ring-offset-2"
+        >
+          <Download className="size-4 shrink-0" aria-hidden="true" />
+          Download form (PDF)
+          <span className="sr-only"> for {requirement.name} (opens in a new tab)</span>
+        </a>
+      )}
 
       {children && <div className="ml-9 pb-2">{children}</div>}
 
