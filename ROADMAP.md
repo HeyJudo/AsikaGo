@@ -64,3 +64,13 @@ The working system diagram is `graphify-out/krystelle-backend.mmd`, ignored by G
 - [x] Step done: Piko does the big cheer over a soft backdrop (3.2 s), with a random cheer line (Great!, Nice!, Awesome!, Amazing!, Good job!, Well done!, Nailed it!, One step closer!; never the same twice in a row) and a confetti burst around him. The last step says "You made it to Biz!" and fills the screen with a burst and a rain. Nothing plays with reduced motion.
 - [x] Checked live at 360 px and desktop, with reduced motion off and on.
 - [ ] PR review.
+
+# AB#164: requirements that match the business (S7-UX-10)
+
+- [x] Fire inspection (#10): step 4 lists the BFP Citizen's Charter documents for an FSIC for Certificate of Occupancy, sourced and dated 2026-12-13. Migration `AlignFireAndBarangayRequirements`.
+- [x] Home store barangay papers (#6): Barangay San Antonio's building, insurance and fee items become "If your business is in Barangay San Antonio" examples. No new onboarding question.
+- [x] Research recorded in `docs/research/requirements-pasig.md` with status per fact.
+- [x] Migration SQL tested, and the whole migration chain applied up and down on a throwaway local PostgreSQL 18 (not the dev database).
+- [x] Doesn't apply (#2, stretch, D35): `may_not_apply` on 24 conditional rows, a reason per roadmap, `PUT /api/roadmap/requirements/{id}/not-applicable`. Counts recalculate on the roadmap, the step and All documents. Checked in a browser at 360 px and 1280 px against the throwaway database. Migration `AddRequirementNotApplicable`.
+- [ ] Ask assistant reads "Doesn't apply" reasons (later; `RoadmapPromptContext.cs` belongs to another ticket).
+- [ ] PR review.

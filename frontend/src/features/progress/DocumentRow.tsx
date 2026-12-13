@@ -2,6 +2,9 @@ import { useEffect, useId, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { AlertCircle, Check, ChevronDown, Download, ExternalLink, Info, Tag } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { formatCheckedDate } from '@/features/progress/documentHelpers'
 import { SMOOTH_SPRING } from '@/lib/motion'
@@ -16,6 +19,10 @@ export interface DocumentRowProps {
   disabled?: boolean
   isError?: boolean
   hideSource?: boolean
+  // D35: only conditional documents (mayNotApply) offer "Doesn't apply to me".
+  onNotApplicable?: (reason: string | null) => void
+  notApplicablePending?: boolean
+  notApplicableError?: boolean
   children?: ReactNode
 }
 
@@ -25,6 +32,9 @@ export function DocumentRow({
   disabled = false,
   isError = false,
   hideSource = false,
+  onNotApplicable,
+  notApplicablePending = false,
+  notApplicableError = false,
   children,
 }: DocumentRowProps) {
   const errorId = useId()
@@ -38,6 +48,7 @@ export function DocumentRow({
   }, [isError])
   const checked = tapped ?? requirement.isPrepared
   const showSourceButton = requirement.source !== null && !hideSource
+  const notApplicableReason = requirement.notApplicableReason ?? null
 
   return (
     <li className="border-border/70 min-w-0 border-t py-1 first:border-t-0 first:pt-0 last:pb-0">
@@ -80,7 +91,12 @@ export function DocumentRow({
             </motion.span>
           </span>
           <span className="min-w-0 flex-1 py-2.5 pr-1">
-            <span className="text-navy block font-semibold leading-snug break-words">
+            <span
+              className={cn(
+                'block font-semibold leading-snug break-words',
+                notApplicableReason ? 'text-muted-foreground' : 'text-navy',
+              )}
+            >
               {requirement.name}
             </span>
             {requirement.description && (
@@ -153,6 +169,17 @@ export function DocumentRow({
         </a>
       )}
 
+      {onNotApplicable && requirement.mayNotApply && (notApplicableReason || !checked) && (
+        <NotApplicableControl
+          key={notApplicableReason ?? 'applies'}
+          name={requirement.name}
+          reason={notApplicableReason}
+          pending={notApplicablePending}
+          isError={notApplicableError}
+          onSave={onNotApplicable}
+        />
+      )}
+
       {children && <div className="ml-9 pb-2">{children}</div>}
 
       {isError && (
@@ -162,6 +189,101 @@ export function DocumentRow({
         </Alert>
       )}
     </li>
+  )
+}
+
+// D35. The form stays open until the saved reason arrives; the key above resets it then.
+function NotApplicableControl({
+  name,
+  reason,
+  pending,
+  isError,
+  onSave,
+}: {
+  name: string
+  reason: string | null
+  pending: boolean
+  isError: boolean
+  onSave: (reason: string | null) => void
+}) {
+  const [open, setOpen] = useState(false)
+  const [draft, setDraft] = useState('')
+  const inputId = useId()
+  const linkClass =
+    'text-brand hover:text-brand-dark focus-visible:ring-brand -ml-1 inline-flex min-h-11 cursor-pointer items-center rounded-md px-1 text-sm font-semibold underline underline-offset-2 focus-visible:ring-2 focus-visible:outline-none disabled:cursor-wait disabled:opacity-60'
+  const error = isError && (
+    <Alert variant="destructive" className="mt-1 w-auto">
+      <AlertCircle className="size-4" />
+      <AlertDescription>We couldn't save this. Check your connection and try again.</AlertDescription>
+    </Alert>
+  )
+
+  if (reason) {
+    return (
+      <div className="ml-9 pb-2">
+        <p className="text-muted-foreground text-sm leading-normal break-words">
+          <span className="text-navy font-semibold">Doesn't apply:</span> {reason}
+        </p>
+        <button type="button" disabled={pending} onClick={() => onSave(null)} className={linkClass}>
+          It applies to me
+        </button>
+        {error}
+      </div>
+    )
+  }
+
+  if (!open) {
+    return (
+      <div className="ml-9 -mt-1 pb-1">
+        <button type="button" onClick={() => setOpen(true)} className={linkClass} aria-label={`${name}: doesn't apply to me?`}>
+          Doesn't apply to me?
+        </button>
+      </div>
+    )
+  }
+
+  const trimmed = draft.trim()
+  return (
+    <form
+      className="ml-9 flex flex-col gap-2 pb-3"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (trimmed) onSave(trimmed)
+      }}
+    >
+      <Label htmlFor={inputId} className="text-navy text-sm font-semibold">
+        Why doesn't it apply to you?
+      </Label>
+      <Input
+        id={inputId}
+        value={draft}
+        maxLength={200}
+        autoFocus
+        placeholder="For example: my place is not newly built."
+        onChange={(event) => setDraft(event.target.value)}
+        className="h-11 bg-white"
+      />
+      <div className="flex flex-wrap gap-2">
+        <Button
+          type="submit"
+          disabled={!trimmed || pending}
+          aria-busy={pending}
+          className="bg-brand hover:bg-brand-dark h-11 rounded-full px-5 font-semibold text-white"
+        >
+          {pending ? 'Saving…' : "Save, it doesn't apply"}
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          disabled={pending}
+          onClick={() => setOpen(false)}
+          className="text-navy h-11 rounded-full px-5 font-semibold"
+        >
+          Cancel
+        </Button>
+      </div>
+      {error}
+    </form>
   )
 }
 

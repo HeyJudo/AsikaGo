@@ -111,9 +111,8 @@ public sealed record RoadmapPromptContext(string Roadmap, string Progress, strin
     {
         "55555555-5555-5555-5555-000000002005" or
         "55555555-5555-5555-5555-000000002006" => "Amount and wait unverified. Confirm at your barangay hall.",
-        "55555555-5555-5555-5555-000000004001" => requirement.Description?.Replace(
-            "15% of all fees charged by the city. The lowest fee is ₱500. If the city's fees are zero, this fee is zero.",
-            "Confirm the occupancy fee with BFP Pasig."),
+        // AB#164 and AB#165 research disagree on what the 15% is based on.
+        "55555555-5555-5555-5555-000000004001" => "Confirm the occupancy fee with BFP Pasig.",
         "55555555-5555-5555-5555-000000008007" => requirement.Description?.Replace(
             "The fee is 10% of the regulatory fees on your Tax Order of Payment.",
             "Confirm the business permit inspection fee with BFP Pasig."),

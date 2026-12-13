@@ -106,7 +106,7 @@ export function useUpdateRequirement(stepNumber: number) {
       queryClient.setQueryData<StepDetail | null>(['roadmap-step', stepNumber], (step) => {
         if (!step) return step
         const requirements = step.requirements.map((item) =>
-          item.id === requirementId ? { ...item, isPrepared } : item)
+          item.id === requirementId ? withPrepared(item, isPrepared) : item)
         return {
           ...step,
           requirements,
@@ -180,13 +180,54 @@ export function useDocuments() {
 
 // isPrepared is per requirement, so a document asked for in two steps changes in both.
 // Undoing by id (not a snapshot) keeps other rows' ticks made while this save was in flight.
-export function setPrepared(docs: Documents, requirementId: string, isPrepared: boolean): Documents {
+function updateRequirement(docs: Documents, requirementId: string, change: (r: Requirement) => Requirement): Documents {
   const steps = docs.steps.map((s) => ({
     ...s,
-    requirements: s.requirements.map((r) => (r.id === requirementId ? { ...r, isPrepared } : r)),
+    requirements: s.requirements.map((r) => (r.id === requirementId ? change(r) : r)),
   }))
   const summary = computeDocumentsSummary(steps)
   return { ...docs, steps, preparedCount: summary.ready, totalCount: summary.total }
+}
+
+// Same rules as the API: a checked document applies (D35).
+const withPrepared = (r: Requirement, isPrepared: boolean): Requirement =>
+  ({ ...r, isPrepared, notApplicableReason: isPrepared ? null : r.notApplicableReason })
+const withNotApplicable = (r: Requirement, reason: string | null): Requirement =>
+  ({ ...r, notApplicableReason: reason, isPrepared: reason === null ? r.isPrepared : false })
+
+export function setPrepared(docs: Documents, requirementId: string, isPrepared: boolean): Documents {
+  return updateRequirement(docs, requirementId, (r) => withPrepared(r, isPrepared))
+}
+
+export function setNotApplicable(docs: Documents, requirementId: string, reason: string | null): Documents {
+  return updateRequirement(docs, requirementId, (r) => withNotApplicable(r, reason))
+}
+
+// D35. No optimistic update: the row moves to "Doesn't apply" once the API confirms.
+export function useSetNotApplicable(requirementId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (reason: string | null) =>
+      apiFetch<void>(`/api/roadmap/requirements/${requirementId}/not-applicable`, {
+        method: 'PUT',
+        body: JSON.stringify({ reason }),
+      }),
+    onSuccess: async (_, reason) => {
+      await queryClient.cancelQueries({ queryKey: ['roadmap-documents'] })
+      await queryClient.cancelQueries({ queryKey: ['roadmap-step'] })
+      queryClient.setQueryData<Documents | null>(['roadmap-documents'], (docs) =>
+        docs ? setNotApplicable(docs, requirementId, reason) : docs)
+      queryClient.setQueriesData<StepDetail | null>({ queryKey: ['roadmap-step'] }, (step) => step && {
+        ...step,
+        requirements: step.requirements.map((r) => (r.id === requirementId ? withNotApplicable(r, reason) : r)),
+      })
+    },
+    onSettled: () => Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['roadmap'] }),
+      queryClient.invalidateQueries({ queryKey: ['roadmap-step'] }),
+      queryClient.invalidateQueries({ queryKey: ['roadmap-documents'] }),
+    ]),
+  })
 }
 
 export function useSetRequirementPrepared(requirementId: string) {

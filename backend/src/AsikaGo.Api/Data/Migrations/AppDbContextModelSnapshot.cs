@@ -370,6 +370,10 @@ namespace AsikaGo.Api.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("description");
 
+                    b.Property<bool>("MayNotApply")
+                        .HasColumnType("boolean")
+                        .HasColumnName("may_not_apply");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text")
@@ -408,6 +412,11 @@ namespace AsikaGo.Api.Data.Migrations
                     b.Property<bool>("IsPrepared")
                         .HasColumnType("boolean")
                         .HasColumnName("is_prepared");
+
+                    b.Property<string>("NotApplicableReason")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("not_applicable_reason");
 
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")

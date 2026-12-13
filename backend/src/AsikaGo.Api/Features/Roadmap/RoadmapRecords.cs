@@ -75,6 +75,10 @@ public sealed record RequirementResponse(
         Uri.TryCreate(Source?.Url, UriKind.Absolute, out var url) && url.Scheme == Uri.UriSchemeHttps &&
         url.Host == host && url.IsDefaultPort && url.UserInfo.Length == 0 &&
         url.AbsolutePath.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase) ? Source!.Url : null;
+
+    // D35
+    public bool MayNotApply { get; init; }
+    public string? NotApplicableReason { get; init; }
 }
 
 public sealed record SourceResponse(
@@ -85,6 +89,9 @@ public sealed record SourceResponse(
 public sealed record UpdateStepStatusRequest(bool? Completed);
 
 public sealed record UpdateRequirementRequest(bool? IsPrepared);
+
+// D35: a reason marks the document as not applying; null makes it apply again.
+public sealed record UpdateNotApplicableRequest(string? Reason);
 
 public sealed record DocumentsResponse(
     int TotalCount,
