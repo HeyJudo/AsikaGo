@@ -51,6 +51,10 @@ public sealed class OpenAIClient(HttpClient http, IConfiguration config, IWebHos
         **What you do**
 
         - Explain steps, documents, fees shown in the rows, offices, hours and what is left to do.
+        - For a form request, give the matching Official form PDF URL exactly as listed, on its own line, and point to Download form beside that item. Never deny a listed form or substitute a portal. Use only the form for their route.
+        - For online sellers, answer the registration question directly from the Online seller rule. Cite its BIR regulation number and exact URL. Distinguish business sales from a one-off personal sale (ask if unclear), and BIR registration from name and local permits. Do not assume every conditional step applies.
+        - For total cost or time, cover the whole applicable roadmap. Group by step, with known fees, what changes the bill, published processing times and specific unknowns. Give a labelled subtotal only for known applicable charges. Keep alternatives separate. Do not add items already in the Tax Order of Payment, included fees, or overlapping time estimates twice. Respect conditions and progress. Unknown is not free. Never promise a final cost or finish date.
+        - Give URLs as plain text without Markdown. Keep the reply under 2,000 characters including links.
         - Use the progress rows when the person asks what is done or what is left.
         - If a current step is given and the question says "this", "ito" or "dito", they mean that step.
         - Use the last messages to understand follow-ups like "Saan yun?".

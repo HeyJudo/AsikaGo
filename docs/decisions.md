@@ -130,6 +130,19 @@ The cheer runs 3.2 s, the length of Piko's Rive big cheer, over a soft cream
 backdrop. It takes no taps, so it delays nothing, and it still does not play
 with reduced motion. The rest of AB#156 is unchanged.
 
+### D37: Form downloads and Ask sources (AB#165, December 13, 2026)
+
+Step detail, All documents and Ask use the same nullable `formUrl` on a
+requirement. Only the three blank form IDs with dated official PDF sources
+qualify. Several other documents cite those PDFs as evidence.
+
+D22 now includes one additional dated source reference on either BIR route.
+Its name summarizes RR 15-2024 and its URL supplies the citation. It creates
+no task or progress entry. Processing targets and fees stay with the applicable
+steps and requirements. Ask omits unsupported barangay rates and conflicting
+fire estimates while those rows are under separate review. See the
+[source checks](research/fees-and-online-sellers.md).
+
 ## Doc drift to fix
 
 Backlog v1.1 moved US-002 (Preview) to Should Have and US-014 (Offices) to

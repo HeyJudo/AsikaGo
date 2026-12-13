@@ -1355,6 +1355,12 @@
             "items": {
               "$ref": "#/components/schemas/PhotoResponse"
             }
+          },
+          "formUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

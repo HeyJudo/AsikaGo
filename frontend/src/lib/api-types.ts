@@ -1044,6 +1044,7 @@ export interface components {
             isPrepared: boolean;
             allowsPhoto: boolean;
             photos?: components["schemas"]["PhotoResponse"][];
+            formUrl?: null | string;
         };
         RoadmapResponse: {
             /** Format: uuid */
