@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createServer, type ViteDevServer } from 'vite'
+import type { User } from '@supabase/supabase-js'
 import type { Requirement } from '../src/lib/queries.ts'
 
 let server: ViteDevServer
@@ -39,11 +40,11 @@ const lease = (count: number): Requirement => ({
   photos: Array.from({ length: count }, (_, i) => photo(i + 1)),
 })
 
-function render(requirement: Requirement) {
+function render(requirement: Requirement, user: Partial<User> | null = null) {
   const client = new QueryClient()
   return renderToStaticMarkup(
     createElement(QueryClientProvider, { client },
-      createElement(AuthContext.Provider, { value: { session: null, user: null, loading: false } },
+      createElement(AuthContext.Provider, { value: { session: null, user: user as User | null, loading: false } },
         createElement(MemoryRouter, null,
           createElement(DocumentPhotos, { requirement, queryKey: ['roadmap-documents'] })))),
   )
@@ -92,4 +93,18 @@ test('five photos replace Add photo with the limit line', () => {
   const html = render(lease(5))
   assert.match(html, /5 photos added\. That&#x27;s the most for one document\./)
   assert.doesNotMatch(html, /Add photo/)
+})
+
+test('guests see Sign in to add photo with a lock icon; Google users see Add photo with a camera', () => {
+  const guestHtml = render(lease(0), { is_anonymous: true })
+  assert.match(guestHtml, /Sign in to add photo/)
+  assert.doesNotMatch(guestHtml, />Add photo</)
+  assert.match(guestHtml, /lucide-lock/)
+  assert.doesNotMatch(guestHtml, /lucide-camera/)
+
+  const googleHtml = render(lease(0), { is_anonymous: false })
+  assert.match(googleHtml, /Add photo/)
+  assert.doesNotMatch(googleHtml, /Sign in to add photo/)
+  assert.match(googleHtml, /lucide-camera/)
+  assert.doesNotMatch(googleHtml, /lucide-lock/)
 })

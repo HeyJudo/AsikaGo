@@ -88,7 +88,7 @@ test('guests see the shared text on the roadmap', () => {
 
 test('guests see a short line on mobile and the full sentence from md up', () => {
   const html = render('/roadmap', true, pages()['/roadmap'])
-  assert.match(html, /<span class="md:hidden">Keep your progress\.<\/span>/)
+  assert.match(html, /<span class="md:hidden">Don&#x27;t lose this\.<\/span>/)
   assert.match(html, /<span class="hidden md:inline">Save your progress with Google so you don&#x27;t lose it\.<\/span>/)
 
   const bannerHtml = render('/roadmap', true, createElement(mods.GuestBanner))
