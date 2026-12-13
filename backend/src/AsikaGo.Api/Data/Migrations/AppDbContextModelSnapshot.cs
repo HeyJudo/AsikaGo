@@ -57,7 +57,7 @@ namespace AsikaGo.Api.Data.Migrations
                         new
                         {
                             Id = new Guid("22222222-2222-2222-2222-222222222202"),
-                            Description = "Selling goods directly to consumers.",
+                            Description = "Selling goods to customers, like a sari-sari store or online shop.",
                             Name = "Retail"
                         },
                         new

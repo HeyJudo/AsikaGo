@@ -163,7 +163,8 @@ export function SignInPanel({
               Register your business step by step, made for Pasig City
             </Heading>
             <p className="text-muted-foreground mt-3">
-              Sign in to save your answers and get your roadmap.
+              Sign in with Google to keep your answers on any device, or continue as a guest in this
+              browser only.
             </p>
             <div className="mt-6 flex flex-col gap-3">
               <GoogleButton
@@ -184,8 +185,9 @@ export function SignInPanel({
             <div className="border-gold/60 mt-6 flex gap-3 border-t-2 border-dashed pt-5">
               <FileCheck className="text-brand mt-0.5 size-5 shrink-0" aria-hidden="true" />
               <p className="text-muted-foreground text-sm">
-                <strong className="text-navy">Guest ka muna?</strong> Your answers are saved. Sign
-                in with Google later to keep them on any device.
+                <strong className="text-navy">Guest ka muna?</strong> Your answers stay in this
+                browser only and are lost if you sign out or clear it. Sign in with Google later to
+                keep them on any device.
               </p>
             </div>
           </div>

@@ -45,7 +45,7 @@ import { ChoiceCard } from './ChoiceCard'
 import { NOT_SURE, NotSureHelper, answerOwner, helperAfterPick, type HelperAnswer } from './NotSureHelper'
 import { RouteProgress } from './RouteProgress'
 import { draftKey, parseDraft } from './draft'
-import { applySuggestions, EMPTY_SUGGESTIONS, readSuggestions, suggestionNotice, type SuggestedField, type Suggestions } from './extraction'
+import { applySuggestions, EMPTY_SUGGESTIONS, extractionNextAction, readSuggestions, suggestionNotice, type SuggestedField, type Suggestions } from './extraction'
 import { describeRoadmapChange } from './roadmapChange'
 
 type Field = 'businessName' | 'businessType' | 'categoryId' | 'registrationStatus'
@@ -184,8 +184,18 @@ function StepFrame({
 
 const BUTTON_PRIMARY = 'h-12 flex-1 rounded-xl bg-navy text-[15px] font-bold text-white hover:bg-navy/90'
 
-function Actions({ children }: { children: React.ReactNode }) {
-  return <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row">{children}</div>
+function Actions({ sticky = false, children }: { sticky?: boolean; children: React.ReactNode }) {
+  return (
+    <div
+      className={
+        sticky
+          ? 'sticky bottom-0 z-10 -mx-1 mt-8 flex flex-col-reverse gap-3 border-t border-cream-deep bg-white px-1 pt-3 pb-4 sm:static sm:z-auto sm:mx-0 sm:flex-row sm:border-t-0 sm:bg-transparent sm:p-0'
+          : 'mt-8 flex flex-col-reverse gap-3 sm:flex-row'
+      }
+    >
+      {children}
+    </div>
+  )
 }
 
 function Tap({ children }: { children: React.ReactNode }) {
@@ -215,6 +225,7 @@ export function AssessmentPage() {
   const [prefilled, setPrefilled] = useState(!!restored)
   const [description, setDescription] = useState(restored?.description ?? '')
   const [descriptionError, setDescriptionError] = useState(false)
+  const [extractionUnclear, setExtractionUnclear] = useState(false)
   const descriptionRef = useRef<HTMLTextAreaElement>(null)
   const [extracting, setExtracting] = useState(false)
   const [suggestions, setSuggestions] = useState<Suggestions>(EMPTY_SUGGESTIONS)
@@ -284,6 +295,7 @@ export function AssessmentPage() {
     setTravel({ index: stepIndex, dir: stepIndex > travel.index ? 1 : -1 })
     setHelper(null)
     setExtracting(false)
+    setExtractionUnclear(false)
   }
 
   function go(to: Step, replace = false) {
@@ -343,6 +355,7 @@ export function AssessmentPage() {
       active.controller.abort()
     }
     setDescriptionError(false)
+    setExtractionUnclear(false)
     finishExtraction(EMPTY_SUGGESTIONS, false)
   }
 
@@ -351,21 +364,29 @@ export function AssessmentPage() {
     if (extraction.current || !options) return
     if (!description.trim()) {
       setDescriptionError(true)
+      setExtractionUnclear(false)
       descriptionRef.current?.focus()
       return
     }
     setDescriptionError(false)
+    setExtractionUnclear(false)
     setExtracting(true)
     const controller = new AbortController()
-    const finish = (result: Suggestions) => {
+    const finish = (result: Suggestions, outcome: 'succeeded' | 'failed') => {
       if (extraction.current?.controller !== controller) return
       clearTimeout(extraction.current.timer)
       extraction.current = null
+      if (extractionNextAction(result, outcome) === 'stay') {
+        setExtracting(false)
+        setExtractionUnclear(true)
+        descriptionRef.current?.focus()
+        return
+      }
       finishExtraction(result, true)
     }
     const timer = setTimeout(() => {
       controller.abort()
-      finish(EMPTY_SUGGESTIONS)
+      finish(EMPTY_SUGGESTIONS, 'failed')
     }, 20_000)
     extraction.current = { controller, timer }
     void apiFetch<unknown>('/api/assistant/extract', {
@@ -373,8 +394,8 @@ export function AssessmentPage() {
       body: JSON.stringify({ description }),
       signal: controller.signal,
     }).then(
-      (result) => finish(readSuggestions(result, options)),
-      () => finish(EMPTY_SUGGESTIONS),
+      (result) => finish(readSuggestions(result, options), 'succeeded'),
+      () => finish(EMPTY_SUGGESTIONS, 'failed'),
     )
   }
 
@@ -603,7 +624,18 @@ export function AssessmentPage() {
         return (
           <StepFrame
             key={step} title="Tell us about your business." dir={travel.dir} focusField={false} piko={extracting ? 2 : 1}
-            lead={<span className="mb-3 inline-block rounded-full bg-cream-deep px-3 py-1 text-xs font-semibold text-navy">Optional · saves you time</span>}
+            lead={
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-block rounded-full bg-cream-deep px-2.5 py-1 text-xs font-semibold text-navy">Optional · saves you time</span>
+                <button
+                  type="button"
+                  onClick={skipDescription}
+                  className="inline-flex min-h-11 items-center rounded-lg px-1 text-xs font-semibold text-brand underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-navy"
+                >
+                  Skip, I'll choose myself
+                </button>
+              </div>
+            }
           >
             <form onSubmit={extractDescription} noValidate>
               <p id="describe-help" className="text-sm text-muted-foreground">
@@ -624,10 +656,11 @@ export function AssessmentPage() {
                 onChange={(event) => {
                   setDescription(event.target.value)
                   setDescriptionError(false)
+                  setExtractionUnclear(false)
                 }}
                 placeholder="e.g. Nagtitinda ako ng lutong ulam sa harap ng bahay namin. Ako lang ang may-ari."
                 aria-invalid={descriptionError}
-                aria-describedby={`describe-help describe-count${descriptionError ? ' describe-error' : ''}`}
+                aria-describedby={`describe-help describe-count${descriptionError ? ' describe-error' : ''}${extractionUnclear ? ' describe-unclear' : ''}`}
                 className={`min-h-38 w-full resize-y rounded-2xl border-2 bg-cream px-3.5 py-3 text-base text-navy transition-colors focus-visible:bg-white focus-visible:outline-none focus-visible:ring-4 ${descriptionError ? 'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20' : 'border-cream-deep focus-visible:border-navy focus-visible:ring-gold/45'} ${extracting ? 'opacity-75' : ''}`}
               />
               <div className="mt-2 h-1 overflow-hidden rounded-full bg-cream-deep" aria-hidden="true">
@@ -648,6 +681,14 @@ export function AssessmentPage() {
                     <AlertCircle className="size-4" aria-hidden="true" />
                   </span>
                   Write a few words about your business, or skip this.
+                </p>
+              )}
+              {extractionUnclear && (
+                <p id="describe-unclear" role="alert" className="mt-3 flex items-start gap-2 rounded-xl border border-cream-deep bg-cream px-3 py-2.5 text-sm text-navy">
+                  <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-white text-brand">
+                    <Info className="size-4" aria-hidden="true" />
+                  </span>
+                  We couldn't tell your business type or category from that. Add what you sell and who owns it, or skip.
                 </p>
               )}
               <div role="status">
@@ -757,7 +798,7 @@ export function AssessmentPage() {
                   }}
                 />
               )}
-              <Actions>{nextButton}</Actions>
+              <Actions sticky>{nextButton}</Actions>
             </form>
           </StepFrame>
         )
@@ -788,7 +829,7 @@ export function AssessmentPage() {
                   />
                 )),
               )}
-              <Actions>{nextButton}</Actions>
+              <Actions sticky>{nextButton}</Actions>
             </form>
           </StepFrame>
         )
@@ -821,7 +862,7 @@ export function AssessmentPage() {
                 }),
                 'sm:grid-cols-1',
               )}
-              <Actions>{nextButton}</Actions>
+              <Actions sticky>{nextButton}</Actions>
             </form>
           </StepFrame>
         )
