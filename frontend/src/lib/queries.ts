@@ -1,6 +1,7 @@
 import { useMutation, useMutationState, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/app/AuthProvider'
 import { computeDocumentsSummary } from '@/features/progress/documentHelpers'
+import { applyCompletedSteps } from '@/features/roadmap/startedChecklistHelpers'
 import { ApiError, apiFetch } from '@/lib/api'
 import type { components } from '@/lib/api-types'
 
@@ -155,6 +156,41 @@ export function useUpdateStepStatus(stepNumber: number) {
       })
       void queryClient.invalidateQueries({ queryKey: ['roadmap'] })
       void queryClient.invalidateQueries({ queryKey: ['roadmap-step', stepNumber] })
+      void queryClient.invalidateQueries({ queryKey: ['roadmap-documents'] })
+    },
+  })
+}
+
+export type MarkStepsDoneResult = { succeeded: number[]; failed: number[] }
+
+// Marks multiple steps done via the existing step status endpoint without touching documents (D17, D38).
+export function useMarkStepsDone() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (stepNumbers: number[]): Promise<MarkStepsDoneResult> => {
+      const unique = [...new Set(stepNumbers)].sort((a, b) => a - b)
+      const succeeded: number[] = []
+      const failed: number[] = []
+      for (const stepNumber of unique) {
+        try {
+          await apiFetch<void>(`/api/roadmap/steps/${stepNumber}/status`, {
+            method: 'PUT',
+            body: JSON.stringify({ completed: true }),
+          })
+          succeeded.push(stepNumber)
+        } catch {
+          failed.push(stepNumber)
+        }
+      }
+      return { succeeded, failed }
+    },
+    onSuccess: ({ succeeded }) => {
+      if (succeeded.length === 0) return
+      queryClient.setQueryData<RoadmapResponse | null>(['roadmap'], (roadmap) =>
+        roadmap ? applyCompletedSteps(roadmap, succeeded) : roadmap,
+      )
+      void queryClient.invalidateQueries({ queryKey: ['roadmap'] })
+      void queryClient.invalidateQueries({ queryKey: ['roadmap-step'] })
       void queryClient.invalidateQueries({ queryKey: ['roadmap-documents'] })
     },
   })
