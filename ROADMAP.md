@@ -1,3 +1,9 @@
+# AB#170: guest banner and photo button say what they mean (S7-UX-16)
+
+- [x] Banner fits (#24): the phone text "Don't lose this." shows in full at 360 px on the roadmap, a step and All documents.
+- [x] Photo needs Google, said up front (#30): guests see "Sign in to add photo" with a lock. Google users keep "Add photo". SSR tests cover both.
+- [ ] Review by Keisuke.
+
 # AB#169: Ask answers that are short, plain and clean (S7-UX-15)
 
 - [x] No Markdown symbols (#28): the Ask prompt asks for plain text, and `answerParts` in `assistant/chat.ts` drops any `**` and `#` marks that still arrive.

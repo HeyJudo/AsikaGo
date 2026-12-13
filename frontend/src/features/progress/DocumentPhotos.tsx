@@ -61,6 +61,7 @@ export function DocumentPhotos({ requirement, queryKey }: { requirement: Require
   const [viewing, setViewing] = useState<number | null>(null)
 
   const name = requirement.name
+  const isGuest = Boolean(user?.is_anonymous)
   const photos = (requirement.photos ?? []).filter((photo) => !deleted.includes(photo.id))
   const refresh = () => queryClient.invalidateQueries({ queryKey })
 
@@ -172,8 +173,12 @@ export function DocumentPhotos({ requirement, queryKey }: { requirement: Require
           aria-disabled={upload ? true : undefined}
           className="border-brand/40 text-brand hover:bg-brand/5 focus-visible:ring-brand inline-flex min-h-11 cursor-pointer items-center gap-2 self-start rounded-full border bg-white px-4 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none aria-disabled:cursor-wait aria-disabled:opacity-60"
         >
-          <Camera className="size-4.5" aria-hidden="true" />
-          {upload ? 'Uploading…' : 'Add photo'}
+          {isGuest ? (
+            <Lock className="size-4 shrink-0" aria-hidden="true" />
+          ) : (
+            <Camera className="size-4.5" aria-hidden="true" />
+          )}
+          {isGuest ? 'Sign in to add photo' : upload ? 'Uploading…' : 'Add photo'}
         </button>
       )}
       <input
