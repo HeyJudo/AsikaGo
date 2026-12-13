@@ -134,4 +134,52 @@ test('MyBusinessPage passes cached roadmap data to the panel', () => {
   assert.match(html, />33%<\/p>/)
   assert.match(html, /Next: Step 2 · Apply for a business permit with a long name/)
   assert.doesNotMatch(html, /Loading your progress/)
+  assert.match(html, /Registration Status<\/dt><dd[^>]*>In progress<\/dd>/)
+  assert.doesNotMatch(html, /Registration Status<\/dt><dd[^>]*>Planning<\/dd>/)
+})
+
+test('MyBusinessPage Registration Status reflects roadmap progress instead of stale Planning', () => {
+  function renderMyBusiness(
+    registrationStatus: 'Planning' | 'Started',
+    roadmapData: RoadmapResponse | null | undefined,
+  ) {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    client.setQueryData(['business-profile'], {
+      id: 'bp-1', businessName: 'Test Store', businessType: 'Sole Proprietorship', categoryId: 'cat-1', categoryName: 'Retail',
+      cityId: 'city-1', cityName: 'Pasig', registrationStatus, createdAt: '2026-10-28T00:00:00Z',
+    })
+    if (roadmapData !== undefined) client.setQueryData(['roadmap'], roadmapData)
+    return renderToStaticMarkup(createElement(QueryClientProvider, { client },
+      createElement(Auth, null, createElement(MemoryRouter, null, createElement(Page)))))
+  }
+
+  const allDoneRoadmap: RoadmapResponse = {
+    ...roadmap,
+    completedSteps: 3,
+    progressPercent: 100,
+    nextStepNumber: null,
+    steps: roadmap.steps.map((s) => ({ ...s, status: 'Completed' })),
+  }
+  const allDoneHtml = renderMyBusiness('Planning', allDoneRoadmap)
+  assert.match(allDoneHtml, /Registration Status<\/dt><dd[^>]*>All steps done<\/dd>/)
+  assert.doesNotMatch(allDoneHtml, /Registration Status<\/dt><dd[^>]*>Planning<\/dd>/)
+
+  const notStartedRoadmap: RoadmapResponse = {
+    ...roadmap,
+    completedSteps: 0,
+    progressPercent: 0,
+    nextStepNumber: 1,
+    steps: roadmap.steps.map((s) => ({ ...s, status: 'NotStarted', preparedCount: 0 })),
+  }
+  assert.match(renderMyBusiness('Planning', notStartedRoadmap), /Registration Status<\/dt><dd[^>]*>Not started<\/dd>/)
+  assert.match(renderMyBusiness('Started', notStartedRoadmap), /Registration Status<\/dt><dd[^>]*>In progress<\/dd>/)
+
+  const docCheckedRoadmap: RoadmapResponse = {
+    ...notStartedRoadmap,
+    steps: notStartedRoadmap.steps.map((s, i) => (i === 0 ? { ...s, status: 'InProgress', preparedCount: 1 } : s)),
+  }
+  assert.match(renderMyBusiness('Planning', docCheckedRoadmap), /Registration Status<\/dt><dd[^>]*>In progress<\/dd>/)
+
+  // While roadmap is loading, do not flash stale Planning
+  assert.match(renderMyBusiness('Planning', undefined), /Registration Status<\/dt><dd[^>]*>—<\/dd>/)
 })

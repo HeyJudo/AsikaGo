@@ -18,7 +18,12 @@ import { StatusIcon, type StatusIconHandle } from '@/components/StatusIcon'
 import { FullPageError, FullPageLoader } from '@/components/PageStates'
 import { DocumentFold, DocumentRow, SharedSource } from '@/features/progress/DocumentRow'
 import { DocumentPhotos } from '@/features/progress/DocumentPhotos'
-import { formatCheckedDate, getSharedSource, partitionDocuments } from '@/features/progress/documentHelpers'
+import {
+  computeStepDocumentCounts,
+  formatCheckedDate,
+  getSharedSource,
+  partitionDocuments,
+} from '@/features/progress/documentHelpers'
 import { isLastStep, StepCelebration } from '@/features/roadmap/StepCelebration'
 import { StepNotFound } from '@/features/roadmap/StepNotFound'
 import { WhereToGo } from '@/features/roadmap/WhereToGo'
@@ -100,7 +105,7 @@ function StepDetailContent({ number }: { number: number }) {
   }
 
   const done = step.status === 'Completed'
-  const preparedCount = step.requirements.filter((req) => req.isPrepared).length
+  const docCounts = computeStepDocumentCounts(step.requirements)
   const sharedSource = getSharedSource(step.requirements)
   const { standard: standardRequirements, someBusinesses: someBusinessesRequirements } =
     partitionDocuments(step.requirements)
@@ -133,7 +138,7 @@ function StepDetailContent({ number }: { number: number }) {
             {step.status === 'InProgress' && (
               <span className="bg-brand/10 text-brand inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold">
                 <span className="border-brand size-2 rounded-full border-2 border-r-transparent" aria-hidden="true" />
-                In progress · {preparedCount} of {step.requirements.length} ready
+                In progress · {docCounts.ready} of {docCounts.total} ready
               </span>
             )}
           </div>
@@ -232,20 +237,26 @@ function StepDetailContent({ number }: { number: number }) {
             <ClipboardList className="text-brand size-5" />
             What to bring
             <span className="text-brand ml-auto whitespace-nowrap text-sm font-medium">
-              {preparedCount} of {step.requirements.length} ready
+              {docCounts.ready} of {docCounts.total} ready
             </span>
           </h2>
           {step.requirements.length > 0 && (
             <ProgressBar
-              percent={(preparedCount / step.requirements.length) * 100}
+              percent={docCounts.total === 0 ? 0 : (docCounts.ready / docCounts.total) * 100}
               className="mb-3 h-2.5"
               role="progressbar"
               aria-label="Documents ready"
               aria-valuemin={0}
-              aria-valuemax={step.requirements.length}
-              aria-valuenow={preparedCount}
-              aria-valuetext={`${preparedCount} of ${step.requirements.length} documents ready`}
+              aria-valuemax={docCounts.total}
+              aria-valuenow={docCounts.ready}
+              aria-valuetext={`${docCounts.ready} of ${docCounts.total} documents ready`}
             />
+          )}
+          {docCounts.uncheckedSomeBusinesses > 0 && (
+            <p className="text-muted-foreground -mt-1 mb-3 flex items-center gap-1.5 text-xs font-medium">
+              <StatusIcon kind="mayNotApply" className="text-brand size-3.5 shrink-0" />
+              <span>+{docCounts.uncheckedSomeBusinesses} only for some businesses</span>
+            </p>
           )}
           {sharedSource && <SharedSource source={sharedSource} className="mb-3" />}
           {step.requirements.length === 0 && (

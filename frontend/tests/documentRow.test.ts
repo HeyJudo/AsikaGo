@@ -177,6 +177,54 @@ test('StepDetailPage shows shared source once under What to bring and folds some
   assert.match(html, /aria-expanded="false"[^>]*>[\s\S]*Only for some businesses \(2\)/)
   assert.doesNotMatch(html, /BAI registration/)
   assert.doesNotMatch(html, /DOT accreditation/)
+
+  // D28: Step detail excludes unchecked some-businesses docs from the ready/total count
+  assert.match(html, /0 of 1 ready/)
+  assert.match(html, /aria-valuemax="1" aria-valuenow="0" aria-valuetext="0 of 1 documents ready"/)
+  assert.match(html, /\+2 only for some businesses/)
+})
+
+test('StepDetailPage counts checked some-businesses docs in ready, total, and In progress pill per D28', () => {
+  const step: StepDetail = {
+    number: 5,
+    totalSteps: 8,
+    stepId: 'step-5',
+    name: 'Mayor Permit',
+    agency: 'Pasig BPLD',
+    description: 'Apply at BPLD.',
+    actions: ['Submit papers'],
+    conditionNote: null,
+    previousNumber: 4,
+    nextNumber: 6,
+    status: 'InProgress',
+    completedAt: null,
+    offices: [],
+    requirements: [
+      makeReq({ id: 'std-1', name: 'Barangay clearance', isPrepared: false }),
+      makeReq({ id: 'lob-1', name: 'If your business is a pet shop: BAI registration', isPrepared: true }),
+      makeReq({ id: 'lob-2', name: 'If your business is a travel agency: DOT accreditation', isPrepared: false }),
+    ],
+  }
+
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  client.setQueryData(['roadmap-step', 5], step)
+
+  const html = renderToStaticMarkup(
+    createElement(QueryClientProvider, { client },
+      createElement(Auth, null,
+        createElement(MemoryRouter, { initialEntries: ['/roadmap/steps/5'] },
+          createElement(Routes, null,
+            createElement(Route, { path: '/roadmap/steps/:number', element: createElement(StepPage) }),
+          ),
+        ),
+      ),
+    ),
+  )
+
+  assert.match(html, /In progress · 1 of 2 ready/)
+  assert.match(html, /What to bring[\s\S]*1 of 2 ready/)
+  assert.match(html, /aria-valuemax="2" aria-valuenow="1" aria-valuetext="1 of 2 documents ready"/)
+  assert.match(html, /\+1 only for some businesses/)
 })
 
 test('StepDetailPage shows per-row source info buttons when documents have different sources', () => {

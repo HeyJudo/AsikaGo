@@ -359,6 +359,49 @@ test('a roadmap with no documents shows the empty state', () => {
   assert.doesNotMatch(html, /role="progressbar"/)
 })
 
+test('a roadmap with only unchecked some-businesses docs still renders DocumentsView instead of empty state', () => {
+  const html = renderPage({
+    totalCount: 0,
+    preparedCount: 0,
+    steps: [
+      {
+        number: 1,
+        name: 'Special Permit',
+        status: 'NotStarted',
+        requirements: [req('lob-1', false, null, 'If your business is a pet shop: BAI registration')],
+      },
+    ],
+  })
+  assert.doesNotMatch(html, /Nothing to bring yet\./)
+  assert.match(html, /0 of 0 ready/)
+  assert.match(html, /\+1 only for some businesses/)
+})
+
+test('setPrepared updates both preparedCount and totalCount per D28 when toggling a some-businesses doc', () => {
+  const conditionalDocs: Documents = {
+    totalCount: 1,
+    preparedCount: 0,
+    steps: [
+      {
+        number: 5,
+        name: 'Business Application',
+        status: 'NotStarted',
+        requirements: [
+          req('std-1', false, null, 'Valid government ID'),
+          req('lob-1', false, null, 'If your business is a pet shop: BAI registration'),
+        ],
+      },
+    ],
+  }
+  const checked = setPrepared(conditionalDocs, 'lob-1', true)
+  assert.equal(checked.preparedCount, 1)
+  assert.equal(checked.totalCount, 2)
+
+  const unchecked = setPrepared(checked, 'lob-1', false)
+  assert.equal(unchecked.preparedCount, 0)
+  assert.equal(unchecked.totalCount, 1)
+})
+
 test('no business profile sends the user to the questions', () => {
   const html = renderPage(null)
   assert.match(html, /Answer a few questions first/)

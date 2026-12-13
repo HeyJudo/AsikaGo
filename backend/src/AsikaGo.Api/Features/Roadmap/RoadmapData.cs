@@ -60,6 +60,32 @@ internal static class RoadmapData
     internal static RoadmapStepStatus StepStatus(RoadmapProgress progress, int preparedCount) =>
         progress.Status != RoadmapStepStatus.Completed && preparedCount > 0 ? RoadmapStepStatus.InProgress : progress.Status;
 
+    // D15 / D28: "If your business..." items count toward total only when checked; ready counts all checked items.
+    internal static bool IsSomeBusinessesRequirement(string name) =>
+        name.StartsWith("If your business", StringComparison.Ordinal);
+
+    internal static (int Ready, int Total) CountDocuments(IEnumerable<(string Name, bool IsPrepared)> requirements)
+    {
+        int standardTotal = 0;
+        int standardReady = 0;
+        int checkedSomeBusinesses = 0;
+
+        foreach (var (name, isPrepared) in requirements)
+        {
+            if (IsSomeBusinessesRequirement(name))
+            {
+                if (isPrepared) checkedSomeBusinesses++;
+            }
+            else
+            {
+                standardTotal++;
+                if (isPrepared) standardReady++;
+            }
+        }
+
+        return (standardReady + checkedSomeBusinesses, standardTotal + checkedSomeBusinesses);
+    }
+
     private static Task<UserRoadmap?> FindRoadmap(AppDbContext db, Guid businessId, CancellationToken ct) =>
         db.UserRoadmaps.AsNoTracking().FirstOrDefaultAsync(r => r.BusinessId == businessId, ct);
 
