@@ -1,3 +1,10 @@
+# AB#169: Ask answers that are short, plain and clean (S7-UX-15)
+
+- [x] No Markdown symbols (#28): the Ask prompt asks for plain text, and `answerParts` in `assistant/chat.ts` drops any `**` and `#` marks that still arrive.
+- [x] Short and plain (#28): answer first, at most 5 short items, about 600 characters except total cost or time, terms explained once. Checked live against OpenAI through the local API with 5 guest questions (Filipino and English): no `**` in any raw answer, 291-330 characters, cost answer 1,960.
+- [x] Tappable contacts (#29): emails, https links and Philippine phone numbers become links. Unit tests cover what is and is not linked.
+- [ ] Review, then repeat the guest questions on production after deploy.
+
 # AB#167: onboarding that fits a phone (S7-UX-13)
 
 - [x] Sign-in copy (#18): the panel and the guest note both say guest answers stay in this browser only.

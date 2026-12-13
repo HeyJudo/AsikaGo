@@ -53,6 +53,10 @@ public class RegistrationGuidanceTests
         Assert.Contains("Official form PDF", instructions);
         Assert.Contains("Cite its BIR regulation", instructions);
         Assert.Contains("subtotal", instructions);
+        // S7-UX-15: plain, short answers without Markdown symbols, with room for the cost breakdown.
+        Assert.Contains("No Markdown", instructions);
+        Assert.Contains("first one or two sentences", instructions);
+        Assert.Contains("600 characters", instructions);
         var context = input[1].GetProperty("content").GetString()!;
         foreach (var (number, download) in new[] { (5, downloads[0]), (10, downloads[1]) })
         {

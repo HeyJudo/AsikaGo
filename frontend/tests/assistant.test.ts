@@ -120,3 +120,22 @@ test('friendly failures give the agreed recovery actions without exposing server
   assert.match(chatError(0, true).title, /stopped before it finished/)
   assert.equal(chatError(400).action, undefined)
 })
+
+// S7-UX-15 (#28, #29): answers show no Markdown symbols, and contacts are tappable.
+test('answer text loses ** and # markers but keeps the words', async () => {
+  const { answerParts } = await import('../src/features/assistant/chat.ts')
+  const text = (s: string) => answerParts(s).map((p) => p.text).join('')
+  assert.equal(text('Bayad: **₱530** sa **DTI BNRS**.'), 'Bayad: ₱530 sa DTI BNRS.')
+  assert.equal(text('## Step 1\n- Dalhin ang ID'), 'Step 1\n- Dalhin ang ID')
+  assert.equal(text('Total **₱2,0'), 'Total ₱2,0')
+})
+
+test('emails, https links and Philippine phone numbers become links; nothing else does', async () => {
+  const { answerParts } = await import('../src/features/assistant/chat.ts')
+  const links = (s: string) => answerParts(s).filter((p) => p.href).map((p) => [p.text, p.href])
+  assert.deepEqual(links('Email **bnrshelpdesk@dtiphmail.dti.gov.ph**.'), [['bnrshelpdesk@dtiphmail.dti.gov.ph', 'mailto:bnrshelpdesk@dtiphmail.dti.gov.ph']])
+  assert.deepEqual(links('Form: https://bir.gov.ph/forms/1901.pdf.'), [['https://bir.gov.ph/forms/1901.pdf', 'https://bir.gov.ph/forms/1901.pdf']])
+  assert.deepEqual(links('Call (02) 8643-1111 local 1851 or 0917-845-7104.'), [['(02) 8643-1111', 'tel:0286431111'], ['0917-845-7104', 'tel:09178457104']])
+  assert.deepEqual(links('Tumawag sa +63 960 340 2260.'), [['+63 960 340 2260', 'tel:+639603402260']])
+  assert.deepEqual(links('Checked 2026-12-13. Fee ₱2,030 for 0 of 10 steps. http://example.com javascript:alert(1)'), [])
+})
