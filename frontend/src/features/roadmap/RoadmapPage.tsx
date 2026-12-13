@@ -1,5 +1,6 @@
-import { createElement, useMemo } from 'react'
+import { createElement, useMemo, useState } from 'react'
 import { Link } from 'react-router'
+import { AnimatePresence } from 'motion/react'
 import { ArrowRight, Check, ChevronRight, ClipboardList, Flag, Info, PartyPopper } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ProgressBar } from '@/components/Motion'
@@ -8,6 +9,12 @@ import { GuestBanner } from '@/features/auth/GuestBanner'
 import { Centered, FullPageError, FullPageLoader } from '@/components/PageStates'
 import { type RoadmapResponse, useRoadmap } from '@/lib/queries'
 import { RoadmapVisualizer } from '@/features/roadmap/RoadmapVisualizer'
+import { StartedChecklist } from '@/features/roadmap/StartedChecklist'
+import {
+  dismissStartedChecklist,
+  isStartedChecklistDismissed,
+  shouldShowStartedChecklist,
+} from '@/features/roadmap/startedChecklistHelpers'
 import { stepIcon, useStepIconTrigger } from '@/features/roadmap/stepIcons'
 import { AskChat } from '@/features/assistant/AskChat'
 
@@ -155,6 +162,8 @@ function RoadmapStepItem({
 
 export function RoadmapPage() {
   const { data: roadmap, isLoading, isError, refetch } = useRoadmap()
+  const [dismissedRoadmaps, setDismissedRoadmaps] = useState<Set<string>>(() => new Set())
+  const [retryChecklistRoadmapId, setRetryChecklistRoadmapId] = useState<string | null>(null)
 
   const visualizerSteps = useMemo(() => {
     if (!roadmap?.steps) return []
@@ -184,6 +193,23 @@ export function RoadmapPage() {
     return <NoProfileState />
   }
 
+  const checklistDismissed =
+    dismissedRoadmaps.has(roadmap.roadmapId) || isStartedChecklistDismissed(roadmap.roadmapId)
+  const showStartedChecklist =
+    !checklistDismissed &&
+    (shouldShowStartedChecklist(roadmap, false) || retryChecklistRoadmapId === roadmap.roadmapId)
+
+  function hideChecklist() {
+    if (!roadmap) return
+    dismissStartedChecklist(roadmap.roadmapId)
+    setRetryChecklistRoadmapId(null)
+    setDismissedRoadmaps((prev) => {
+      const next = new Set(prev)
+      next.add(roadmap.roadmapId)
+      return next
+    })
+  }
+
   return (
     <AskChat className="bg-cream min-h-[calc(100svh-4rem)] px-6 py-8 md:px-8 md:py-12">
       <div className="mx-auto flex max-w-3xl flex-col gap-6">
@@ -200,13 +226,25 @@ export function RoadmapPage() {
           <p className="text-muted-foreground mt-2 text-base md:text-lg">
             Up to {roadmap.steps.length} steps to register your {roadmap.categoryName} business in {roadmap.cityName} City.
           </p>
-          {roadmap.registrationStatus === 'Started' && (
+          {roadmap.registrationStatus === 'Started' && !showStartedChecklist && roadmap.nextStepNumber != null && (
             <div className="bg-gold/15 text-navy mt-3 flex items-start gap-2 rounded-lg px-3 py-2 text-sm">
               <Info className="text-brand mt-0.5 size-4.5 shrink-0" aria-hidden="true" />
               <p>Already done some steps? Open a step and mark it as done.</p>
             </div>
           )}
         </div>
+
+        <AnimatePresence initial={false}>
+          {showStartedChecklist && (
+            <StartedChecklist
+              key={roadmap.roadmapId}
+              steps={roadmap.steps}
+              onComplete={hideChecklist}
+              onSkip={hideChecklist}
+              onPartialError={() => setRetryChecklistRoadmapId(roadmap.roadmapId)}
+            />
+          )}
+        </AnimatePresence>
 
         {/* Progress card */}
         <section
