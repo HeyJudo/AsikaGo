@@ -1,6 +1,6 @@
 import { useEffect, useId, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { AlertCircle, Check, ChevronDown, Download, ExternalLink, Info, Tag } from 'lucide-react'
+import { AlertCircle, Check, ChevronDown, Download, ExternalLink, Info } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -102,12 +102,6 @@ export function DocumentRow({
             {requirement.description && (
               <span className="text-muted-foreground mt-0.5 block text-sm leading-normal break-words">
                 {requirement.description}
-              </span>
-            )}
-            {requirement.appliesTo && (
-              <span className="bg-brand/10 text-brand mt-1.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold">
-                <Tag className="size-3" aria-hidden="true" />
-                For {requirement.appliesTo} businesses
               </span>
             )}
           </span>

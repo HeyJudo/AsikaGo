@@ -45,6 +45,7 @@ test('DocumentRow renders checkbox, name, optional description, and children slo
         requirement: makeReq({
           id: 'r1',
           name: 'Insurance policy (CGL)',
+          appliesTo: 'Retail',
           description: 'Comprehensive general liability, from your insurer',
           source: sourceA,
         }),
@@ -59,6 +60,7 @@ test('DocumentRow renders checkbox, name, optional description, and children slo
   assert.match(withDesc, /Comprehensive general liability, from your insurer/)
   assert.match(withDesc, /Source for Insurance policy \(CGL\)/)
   assert.match(withDesc, /Photo slot/)
+  assert.doesNotMatch(withDesc, /For Retail businesses/)
   assert.doesNotMatch(withDesc, /line-through/)
 
   const withoutDesc = renderToStaticMarkup(
@@ -145,7 +147,7 @@ test('StepDetailPage shows shared source once under What to bring and folds some
     completedAt: null,
     offices: [],
     requirements: [
-      makeReq({ id: 'std-1', name: 'Barangay clearance', description: 'Original copy', source: sourceA }),
+      makeReq({ id: 'std-1', name: 'Barangay clearance', description: 'Original copy', appliesTo: 'Retail', source: sourceA }),
       makeReq({ id: 'lob-1', name: 'If your business is a pet shop: BAI registration', source: sourceA }),
       makeReq({ id: 'lob-2', name: 'If your business is a travel agency: DOT accreditation', source: sourceA }),
     ],
@@ -170,6 +172,7 @@ test('StepDetailPage shows shared source once under What to bring and folds some
   assert.equal((html.match(/href="https:\/\/dti\.gov\.ph\/guide"/g) ?? []).length, 1)
   assert.match(html, /What to bring[\s\S]*DTI Pasig Guide[\s\S]*checked Oct 1, 2026[\s\S]*Barangay clearance/)
   assert.doesNotMatch(html, /Source for Barangay clearance/)
+  assert.doesNotMatch(html, /Some items only apply to certain businesses|For Retail businesses/)
 
   // Standard doc is visible; some-businesses docs are inside the closed fold
   assert.match(html, /Barangay clearance/)

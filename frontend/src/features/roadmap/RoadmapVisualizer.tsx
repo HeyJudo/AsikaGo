@@ -38,17 +38,18 @@ export function RoadmapVisualizer({ steps, nextStepNumber }: { steps: Step[]; ne
 
   const progress = useMotionValue(0)
   const pinX = useTransform(progress, (f) => route.at(f)[0])
-  const pinY = useTransform(progress, (f) => route.at(f)[1])
+  const target = nextStepNumber == null ? 1 : route.fractions[nextStepNumber] ?? 1
+  const pinY = useTransform(progress, (f) => {
+    // Lift the tip just above the 17-unit stop as the pin parks. Keep the full drive to Biz on the road.
+    const lift = target === 1 ? 0 : 19 * Math.max(0, 1 - Math.abs(target - f) / 0.02)
+    return route.at(f)[1] - lift
+  })
 
   useEffect(() => {
     if (reduced) return
     progress.set(0)
     userScrolled.current = false
     scroller.current?.scrollTo({ left: 0 })
-    // Park the pin at the next step's stop. When all steps are done, drive to Biz as before.
-    const target = nextStepNumber != null
-      ? route.fractions[nextStepNumber] ?? 1
-      : 1
     const controls = animate(progress, target, {
       delay: DRIVE_DELAY,
       duration: DRIVE,
@@ -56,7 +57,7 @@ export function RoadmapVisualizer({ steps, nextStepNumber }: { steps: Step[]; ne
       onComplete: () => { if (nextStepNumber == null) setArrived(true) },
     })
     return () => controls.stop()
-  }, [run, reduced, progress, nextStepNumber, route.fractions])
+  }, [run, reduced, progress, nextStepNumber, target])
 
   // The swipe hint shows only when the road is actually wider than its box.
   useEffect(() => {

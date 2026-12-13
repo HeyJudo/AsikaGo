@@ -1,6 +1,6 @@
 import { Link, Navigate } from 'react-router'
 import { motion, type Variants } from 'motion/react'
-import { AlertCircle, ArrowRight, MapIcon, PenLine, Store } from 'lucide-react'
+import { AlertCircle, ArrowRight, MapIcon, PenLine } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -106,22 +106,11 @@ export function MyBusinessPage() {
           <motion.div variants={item} className="md:col-span-2">
             <Card className="h-full">
               <CardContent className="flex flex-col gap-6">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="min-w-0">
-                    <p className="text-brand text-xs font-semibold tracking-widest uppercase">Business Profile · Pasig City</p>
-                    {data.businessName ? (
-                      <h2 className="text-navy mt-1 text-2xl font-bold break-words">{data.businessName}</h2>
-                    ) : (
-                      <h2 className="text-muted-foreground mt-1 text-2xl font-bold italic">Unnamed business</h2>
-                    )}
-                  </div>
-                  <div
-                    aria-hidden="true"
-                    className="border-gold text-muted-foreground flex size-20 shrink-0 flex-col items-center justify-center gap-1 rounded-full border-2 border-dashed text-[10px] font-medium"
-                  >
-                    <Store className="text-gold size-6" />
-                    Business logo
-                  </div>
+                <div className="min-w-0">
+                  <p className="text-brand text-xs font-semibold tracking-widest uppercase">Business Profile · Pasig City</p>
+                  <h2 className="text-navy mt-1 text-2xl font-bold break-words">
+                    {data.businessName || `Your ${data.categoryName.toLowerCase()} business`}
+                  </h2>
                 </div>
                 <dl className="grid gap-5 sm:grid-cols-2">
                   <Field label="Business Type">{data.businessType}</Field>

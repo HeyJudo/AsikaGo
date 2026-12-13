@@ -1,3 +1,13 @@
+# Guest roadmap and document fixes (S7-UX-17)
+
+- [x] All documents (#31) shows completed step names on up to two lines with counts aligned to the first line. All ten retail steps fit at 360 px.
+- [x] Completion (#33) explains that document checkmarks are for preparation and do not affect registration.
+- [x] Route map (#35) lifts the parked pin above the stop number. The drive to Biz still ends on the road.
+- [x] My Business (#39) uses the category when the name is blank and omits the empty logo.
+- [x] Requirements (#42) keep specific conditions and drop the redundant category badge and explainer. The API still returns `appliesTo`.
+- [x] Checked the guest flow at 360 and 1280 px.
+- [ ] Review.
+
 # AB#170: guest banner and photo button say what they mean (S7-UX-16)
 
 - [x] Banner fits (#24): the phone text "Don't lose this." shows in full at 360 px on the roadmap, a step and All documents.
