@@ -279,7 +279,12 @@ export function RoadmapPage() {
               <span className="bg-gold grid size-10 shrink-0 place-items-center rounded-full">
                 <PartyPopper className="text-navy size-5" aria-hidden="true" />
               </span>
-              You're done. Every step is marked as done.
+              <div>
+                <p>You're done. Every step is marked as done.</p>
+                <p className="text-muted-foreground mt-1 text-sm font-normal">
+                  Document checkmarks are only for preparing. They don't affect your registration.
+                </p>
+              </div>
             </div>
           )}
           <Link

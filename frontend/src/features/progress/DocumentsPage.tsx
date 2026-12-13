@@ -290,17 +290,17 @@ function DoneStepRow({ step }: { step: DocumentStep }) {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((current) => !current)}
-        className="hover:bg-navy/5 focus-visible:ring-brand -mx-2 flex min-h-11 w-[calc(100%+1rem)] cursor-pointer items-center gap-2.5 rounded-xl px-2 py-2.5 text-left transition-[transform,background-color] duration-100 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.99] motion-reduce:transition-none motion-reduce:active:scale-100"
+        className="hover:bg-navy/5 focus-visible:ring-brand -mx-2 flex min-h-11 w-[calc(100%+1rem)] cursor-pointer items-center gap-1.5 sm:gap-2.5 rounded-xl px-2 py-2.5 text-left transition-[transform,background-color] duration-100 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.99] motion-reduce:transition-none motion-reduce:active:scale-100"
       >
         <span className="sr-only">
           Step {num}, {step.name}, done, {ready} of {total} ready
         </span>
         <StatusIcon kind="done" className="text-brand size-4 shrink-0" />
-        <span className="text-navy min-w-0 flex-1 truncate text-sm font-medium" aria-hidden="true">
+        <span className="text-navy line-clamp-2 min-w-0 flex-1 text-sm font-medium" aria-hidden="true">
           Step {num} {step.name}
         </span>
         <span
-          className="text-muted-foreground shrink-0 text-xs font-medium whitespace-nowrap tabular-nums"
+          className="text-muted-foreground shrink-0 self-start text-xs leading-5 font-medium whitespace-nowrap tabular-nums"
           aria-hidden="true"
         >
           {ready} of {total}
