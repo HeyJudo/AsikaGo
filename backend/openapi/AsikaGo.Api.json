@@ -536,6 +536,69 @@
         }
       }
     },
+    "/api/roadmap/requirements/{requirementId}/not-applicable": {
+      "put": {
+        "tags": [
+          "RoadmapEndpoints"
+        ],
+        "parameters": [
+          {
+            "name": "requirementId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateNotApplicableRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/roadmap/documents": {
       "get": {
         "tags": [
@@ -1355,6 +1418,15 @@
             "items": {
               "$ref": "#/components/schemas/PhotoResponse"
             }
+          },
+          "mayNotApply": {
+            "type": "boolean"
+          },
+          "notApplicableReason": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -1655,6 +1727,20 @@
         "properties": {
           "text": {
             "type": "string"
+          }
+        }
+      },
+      "UpdateNotApplicableRequest": {
+        "required": [
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

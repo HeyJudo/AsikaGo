@@ -27,6 +27,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     private static readonly Guid RetailId = new("22222222-2222-2222-2222-222222222202");
     private static readonly Guid ServicesId = new("22222222-2222-2222-2222-222222222203");
 
+    public const int NotApplicableReasonMaxLength = 200;
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<DocumentPhoto>(e =>
@@ -108,6 +110,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         modelBuilder.Entity<RequirementProgress>(e =>
         {
             e.HasKey(p => new { p.RoadmapId, p.RequirementId });
+            e.Property(p => p.NotApplicableReason).HasMaxLength(NotApplicableReasonMaxLength);
             e.HasOne(p => p.Roadmap).WithMany().HasForeignKey(p => p.RoadmapId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(p => p.Requirement).WithMany().HasForeignKey(p => p.RequirementId).OnDelete(DeleteBehavior.Restrict);
         });

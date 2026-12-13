@@ -60,7 +60,7 @@ public class RoadmapTests : IClassFixture<CustomWebApplicationFactory>
         db.Requirements.AddRange(
             new Requirement { Id = ValidIdReq, StepId = BarangayId, Name = "Valid ID", Description = "Any government ID.", SourceId = SourceId },
             new Requirement { Id = SanitaryReq, StepId = BarangayId, Name = "Sanitary permit" },
-            new Requirement { Id = RetailReq, StepId = BarangayId, Name = "Retail permit" },
+            new Requirement { Id = RetailReq, StepId = BarangayId, Name = "Retail permit", MayNotApply = true },
             new Requirement { Id = PartnershipDeedReq, StepId = PartnershipId, Name = "Partnership deed" },
             new Requirement { Id = TravelAgencyReq, StepId = BarangayId, Name = "If your business is a travel agency: DOT accreditation" });
         db.RoadmapRules.AddRange(
@@ -877,5 +877,112 @@ public class RoadmapTests : IClassFixture<CustomWebApplicationFactory>
         Assert.Equal(0, roadmapFood.Steps.Single(s => s.Number == 2).PreparedCount);
         Assert.Equal(2, docsFood.TotalCount);
         Assert.Equal(0, docsFood.PreparedCount);
+    }
+
+    // D35: a conditional document can be marked as not applying, with a reason. It then leaves every count.
+    private async Task<(HttpClient Client, Guid User)> RetailUser()
+    {
+        var user = Guid.NewGuid();
+        var client = Client(user);
+        await PutProfile(client, "Home Store", "Sole Proprietorship", RetailId, "Planning");
+        return (client, user);
+    }
+
+    private static Task<HttpResponseMessage> PutNotApplicable(HttpClient client, Guid requirementId, string? reason) =>
+        client.PutAsJsonAsync($"/api/roadmap/requirements/{requirementId}/not-applicable", new { reason });
+
+    private async Task<(int StepTotal, int DocumentsTotal, RequirementResponse Retail)> Counts(HttpClient client)
+    {
+        var roadmap = await Read<RoadmapResponse>(await client.GetAsync("/api/roadmap"));
+        var docs = await Read<DocumentsResponse>(await client.GetAsync("/api/roadmap/documents"));
+        var step = await Read<StepDetailResponse>(await client.GetAsync("/api/roadmap/steps/2"));
+        var fromDocs = docs.Steps[1].Requirements.Single(r => r.Id == RetailReq);
+        var fromStep = step.Requirements.Single(r => r.Id == RetailReq);
+        Assert.Equal((fromStep.MayNotApply, fromStep.NotApplicableReason), (fromDocs.MayNotApply, fromDocs.NotApplicableReason));
+        return (roadmap.Steps[1].RequirementCount, docs.TotalCount, step.Requirements.Single(r => r.Id == RetailReq));
+    }
+
+    [Fact]
+    public async Task NotApplicable_ConditionalDocument_LeavesEveryCount_UntilCleared()
+    {
+        var (client, _) = await RetailUser();
+        using var _c = client;
+
+        var before = await Counts(client);
+        Assert.Equal((2, 2), (before.StepTotal, before.DocumentsTotal));
+        Assert.True(before.Retail.MayNotApply);
+        Assert.Null(before.Retail.NotApplicableReason);
+
+        Assert.Equal(HttpStatusCode.NoContent, (await PutNotApplicable(client, RetailReq, "  I only sell online.  ")).StatusCode);
+        var skipped = await Counts(client);
+        Assert.Equal((1, 1), (skipped.StepTotal, skipped.DocumentsTotal));
+        Assert.Equal("I only sell online.", skipped.Retail.NotApplicableReason);
+
+        Assert.Equal(HttpStatusCode.NoContent, (await PutNotApplicable(client, RetailReq, null)).StatusCode);
+        var restored = await Counts(client);
+        Assert.Equal((2, 2), (restored.StepTotal, restored.DocumentsTotal));
+        Assert.Null(restored.Retail.NotApplicableReason);
+    }
+
+    [Fact]
+    public async Task NotApplicable_CheckedDocument_IsUnchecked_AndCheckingAgainMeansItApplies()
+    {
+        var (client, user) = await RetailUser();
+        using var _c = client;
+        await client.PutAsJsonAsync($"/api/roadmap/requirements/{RetailReq}", new { isPrepared = true });
+
+        await PutNotApplicable(client, RetailReq, "Not needed for my store.");
+        var row = SavedRequirementProgress(user, RetailReq).Single();
+        Assert.Equal((false, "Not needed for my store."), (row.IsPrepared, row.NotApplicableReason));
+        Assert.Equal(0, (await Read<RoadmapResponse>(await client.GetAsync("/api/roadmap"))).Steps[1].PreparedCount);
+
+        await client.PutAsJsonAsync($"/api/roadmap/requirements/{RetailReq}", new { isPrepared = true });
+        row = SavedRequirementProgress(user, RetailReq).Single();
+        Assert.Equal((true, (string?)null), (row.IsPrepared, row.NotApplicableReason));
+        var counts = await Counts(client);
+        Assert.Equal((2, 2), (counts.StepTotal, counts.DocumentsTotal));
+    }
+
+    [Fact]
+    public async Task NotApplicable_DocumentThatAlwaysApplies_ReturnsValidationProblem()
+    {
+        var (client, user) = await RetailUser();
+        using var _c = client;
+
+        var response = await PutNotApplicable(client, ValidIdReq, "I have no ID.");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("always applies", await response.Content.ReadAsStringAsync());
+        Assert.Empty(SavedRequirementProgress(user, ValidIdReq));
+    }
+
+    [Theory]
+    [InlineData("   ")]
+    [InlineData("")]
+    public async Task NotApplicable_BlankReason_ReturnsValidationProblem(string reason)
+    {
+        var (client, _) = await RetailUser();
+        using var _c = client;
+        var response = await PutNotApplicable(client, RetailReq, reason);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("reason", await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task NotApplicable_ReasonOver200Characters_ReturnsValidationProblem()
+    {
+        var (client, _) = await RetailUser();
+        using var _c = client;
+        Assert.Equal(HttpStatusCode.NoContent, (await PutNotApplicable(client, RetailReq, new string('a', 200))).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await PutNotApplicable(client, RetailReq, new string('a', 201))).StatusCode);
+    }
+
+    [Fact]
+    public async Task NotApplicable_DocumentNotInRoadmap_Returns404()
+    {
+        using var client = Client(await UserWithProfile()); // Food: no Retail permit
+        var response = await PutNotApplicable(client, RetailReq, "Not mine.");
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
     }
 }

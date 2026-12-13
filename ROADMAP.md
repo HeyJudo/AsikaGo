@@ -64,5 +64,6 @@ The working system diagram is `graphify-out/krystelle-backend.mmd`, ignored by G
 - [x] Home store barangay papers (#6): Barangay San Antonio's building, insurance and fee items become "If your business is in Barangay San Antonio" examples. No new onboarding question.
 - [x] Research recorded in `docs/research/requirements-pasig.md` with status per fact.
 - [x] Migration SQL tested, and the whole migration chain applied up and down on a throwaway local PostgreSQL 18 (not the dev database).
-- [ ] Doesn't apply (#2, stretch, D35).
+- [x] Doesn't apply (#2, stretch, D35): `may_not_apply` on 24 conditional rows, a reason per roadmap, `PUT /api/roadmap/requirements/{id}/not-applicable`. Counts recalculate on the roadmap, the step and All documents. Checked in a browser at 360 px and 1280 px against the throwaway database. Migration `AddRequirementNotApplicable`.
+- [ ] Ask assistant reads "Doesn't apply" reasons (later; `RoadmapPromptContext.cs` belongs to another ticket).
 - [ ] PR review.

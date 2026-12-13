@@ -20,7 +20,7 @@ import {
 import { NoProfileState } from '@/features/roadmap/RoadmapPage'
 import { GuestBanner } from '@/features/auth/GuestBanner'
 import { CONTENT_FADE, SMOOTH_SPRING } from '@/lib/motion'
-import { type Documents, type Requirement, useDocuments, useSetRequirementPrepared } from '@/lib/queries'
+import { type Documents, type Requirement, useDocuments, useSetNotApplicable, useSetRequirementPrepared } from '@/lib/queries'
 
 type DocumentStep = Documents['steps'][number]
 
@@ -59,6 +59,7 @@ function DocumentsPageRow({
   onBeforeToggle?: (req: Requirement) => void
 }) {
   const { mutate, isError } = useSetRequirementPrepared(req.id)
+  const notApplicable = useSetNotApplicable(req.id)
 
   return (
     <DocumentRow
@@ -69,17 +70,24 @@ function DocumentsPageRow({
         onBeforeToggle?.(req)
         mutate(isPrepared)
       }}
+      onNotApplicable={(reason) => notApplicable.mutate(reason)}
+      notApplicablePending={notApplicable.isPending}
+      notApplicableError={notApplicable.isError}
     >
-      {req.allowsPhoto && <DocumentPhotos requirement={req} queryKey={['roadmap-documents']} />}
+      {req.allowsPhoto && !req.notApplicableReason && <DocumentPhotos requirement={req} queryKey={['roadmap-documents']} />}
     </DocumentRow>
   )
 }
 
 function StepSubtitle({ step }: { step: DocumentStep }) {
-  const { missing, ready, total } = computeStepDocumentCounts(step.requirements)
+  const { missing, ready, total, notApplicable } = computeStepDocumentCounts(step.requirements)
 
   if (total === 0) {
-    return <p className="text-muted-foreground mt-0.5 text-sm font-medium">Only for some businesses</p>
+    return (
+      <p className="text-muted-foreground mt-0.5 text-sm font-medium">
+        {notApplicable > 0 ? "Doesn't apply to you" : 'Only for some businesses'}
+      </p>
+    )
   }
 
   if (missing === 0) {
@@ -107,7 +115,7 @@ function StepSubtitle({ step }: { step: DocumentStep }) {
 function StepDocumentsContent({ step }: { step: DocumentStep }) {
   const num = Number(step.number)
   const sharedSource = getSharedSource(step.requirements)
-  const { standard, someBusinesses } = partitionDocuments(step.requirements)
+  const { standard, someBusinesses, notApplicable } = partitionDocuments(step.requirements)
 
   // Only pin a document's slot after a local toggle on this visit so fresher refetched data
   // updates the missing/Ready split, while tapping a checkbox never jumps the row away mid-tap.
@@ -157,6 +165,20 @@ function StepDocumentsContent({ step }: { step: DocumentStep }) {
         </DocumentFold>
       )}
 
+      {notApplicable.length > 0 && (
+        <DocumentFold
+          label="Doesn't apply to you"
+          count={notApplicable.length}
+          className={directDocs.length > 0 || foldedReadyDocs.length > 0 ? 'mt-1' : 'border-t-0'}
+        >
+          <ul className="flex list-none flex-col">
+            {notApplicable.map((req) => (
+              <DocumentsPageRow key={req.id} req={req} hideSource={sharedSource !== null} />
+            ))}
+          </ul>
+        </DocumentFold>
+      )}
+
       {someBusinesses.length > 0 && (
         <DocumentFold
           label="Only for some businesses"
@@ -187,8 +209,10 @@ function ComingUpRow({ step }: { step: DocumentStep }) {
   const panelId = useId()
   const reducedMotion = useReducedMotion()
   const num = Number(step.number)
-  const { missing, total } = computeStepDocumentCounts(step.requirements)
-  const statusText = total === 0 ? 'Optional' : missing === 0 ? 'All ready' : `${missing} missing`
+  const { missing, total, notApplicable } = computeStepDocumentCounts(step.requirements)
+  const statusText = total === 0
+    ? notApplicable > 0 ? "Doesn't apply" : 'Optional'
+    : missing === 0 ? 'All ready' : `${missing} missing`
 
   return (
     <div>

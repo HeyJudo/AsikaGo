@@ -61,17 +61,19 @@ internal static class RoadmapData
         progress.Status != RoadmapStepStatus.Completed && preparedCount > 0 ? RoadmapStepStatus.InProgress : progress.Status;
 
     // D15 / D28: "If your business..." items count toward total only when checked; ready counts all checked items.
+    // D35: an item the user marked as not applying counts in neither.
     internal static bool IsSomeBusinessesRequirement(string name) =>
         name.StartsWith("If your business", StringComparison.Ordinal);
 
-    internal static (int Ready, int Total) CountDocuments(IEnumerable<(string Name, bool IsPrepared)> requirements)
+    internal static (int Ready, int Total) CountDocuments(IEnumerable<(string Name, bool IsPrepared, bool NotApplicable)> requirements)
     {
         int standardTotal = 0;
         int standardReady = 0;
         int checkedSomeBusinesses = 0;
 
-        foreach (var (name, isPrepared) in requirements)
+        foreach (var (name, isPrepared, notApplicable) in requirements)
         {
+            if (notApplicable) continue;
             if (IsSomeBusinessesRequirement(name))
             {
                 if (isPrepared) checkedSomeBusinesses++;
@@ -137,6 +139,30 @@ internal static class RoadmapData
     internal static HashSet<Guid> GetPreparedRequirementIds(LoadedRoadmap roadmap) =>
         roadmap.RequirementProgress.Where(rp => rp.IsPrepared).Select(rp => rp.RequirementId).ToHashSet();
 
+    // D35. Whether the requirement may still be skipped is checked in ToRequirementResponse (D19: current rules win).
+    internal static Dictionary<Guid, string> GetNotApplicableReasons(LoadedRoadmap roadmap) =>
+        roadmap.RequirementProgress.Where(rp => rp.NotApplicableReason != null)
+            .ToDictionary(rp => rp.RequirementId, rp => rp.NotApplicableReason!);
+
+    internal static RequirementResponse ToRequirementResponse(
+        EngineRequirementResult r, string categoryName,
+        IReadOnlySet<Guid> preparedRequirementIds, IReadOnlyDictionary<Guid, string> notApplicableReasons) =>
+        new(
+            r.Requirement.Id,
+            r.Requirement.Name,
+            r.Requirement.Description,
+            r.AppliesToCategoryId is null ? null : categoryName,
+            ToSource(r.Requirement.Source),
+            preparedRequirementIds.Contains(r.Requirement.Id),
+            r.Requirement.AllowsPhoto)
+        {
+            MayNotApply = r.Requirement.MayNotApply,
+            NotApplicableReason = r.Requirement.MayNotApply ? notApplicableReasons.GetValueOrDefault(r.Requirement.Id) : null,
+        };
+
+    internal static (int Ready, int Total) CountDocuments(IEnumerable<RequirementResponse> requirements) =>
+        CountDocuments(requirements.Select(r => (r.Name, r.IsPrepared, r.NotApplicableReason != null)));
+
     internal static StepDetailResponse BuildStepDetail(
         LoadedRoadmap roadmap, int number, IReadOnlySet<Guid> preparedRequirementIds,
         IEnumerable<OfficeResponse> offices)
@@ -144,14 +170,9 @@ internal static class RoadmapData
         var (step, requirements, progress) = roadmap.Steps[number - 1];
         var total = roadmap.Steps.Count;
         var categoryName = roadmap.Profile.Category!.Name;
-        var requirementResponses = requirements.Select(r => new RequirementResponse(
-            r.Requirement.Id,
-            r.Requirement.Name,
-            r.Requirement.Description,
-            r.AppliesToCategoryId is null ? null : categoryName,
-            ToSource(r.Requirement.Source),
-            preparedRequirementIds.Contains(r.Requirement.Id),
-            r.Requirement.AllowsPhoto)).ToList();
+        var notApplicableReasons = GetNotApplicableReasons(roadmap);
+        var requirementResponses = requirements
+            .Select(r => ToRequirementResponse(r, categoryName, preparedRequirementIds, notApplicableReasons)).ToList();
 
         return new StepDetailResponse(
             number,

@@ -61,6 +61,9 @@ public sealed record RequirementResponse(
     bool AllowsPhoto)
 {
     public IReadOnlyList<PhotoResponse> Photos { get; init; } = [];
+    // D35
+    public bool MayNotApply { get; init; }
+    public string? NotApplicableReason { get; init; }
 }
 
 public sealed record SourceResponse(
@@ -71,6 +74,9 @@ public sealed record SourceResponse(
 public sealed record UpdateStepStatusRequest(bool? Completed);
 
 public sealed record UpdateRequirementRequest(bool? IsPrepared);
+
+// D35: a reason marks the document as not applying; null makes it apply again.
+public sealed record UpdateNotApplicableRequest(string? Reason);
 
 public sealed record DocumentsResponse(
     int TotalCount,

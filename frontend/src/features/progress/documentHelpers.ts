@@ -13,19 +13,27 @@ export function isSomeBusinessesDoc(req: Pick<Requirement, 'name'>): boolean {
   return req.name.startsWith('If your business')
 }
 
-export function partitionDocuments<T extends Pick<Requirement, 'name'>>(
+// D35: the user said this conditional document does not apply to them.
+export function isNotApplicable(req: Pick<Requirement, 'notApplicableReason'>): boolean {
+  return req.notApplicableReason != null
+}
+
+export function partitionDocuments<T extends Pick<Requirement, 'name' | 'notApplicableReason'>>(
   requirements: readonly T[],
-): { standard: T[]; someBusinesses: T[] } {
+): { standard: T[]; someBusinesses: T[]; notApplicable: T[] } {
   const standard: T[] = []
   const someBusinesses: T[] = []
+  const notApplicable: T[] = []
   for (const req of requirements) {
-    if (isSomeBusinessesDoc(req)) {
+    if (isNotApplicable(req)) {
+      notApplicable.push(req)
+    } else if (isSomeBusinessesDoc(req)) {
       someBusinesses.push(req)
     } else {
       standard.push(req)
     }
   }
-  return { standard, someBusinesses }
+  return { standard, someBusinesses, notApplicable }
 }
 
 export function getSharedSource(
@@ -49,19 +57,24 @@ export interface StepDocumentCounts {
   total: number
   missing: number
   uncheckedSomeBusinesses: number
+  notApplicable: number
 }
 
 // D28: total leaves out unchecked "Only for some businesses" docs; checked ones count in both ready and total.
+// D35: docs the user marked as not applying count in neither. Same rule as RoadmapData.CountDocuments.
 export function computeStepDocumentCounts(
-  requirements: readonly Pick<Requirement, 'name' | 'isPrepared'>[],
+  requirements: readonly Pick<Requirement, 'name' | 'isPrepared' | 'notApplicableReason'>[],
 ): StepDocumentCounts {
   let standardTotal = 0
   let standardReady = 0
   let checkedSomeBusinesses = 0
   let uncheckedSomeBusinesses = 0
+  let notApplicable = 0
 
   for (const req of requirements) {
-    if (isSomeBusinessesDoc(req)) {
+    if (isNotApplicable(req)) {
+      notApplicable += 1
+    } else if (isSomeBusinessesDoc(req)) {
       if (req.isPrepared) checkedSomeBusinesses += 1
       else uncheckedSomeBusinesses += 1
     } else {
@@ -74,7 +87,7 @@ export function computeStepDocumentCounts(
   const ready = standardReady + checkedSomeBusinesses
   const missing = standardTotal - standardReady
 
-  return { ready, total, missing, uncheckedSomeBusinesses }
+  return { ready, total, missing, uncheckedSomeBusinesses, notApplicable }
 }
 
 export interface DocumentsSummaryCounts {
@@ -85,7 +98,7 @@ export interface DocumentsSummaryCounts {
 }
 
 export function computeDocumentsSummary(
-  steps: readonly { requirements: readonly Pick<Requirement, 'name' | 'isPrepared'>[] }[],
+  steps: readonly { requirements: readonly Pick<Requirement, 'name' | 'isPrepared' | 'notApplicableReason'>[] }[],
 ): DocumentsSummaryCounts {
   let ready = 0
   let total = 0

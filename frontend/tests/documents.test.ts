@@ -164,6 +164,7 @@ test('D28 counts exclude unchecked some-businesses docs and include checked ones
     total: 3,
     missing: 1,
     uncheckedSomeBusinesses: 1,
+    notApplicable: 0,
   })
 
   const summary = helpers.computeDocumentsSummary([

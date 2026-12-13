@@ -31,7 +31,7 @@ import { stepIcon, useStepIconTrigger } from '@/features/roadmap/stepIcons'
 import { GuestBanner } from '@/features/auth/GuestBanner'
 import { AskChat } from '@/features/assistant/AskChat'
 import { buzz } from '@/lib/feedback'
-import { type Requirement, type RoadmapResponse, useRoadmapStep, useUpdateRequirement, useUpdateStepStatus } from '@/lib/queries'
+import { type Requirement, type RoadmapResponse, useRoadmapStep, useSetNotApplicable, useUpdateRequirement, useUpdateStepStatus } from '@/lib/queries'
 
 export function onMarkDone(
   done: boolean,
@@ -54,6 +54,7 @@ function StepDocumentRow({
   hideSource: boolean
 }) {
   const { mutate, isError } = useUpdateRequirement(stepNumber)
+  const notApplicable = useSetNotApplicable(req.id)
   const isPending = useIsMutating({
     mutationKey: ['prepare-requirement', stepNumber],
     predicate: (mutation) => (mutation.state.variables as { requirementId: string }).requirementId === req.id,
@@ -66,8 +67,11 @@ function StepDocumentRow({
       isError={isError}
       hideSource={hideSource}
       onToggle={(isPrepared) => mutate({ requirementId: req.id, isPrepared })}
+      onNotApplicable={(reason) => notApplicable.mutate(reason)}
+      notApplicablePending={notApplicable.isPending}
+      notApplicableError={notApplicable.isError}
     >
-      {req.allowsPhoto && <DocumentPhotos requirement={req} queryKey={['roadmap-step', stepNumber]} />}
+      {req.allowsPhoto && !req.notApplicableReason && <DocumentPhotos requirement={req} queryKey={['roadmap-step', stepNumber]} />}
     </DocumentRow>
   )
 }
@@ -107,8 +111,11 @@ function StepDetailContent({ number }: { number: number }) {
   const done = step.status === 'Completed'
   const docCounts = computeStepDocumentCounts(step.requirements)
   const sharedSource = getSharedSource(step.requirements)
-  const { standard: standardRequirements, someBusinesses: someBusinessesRequirements } =
-    partitionDocuments(step.requirements)
+  const {
+    standard: standardRequirements,
+    someBusinesses: someBusinessesRequirements,
+    notApplicable: notApplicableRequirements,
+  } = partitionDocuments(step.requirements)
 
   return (
     <AskChat stepNumber={Number(step.number)} className="bg-cream min-h-[calc(100svh-4rem)] px-6 py-4 md:px-8 md:py-6">
@@ -237,7 +244,9 @@ function StepDetailContent({ number }: { number: number }) {
             <ClipboardList className="text-brand size-5" />
             What to bring
             <span className="text-brand ml-auto whitespace-nowrap text-sm font-medium">
-              {docCounts.ready} of {docCounts.total} ready
+              {docCounts.total === 0 && docCounts.notApplicable > 0
+                ? "Doesn't apply to you"
+                : `${docCounts.ready} of ${docCounts.total} ready`}
             </span>
           </h2>
           {step.requirements.length > 0 && (
@@ -278,6 +287,24 @@ function StepDetailContent({ number }: { number: number }) {
                 />
               ))}
             </ul>
+          )}
+          {notApplicableRequirements.length > 0 && (
+            <DocumentFold
+              label="Doesn't apply to you"
+              count={notApplicableRequirements.length}
+              className={standardRequirements.length > 0 ? 'mt-2' : 'border-t-0'}
+            >
+              <ul className="flex flex-col list-none">
+                {notApplicableRequirements.map((req) => (
+                  <StepDocumentRow
+                    key={req.id}
+                    req={req}
+                    stepNumber={number}
+                    hideSource={sharedSource !== null}
+                  />
+                ))}
+              </ul>
+            </DocumentFold>
           )}
           {someBusinessesRequirements.length > 0 && (
             <DocumentFold

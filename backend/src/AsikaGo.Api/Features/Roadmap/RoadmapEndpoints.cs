@@ -24,6 +24,11 @@ public static class RoadmapEndpoints
              .ProducesValidationProblem()
              .ProducesProblem(StatusCodes.Status401Unauthorized)
              .ProducesProblem(StatusCodes.Status404NotFound);
+        group.MapPut("/requirements/{requirementId:guid}/not-applicable", UpdateNotApplicable)
+             .Produces(StatusCodes.Status204NoContent)
+             .ProducesValidationProblem()
+             .ProducesProblem(StatusCodes.Status401Unauthorized)
+             .ProducesProblem(StatusCodes.Status404NotFound);
         group.MapGet("/documents", GetDocuments)
              .Produces<DocumentsResponse>(StatusCodes.Status200OK)
              .ProducesProblem(503)
@@ -51,12 +56,14 @@ public static class RoadmapEndpoints
         var totalSteps = roadmap.Steps.Count;
 
         var preparedReqIds = GetPreparedRequirementIds(roadmap);
+        var notApplicableReasons = GetNotApplicableReasons(roadmap);
+        var categoryName = profile.Category!.Name;
 
         var steps = roadmap.Steps
             .Select((s, i) =>
             {
                 var (preparedCount, requirementCount) = CountDocuments(
-                    s.Requirements.Select(r => (r.Requirement.Name, preparedReqIds.Contains(r.Requirement.Id))));
+                    s.Requirements.Select(r => ToRequirementResponse(r, categoryName, preparedReqIds, notApplicableReasons)));
                 return new RoadmapStepResponse(
                     i + 1,
                     s.Step.Id,
@@ -179,38 +186,79 @@ public static class RoadmapEndpoints
         if (!exists)
             return TypedResults.Problem(statusCode: StatusCodes.Status404NotFound, detail: $"Requirement {requirementId} is not in your roadmap.");
 
+        await SaveRequirementProgress(db, roadmap.Id, requirementId, rp =>
+        {
+            rp.IsPrepared = request.IsPrepared.Value;
+            if (rp.IsPrepared) rp.NotApplicableReason = null; // D35: a checked document applies.
+        }, ct);
+        return TypedResults.NoContent();
+    }
+
+    // D35: a reason marks a conditional document as not applying and unchecks it. Null makes it apply again.
+    private static async Task<Results<NoContent, UnauthorizedHttpResult, ProblemHttpResult, ValidationProblem>> UpdateNotApplicable(
+        HttpContext http, AppDbContext db, Guid requirementId, UpdateNotApplicableRequest request, CancellationToken ct)
+    {
+        var userId = GetUserId(http);
+        if (userId is null) return TypedResults.Unauthorized();
+
+        var reason = request?.Reason?.Trim();
+        if (reason is { Length: 0 })
+            return Invalid("reason", "Say why this document doesn't apply, or send null to make it apply again.");
+        if (reason is { Length: > AppDbContext.NotApplicableReasonMaxLength })
+            return Invalid("reason", $"The reason can be at most {AppDbContext.NotApplicableReasonMaxLength} characters.");
+
+        var roadmap = await LoadRoadmap(db, userId.Value, ct);
+        if (roadmap is null) return NoProfile();
+
+        var requirement = roadmap.Steps.SelectMany(s => s.Requirements).Select(r => r.Requirement)
+            .FirstOrDefault(r => r.Id == requirementId);
+        if (requirement is null)
+            return TypedResults.Problem(statusCode: StatusCodes.Status404NotFound, detail: $"Requirement {requirementId} is not in your roadmap.");
+        if (!requirement.MayNotApply)
+            return Invalid("requirementId", "This document always applies, so it can't be marked as not applying.");
+
+        await SaveRequirementProgress(db, roadmap.Id, requirementId, rp =>
+        {
+            rp.NotApplicableReason = reason;
+            if (reason is not null) rp.IsPrepared = false;
+        }, ct);
+        return TypedResults.NoContent();
+    }
+
+    private static ValidationProblem Invalid(string field, string message) =>
+        TypedResults.ValidationProblem(new Dictionary<string, string[]> { { field, [message] } });
+
+    private static async Task SaveRequirementProgress(
+        AppDbContext db, Guid roadmapId, Guid requirementId, Action<RequirementProgress> apply, CancellationToken ct)
+    {
         var reqProgress = await db.RequirementProgress
-            .FirstOrDefaultAsync(rp => rp.RoadmapId == roadmap.Id && rp.RequirementId == requirementId, ct);
+            .FirstOrDefaultAsync(rp => rp.RoadmapId == roadmapId && rp.RequirementId == requirementId, ct);
 
         if (reqProgress is null)
         {
-            db.RequirementProgress.Add(new RequirementProgress
-            {
-                RoadmapId = roadmap.Id,
-                RequirementId = requirementId,
-                IsPrepared = request.IsPrepared.Value,
-                UpdatedAt = DateTimeOffset.UtcNow
-            });
+            var created = new RequirementProgress { RoadmapId = roadmapId, RequirementId = requirementId };
+            apply(created);
+            created.UpdatedAt = DateTimeOffset.UtcNow;
+            db.RequirementProgress.Add(created);
 
             try
             {
                 await db.SaveChangesAsync(ct);
-                return TypedResults.NoContent();
+                return;
             }
             catch (DbUpdateException)
             {
-                // A parallel first check of this document saved its row first (PK roadmap_id + requirement_id). Update that one.
+                // A parallel first save for this document saved its row first (PK roadmap_id + requirement_id). Update that one.
                 db.ChangeTracker.Clear();
                 reqProgress = await db.RequirementProgress
-                    .FirstOrDefaultAsync(rp => rp.RoadmapId == roadmap.Id && rp.RequirementId == requirementId, ct);
+                    .FirstOrDefaultAsync(rp => rp.RoadmapId == roadmapId && rp.RequirementId == requirementId, ct);
                 if (reqProgress is null) throw;
             }
         }
 
-        reqProgress.IsPrepared = request.IsPrepared.Value;
+        apply(reqProgress);
         reqProgress.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(ct);
-        return TypedResults.NoContent();
     }
 
     private static async Task<Results<Ok<DocumentsResponse>, UnauthorizedHttpResult, ProblemHttpResult>> GetDocuments(
@@ -224,18 +272,12 @@ public static class RoadmapEndpoints
 
         var categoryName = roadmap.Profile.Category!.Name;
         var preparedReqIds = GetPreparedRequirementIds(roadmap);
+        var notApplicableReasons = GetNotApplicableReasons(roadmap);
 
         var stepResponses = roadmap.Steps.Select((s, i) =>
         {
-            var reqs = s.Requirements.Select(r => new RequirementResponse(
-                r.Requirement.Id,
-                r.Requirement.Name,
-                r.Requirement.Description,
-                r.AppliesToCategoryId is null ? null : categoryName,
-                ToSource(r.Requirement.Source),
-                preparedReqIds.Contains(r.Requirement.Id),
-                r.Requirement.AllowsPhoto
-            )).ToList();
+            var reqs = s.Requirements
+                .Select(r => ToRequirementResponse(r, categoryName, preparedReqIds, notApplicableReasons)).ToList();
 
             return new DocumentStepResponse(
                 i + 1,
@@ -244,8 +286,7 @@ public static class RoadmapEndpoints
                 reqs);
         }).ToList();
 
-        var (preparedCount, totalCount) = CountDocuments(
-            stepResponses.SelectMany(s => s.Requirements).Select(r => (r.Name, r.IsPrepared)));
+        var (preparedCount, totalCount) = CountDocuments(stepResponses.SelectMany(s => s.Requirements));
 
         try
         {
