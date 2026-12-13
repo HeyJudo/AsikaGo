@@ -82,3 +82,11 @@ The working system diagram is `graphify-out/krystelle-backend.mmd`, ignored by G
 - [x] Doesn't apply (#2, stretch, D35): `may_not_apply` on 24 conditional rows, a reason per roadmap, `PUT /api/roadmap/requirements/{id}/not-applicable`. Counts recalculate on the roadmap, the step and All documents. Checked in a browser at 360 px and 1280 px against the throwaway database. Migration `AddRequirementNotApplicable`.
 - [ ] Ask assistant reads "Doesn't apply" reasons (later; `RoadmapPromptContext.cs` belongs to another ticket).
 - [ ] PR review.
+
+# AB#168: roadmap and step page say what's next (S7-UX-14)
+
+- [x] Next task first (#23): the route illustration sits below the Next button and the documents link.
+- [x] Undo where you tapped (#26): the bottom card stays when a step is done and offers "Mark as not done".
+- [x] Online steps (#27): "Mark it as done when you have your certificate or confirmation." Unit test for `isOnlineOnly`.
+- [x] Checked in a browser at 360 and 1280 px.
+- [ ] Review.

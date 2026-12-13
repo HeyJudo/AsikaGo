@@ -215,10 +215,6 @@ export function RoadmapPage() {
       <div className="mx-auto flex max-w-3xl flex-col gap-6">
         <GuestBanner />
 
-        {visualizerSteps.length > 0 && (
-          <RoadmapVisualizer steps={visualizerSteps} nextStepNumber={roadmap.nextStepNumber != null ? Number(roadmap.nextStepNumber) : null} />
-        )}
-
         <div>
           <h1 className="text-navy text-3xl font-extrabold md:text-4xl">
             Your registration roadmap:
@@ -300,6 +296,11 @@ export function RoadmapPage() {
             </span>
           </Link>
         </div>
+
+        {/* Route illustration below the next action, so the Next button is in the first phone screen (S7-UX-14). */}
+        {visualizerSteps.length > 0 && (
+          <RoadmapVisualizer steps={visualizerSteps} nextStepNumber={roadmap.nextStepNumber != null ? Number(roadmap.nextStepNumber) : null} />
+        )}
 
         <div className="relative flex flex-col gap-3">
           <div

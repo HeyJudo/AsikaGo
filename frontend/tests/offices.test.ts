@@ -236,3 +236,13 @@ test('BIR RDO 43 East Wing address embeds cleanly without duplicating Pasig City
     'https://www.google.com/maps?q=Unit%20504%20%26%20506%2C%205th%20Floor%2C%20Estancia%20East%20Wing%20Building%2C%20Capitol%20Commons%2C%20Meralco%20Ave.%2C%20Pasig%20City&output=embed'
   )
 })
+
+test('online-only steps say to mark done on the certificate, not after an office visit', async () => {
+  const { isOnlineOnly } = await server.ssrLoadModule('/src/features/roadmap/WhereToGo.tsx')
+  const online = { ...office, access: 'Online' as const }
+  assert.equal(isOnlineOnly([online]), true)
+  assert.equal(isOnlineOnly([online, online]), true)
+  assert.equal(isOnlineOnly([online, office]), false)
+  assert.equal(isOnlineOnly([office]), false)
+  assert.equal(isOnlineOnly([]), false)
+})
