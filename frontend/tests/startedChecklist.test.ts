@@ -7,21 +7,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createServer, type ViteDevServer } from 'vite'
 import type { RoadmapResponse } from '../src/lib/queries.ts'
 
-const SEED_STEP_IDS = [
-  '44444444-4444-4444-4444-00000000001a',
-  '44444444-4444-4444-4444-00000000001b',
-  '44444444-4444-4444-4444-000000000002',
-  '44444444-4444-4444-4444-000000000003',
-  '44444444-4444-4444-4444-000000000004',
-  '44444444-4444-4444-4444-000000000005',
-  '44444444-4444-4444-4444-000000000006',
-  '44444444-4444-4444-4444-000000000007',
-  '44444444-4444-4444-4444-000000000008',
-  '44444444-4444-4444-4444-000000000009',
-  '44444444-4444-4444-4444-00000000010a',
-  '44444444-4444-4444-4444-00000000010b',
-]
-
 let server: ViteDevServer
 let helpers: typeof import('../src/features/roadmap/startedChecklistHelpers.ts')
 let queries: typeof import('../src/lib/queries.ts')
@@ -110,20 +95,104 @@ function renderRoadmap(roadmap: RoadmapResponse) {
   )
 }
 
-test('every seed step id maps to a result label and falls back to step name for unknown ids', () => {
-  for (const id of SEED_STEP_IDS) {
-    const label = helpers.stepResultLabel({ stepId: id, name: 'Fallback Step Name' })
-    assert.notEqual(label, 'Fallback Step Name', `expected result label for ${id}`)
-    assert.equal(helpers.stepResultLabel({ stepId: id.toUpperCase(), name: 'Fallback Step Name' }), label)
+function seedStep(number: number, id: string, name: string, conditionNote: string | null = null): RoadmapResponse['steps'][number] {
+  return {
+    number,
+    stepId: id,
+    name,
+    agency: 'Agency',
+    conditionNote,
+    requirementCount: 1,
+    preparedCount: 0,
+    status: 'NotStarted',
   }
-  assert.equal(
-    helpers.stepResultLabel({ stepId: '44444444-4444-4444-4444-00000000001a', name: 'DTI Business Name Registration' }),
-    'DTI business name certificate',
+}
+
+// The retail sole-proprietor roadmap: DTI, barangay, CoC, FSIC, steps 5 to 9 at City Hall, BIR.
+const RETAIL_STEPS: RoadmapResponse['steps'] = [
+  seedStep(1, '44444444-4444-4444-4444-00000000001a', 'DTI Business Name Registration'),
+  seedStep(2, '44444444-4444-4444-4444-000000000002', 'Barangay Business Clearance'),
+  seedStep(3, '44444444-4444-4444-4444-000000000003', 'Certificate of Conformance', 'Mall or Ortigas: ask CPDO'),
+  seedStep(4, '44444444-4444-4444-4444-000000000004', 'Fire Safety Inspection', 'Only if newly built'),
+  seedStep(5, '44444444-4444-4444-4444-000000000005', 'Business Permit Application'),
+  seedStep(6, '44444444-4444-4444-4444-000000000006', 'Assessment'),
+  seedStep(7, '44444444-4444-4444-4444-000000000007', 'Payment'),
+  seedStep(8, '44444444-4444-4444-4444-000000000008', 'Regulatory Clearances'),
+  seedStep(9, '44444444-4444-4444-4444-000000000009', 'Business Permit Release'),
+  seedStep(10, '44444444-4444-4444-4444-00000000010a', 'BIR Registration'),
+]
+
+test('buildHaveOptions lists 6 documents in 3 groups, with the business permit covering steps 5 to 9', () => {
+  const options = helpers.buildHaveOptions(RETAIL_STEPS, 2026)
+  assert.deepEqual(
+    options.map((o) => [o.group, o.label, o.stepNumbers]),
+    [
+      ['registration', 'DTI business name certificate', [1]],
+      ['city', 'Barangay business clearance', [2]],
+      ['city', 'Certificate of Conformance', [3]],
+      ['city', 'Fire Safety Inspection Certificate for Occupancy', [4]],
+      ['city', 'Pasig business permit for 2026', [5, 6, 7, 8, 9]],
+      ['bir', 'BIR Certificate of Registration', [10]],
+    ],
   )
-  assert.equal(
-    helpers.stepResultLabel({ stepId: '00000000-0000-0000-0000-000000000000', name: 'Custom Permit' }),
-    'Custom Permit',
+  assert.ok(options.every((o) => o.hint.length > 0), 'every known document has a hint')
+  const permit = options.find((o) => o.key === 'permit')!
+  assert.deepEqual(
+    permit.requires,
+    ['44444444-4444-4444-4444-00000000001a', '44444444-4444-4444-4444-000000000002', '44444444-4444-4444-4444-000000000003'],
+    'a regular Pasig business permit needs DTI, the barangay clearance and the CoC',
   )
+  const others = options.filter((o) => o.key !== 'permit')
+  assert.ok(others.every((o) => o.requires.length === 0), 'BIR and barangay clearance stand alone')
+})
+
+test('buildHaveOptions uses SEC for partnerships, skips steps not in the roadmap, and falls back to the step name', () => {
+  const steps = [
+    seedStep(1, '44444444-4444-4444-4444-00000000001B', 'SEC Registration'),
+    seedStep(2, '44444444-4444-4444-4444-000000000009', 'Business Permit Release'),
+    seedStep(3, '00000000-0000-0000-0000-000000000000', 'Custom Permit'),
+  ]
+  const options = helpers.buildHaveOptions(steps, 2026)
+  assert.deepEqual(
+    options.map((o) => [o.label, o.stepNumbers]),
+    [
+      ['SEC certificate of registration', [1]],
+      ['Pasig business permit for 2026', [2]],
+      ['Custom Permit', [3]],
+    ],
+  )
+  assert.deepEqual(options[1].requires, ['44444444-4444-4444-4444-00000000001b'])
+})
+
+test('toggleHave ticks a business permit\'s prerequisites visibly, and unticking the permit removes only those', () => {
+  const options = helpers.buildHaveOptions(RETAIL_STEPS, 2026)
+  const dti = '44444444-4444-4444-4444-00000000001a'
+  const barangay = '44444444-4444-4444-4444-000000000002'
+  const coc = '44444444-4444-4444-4444-000000000003'
+  const bir = '44444444-4444-4444-4444-00000000010a'
+
+  let state = helpers.toggleHave(helpers.EMPTY_HAVE, options, barangay)
+  state = helpers.toggleHave(state, options, 'permit')
+  assert.deepEqual([...state.selected].sort(), [barangay, coc, dti, 'permit'].sort())
+  assert.deepEqual([...state.implied].sort(), [coc, dti].sort(), 'barangay was ticked by the user, not implied')
+
+  // The user can untick an implied document (a sari-sari owner without DTI).
+  state = helpers.toggleHave(state, options, dti)
+  assert.equal(state.selected.has(dti), false)
+  assert.equal(state.implied.has(dti), false)
+
+  state = helpers.toggleHave(state, options, bir)
+  state = helpers.toggleHave(state, options, 'permit')
+  assert.deepEqual([...state.selected].sort(), [barangay, bir].sort())
+  assert.equal(state.implied.size, 0)
+
+  assert.deepEqual(helpers.haveStepNumbers(options, state.selected), [2, 10])
+})
+
+test('firstMissingStep previews where the user will start', () => {
+  assert.equal(helpers.firstMissingStep(RETAIL_STEPS, [1, 10])?.number, 2)
+  assert.equal(helpers.firstMissingStep(RETAIL_STEPS, [2])?.number, 1)
+  assert.equal(helpers.firstMissingStep(RETAIL_STEPS, RETAIL_STEPS.map((s) => Number(s.number))), null)
 })
 
 test('shouldShowStartedChecklist shows only for Started users with zero completed steps and not dismissed', () => {
@@ -240,6 +309,7 @@ test('RoadmapPage renders the Started checklist for Started users with zero done
   assert.match(startedHtml, /Which of these do you already have\?/)
   assert.match(startedHtml, /DTI business name certificate/)
   assert.match(startedHtml, /Barangay business clearance/)
+  assert.match(startedHtml, /Pasig City/)
   assert.match(startedHtml, /Mark these as done/)
   assert.match(startedHtml, /None yet/)
   assert.doesNotMatch(startedHtml, /Already done some steps\? Open a step and mark it as done\./)
