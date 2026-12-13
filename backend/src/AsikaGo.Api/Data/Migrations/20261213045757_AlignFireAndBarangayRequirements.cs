@@ -18,17 +18,17 @@ namespace AsikaGo.Api.Data.Migrations
         {
             migrationBuilder.Sql("""
                 INSERT INTO source_references (id, name, url, date_verified) VALUES
-                  ('33333333-3333-3333-3333-000000000013', 'BFP (Bureau of Fire Protection) Citizen''s Charter, checklist for an FSIC for Certificate of Occupancy', 'https://bfp.gov.ph/wp-content/uploads/2024/05/Citizens-Charter-2022.pdf', DATE '2026-12-13');
+                  ('33333333-3333-3333-3333-000000000014', 'BFP (Bureau of Fire Protection) Citizen''s Charter, checklist for an FSIC for Certificate of Occupancy', 'https://bfp.gov.ph/wp-content/uploads/2024/05/Citizens-Charter-2022.pdf', DATE '2026-12-13');
                 """);
 
             migrationBuilder.Sql("""
                 INSERT INTO requirements (id, step_id, name, description, source_id) VALUES
-                  ('55555555-5555-5555-5555-000000004002', '44444444-4444-4444-4444-000000000004', 'Fire safety inspection application form', 'The BFP application form for a Fire Safety Inspection Certificate.', '33333333-3333-3333-3333-000000000013'),
-                  ('55555555-5555-5555-5555-000000004003', '44444444-4444-4444-4444-000000000004', 'Endorsement from the Office of the Building Official', 'The Office of the Building Official (OBO) gives this for your building.', '33333333-3333-3333-3333-000000000013'),
-                  ('55555555-5555-5555-5555-000000004004', '44444444-4444-4444-4444-000000000004', 'Certificate of Completion', 'Shows the building work is finished.', '33333333-3333-3333-3333-000000000013'),
-                  ('55555555-5555-5555-5555-000000004005', '44444444-4444-4444-4444-000000000004', 'Certified true copy of your Certificate of Occupancy fee assessment', 'The Office of the Building Official (OBO) gives you this assessment.', '33333333-3333-3333-3333-000000000013'),
-                  ('55555555-5555-5555-5555-000000004006', '44444444-4444-4444-4444-000000000004', 'If your business place was built differently from its approved plans: an as-built plan, with your building permit.', NULL, '33333333-3333-3333-3333-000000000013'),
-                  ('55555555-5555-5555-5555-000000004007', '44444444-4444-4444-4444-000000000004', 'If your business place must have a wet standpipe, an automatic fire suppression system, or an automatic fire alarm: a Fire Safety Compliance and Commissioning Report (FSCCR) from your contractor.', NULL, '33333333-3333-3333-3333-000000000013');
+                  ('55555555-5555-5555-5555-000000004002', '44444444-4444-4444-4444-000000000004', 'Fire safety inspection application form', 'The BFP application form for a Fire Safety Inspection Certificate.', '33333333-3333-3333-3333-000000000014'),
+                  ('55555555-5555-5555-5555-000000004003', '44444444-4444-4444-4444-000000000004', 'Endorsement from the Office of the Building Official', 'The Office of the Building Official (OBO) gives this for your building.', '33333333-3333-3333-3333-000000000014'),
+                  ('55555555-5555-5555-5555-000000004004', '44444444-4444-4444-4444-000000000004', 'Certificate of Completion', 'Shows the building work is finished.', '33333333-3333-3333-3333-000000000014'),
+                  ('55555555-5555-5555-5555-000000004005', '44444444-4444-4444-4444-000000000004', 'Certified true copy of your Certificate of Occupancy fee assessment', 'The Office of the Building Official (OBO) gives you this assessment.', '33333333-3333-3333-3333-000000000014'),
+                  ('55555555-5555-5555-5555-000000004006', '44444444-4444-4444-4444-000000000004', 'If your business place was built differently from its approved plans: an as-built plan, with your building permit.', NULL, '33333333-3333-3333-3333-000000000014'),
+                  ('55555555-5555-5555-5555-000000004007', '44444444-4444-4444-4444-000000000004', 'If your business place must have a wet standpipe, an automatic fire suppression system, or an automatic fire alarm: a Fire Safety Compliance and Commissioning Report (FSCCR) from your contractor.', NULL, '33333333-3333-3333-3333-000000000014');
                 """);
 
             migrationBuilder.Sql("""
@@ -40,7 +40,7 @@ namespace AsikaGo.Api.Data.Migrations
                   ('66666666-6666-6666-6666-000000000144', NULL, NULL, NULL, '44444444-4444-4444-4444-000000000004', '55555555-5555-5555-5555-000000004006', 'Include', 6),
                   ('66666666-6666-6666-6666-000000000145', NULL, NULL, NULL, '44444444-4444-4444-4444-000000000004', '55555555-5555-5555-5555-000000004007', 'Include', 7);
                 UPDATE roadmap_rules SET sort_order = 5 WHERE id = '66666666-6666-6666-6666-000000000050';
-                UPDATE requirements SET description = 'The fee is 15% of all fees charged by the city. The lowest fee is ₱500. If the city''s fees are zero, this fee is zero.', source_id = '33333333-3333-3333-3333-000000000013' WHERE id = '55555555-5555-5555-5555-000000004001';
+                UPDATE requirements SET description = 'The fee is 15% of all fees charged by the city. The lowest fee is ₱500. If the city''s fees are zero, this fee is zero.', source_id = '33333333-3333-3333-3333-000000000014' WHERE id = '55555555-5555-5555-5555-000000004001';
                 """);
 
             migrationBuilder.Sql("""
@@ -80,7 +80,7 @@ namespace AsikaGo.Api.Data.Migrations
                 DELETE FROM requirement_progress WHERE requirement_id IN ('55555555-5555-5555-5555-000000004002', '55555555-5555-5555-5555-000000004003', '55555555-5555-5555-5555-000000004004', '55555555-5555-5555-5555-000000004005', '55555555-5555-5555-5555-000000004006', '55555555-5555-5555-5555-000000004007');
                 DELETE FROM roadmap_rules WHERE id IN ('66666666-6666-6666-6666-000000000140', '66666666-6666-6666-6666-000000000141', '66666666-6666-6666-6666-000000000142', '66666666-6666-6666-6666-000000000143', '66666666-6666-6666-6666-000000000144', '66666666-6666-6666-6666-000000000145');
                 DELETE FROM requirements WHERE id IN ('55555555-5555-5555-5555-000000004002', '55555555-5555-5555-5555-000000004003', '55555555-5555-5555-5555-000000004004', '55555555-5555-5555-5555-000000004005', '55555555-5555-5555-5555-000000004006', '55555555-5555-5555-5555-000000004007');
-                DELETE FROM source_references WHERE id = '33333333-3333-3333-3333-000000000013';
+                DELETE FROM source_references WHERE id = '33333333-3333-3333-3333-000000000014';
                 """);
         }
     }

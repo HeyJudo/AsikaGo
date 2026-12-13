@@ -11,7 +11,7 @@ public class AlignFireAndBarangayRequirementsMigrationTests
 {
     const string Step2 = "44444444-4444-4444-4444-000000000002";
     const string Step4 = "44444444-4444-4444-4444-000000000004";
-    const string BfpCharter = "33333333-3333-3333-3333-000000000013";
+    const string BfpCharter = "33333333-3333-3333-3333-000000000014";
     const string SomeBusinesses = "If your business"; // D28: not counted until checked
 
     static string Up() => string.Join("\n", new AlignFireAndBarangayRequirements().UpOperations
