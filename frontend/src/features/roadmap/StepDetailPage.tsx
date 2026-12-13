@@ -26,7 +26,7 @@ import {
 } from '@/features/progress/documentHelpers'
 import { isLastStep, StepCelebration } from '@/features/roadmap/StepCelebration'
 import { StepNotFound } from '@/features/roadmap/StepNotFound'
-import { WhereToGo } from '@/features/roadmap/WhereToGo'
+import { isOnlineOnly, WhereToGo } from '@/features/roadmap/WhereToGo'
 import { stepIcon, useStepIconTrigger } from '@/features/roadmap/stepIcons'
 import { GuestBanner } from '@/features/auth/GuestBanner'
 import { AskChat } from '@/features/assistant/AskChat'
@@ -94,6 +94,8 @@ function StepDetailContent({ number }: { number: number }) {
   const { active: iconActive, handlers: iconHandlers } = useStepIconTrigger()
   const reducedMotion = useReducedMotion()
   const [celebrating, setCelebrating] = useState<null | 'cheer' | 'big'>(null)
+  // Which card's button saved last, so a save error shows once, next to that button.
+  const [savedFrom, setSavedFrom] = useState<'top' | 'bottom'>('bottom')
   const queryClient = useQueryClient()
 
   if (isLoading) {
@@ -116,6 +118,25 @@ function StepDetailContent({ number }: { number: number }) {
     someBusinesses: someBusinessesRequirements,
     notApplicable: notApplicableRequirements,
   } = partitionDocuments(step.requirements)
+
+  function markNotDone(from: 'top' | 'bottom') {
+    setSavedFrom(from)
+    onMarkDone(false, {
+      play: () => doneRef.current?.play(),
+      buzz,
+      update: (value) => {
+        setCelebrating(null)
+        updateStatus(value)
+      },
+    })
+  }
+
+  const saveErrorAlert = (
+    <Alert variant="destructive" className="mt-3">
+      <AlertCircle className="size-4" />
+      <AlertDescription>We couldn't save this. Check your connection and try again.</AlertDescription>
+    </Alert>
+  )
 
   return (
     <AskChat stepNumber={Number(step.number)} className="bg-cream min-h-[calc(100svh-4rem)] px-6 py-4 md:px-8 md:py-6">
@@ -182,22 +203,13 @@ function StepDetailContent({ number }: { number: number }) {
               variant="outline"
               className="border-brand text-brand hover:bg-brand/5 h-11 shrink-0 rounded-full bg-white px-6 font-semibold"
               disabled={isPending}
-              onClick={() =>
-                onMarkDone(false, {
-                  play: () => doneRef.current?.play(),
-                  buzz,
-                  update: (value) => {
-                    setCelebrating(null)
-                    updateStatus(value)
-                  },
-                })
-              }
+              onClick={() => markNotDone('top')}
             >
               Mark as not done
             </Button>
           </div>
         )}
-        {done && saveError && (
+        {done && saveError && savedFrom === 'top' && (
           <Alert variant="destructive">
             <AlertCircle className="size-4" />
             <AlertDescription>We couldn't save this. Check your connection and try again.</AlertDescription>
@@ -328,14 +340,36 @@ function StepDetailContent({ number }: { number: number }) {
 
         <WhereToGo offices={step.offices} agency={step.agency} />
 
-        {/* Mark-done card: shown only when the step is not completed */}
-        {!done && (
+        {/* Bottom card: mark done, or undo where the user tapped (S7-UX-14) */}
+        {done ? (
+          <section className="border-gold/70 bg-gold/20 rounded-2xl border p-4 shadow-sm md:p-6">
+            <h2 className="text-navy mb-2 flex items-center gap-2.5 text-lg font-bold">
+              <StatusIcon kind="done" className="text-brand size-5 shrink-0" />
+              This step is marked as done
+            </h2>
+            <p className="text-navy mb-3 leading-relaxed">Tapped it by mistake? You can undo it.</p>
+            <Button
+              variant="outline"
+              className="border-brand text-brand hover:bg-brand/5 h-11 w-full rounded-full bg-white px-6 font-semibold md:w-auto"
+              disabled={isPending}
+              aria-busy={isPending}
+              onClick={() => markNotDone('bottom')}
+            >
+              {isPending ? 'Saving…' : 'Mark as not done'}
+            </Button>
+            {saveError && savedFrom === 'bottom' && saveErrorAlert}
+          </section>
+        ) : (
           <section className="border-border rounded-2xl border bg-white p-4 shadow-sm md:p-6">
             <h2 className="text-navy mb-2 flex items-center gap-2.5 text-lg font-bold">
               <CircleCheck className="text-brand size-5" />
               Done with this step?
             </h2>
-            <p className="text-navy mb-3 leading-relaxed">Mark it as done after you finish at the office.</p>
+            <p className="text-navy mb-3 leading-relaxed">
+              {isOnlineOnly(step.offices)
+                ? 'Mark it as done when you have your certificate or confirmation.'
+                : 'Mark it as done after you finish at the office.'}
+            </p>
             <Button
               className="bg-brand hover:bg-brand-dark h-11 w-full rounded-full px-6 font-semibold text-white md:w-auto"
               disabled={isPending}
@@ -358,12 +392,7 @@ function StepDetailContent({ number }: { number: number }) {
               <StatusIcon ref={doneRef} kind="done" className="size-4 shrink-0" />
               {isPending ? 'Saving…' : 'Mark this step as done'}
             </Button>
-            {saveError && (
-              <Alert variant="destructive" className="mt-3">
-                <AlertCircle className="size-4" />
-                <AlertDescription>We couldn't save this. Check your connection and try again.</AlertDescription>
-              </Alert>
-            )}
+            {saveError && saveErrorAlert}
           </section>
         )}
 

@@ -7,6 +7,11 @@ import { cn } from '@/lib/utils'
 
 type Office = StepDetail['offices'][number]
 
+// True when the step has offices and every one is online, so there is no office to finish at (S7-UX-14).
+export function isOnlineOnly(offices: Office[]) {
+  return offices.length > 0 && offices.every((o) => o.access === 'Online')
+}
+
 type MapProps = { name: string; address: string; mapsUrl: string }
 
 // Keyless Google Maps embed (no API key needed, checked for US-015-FE-01).
