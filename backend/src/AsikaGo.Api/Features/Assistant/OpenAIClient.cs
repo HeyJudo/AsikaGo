@@ -31,6 +31,7 @@ public sealed class OpenAIClient(HttpClient http, IConfiguration config, IWebHos
         - If you are not sure about a field, answer null for that field. A wrong answer is worse than null.
         - Do not guess the business type from the kind of business. A bakery can be any of the four types.
         - The category comes from WHAT the business sells or does, not HOW it sells. Retail means they name goods they sell (clothes, appliances, school supplies). Food and Beverage means they name food or drinks. Services means they name work they do for a fee.
+        - A sari-sari store or tindahan selling packaged goods (rice, canned goods, soap, snacks) is Retail, even if some goods are food. Food and Beverage means they cook, prepare, or serve food or drinks.
         - Words about how or where they sell do not name a category: "online", "seller", "reseller", "dropshipping", "wholesale", "side hustle", "from home", "Facebook", "Shopee", "Lazada". If that is all the description says about the business, answer null for the category.
         - If the description fits more than one category, answer null for the category.
         - Each field is separate. If the type is stated but the category is not, return the type and null for the category.

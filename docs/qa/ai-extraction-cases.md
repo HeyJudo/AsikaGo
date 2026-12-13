@@ -39,6 +39,7 @@ Each case is a business description written the way a real user might type it. T
 - A case is **wrong** when any field has a value that doesn't match the expected value.
 - A case is **null** when nothing is wrong but the model returned null for a field where we expected a value.
 - **Cases 21-25** were added in Sprint 5 (US-012-AI-02). They name only how the business sells, or use a vague word ("online", "reseller", "side hustle"), so the expected category is null.
+- **Cases 26-27** were added in Sprint 7 (S7-UX-13, AB#167). They check that a Filipino sari-sari store selling packaged goods (rice, canned goods, soap) maps to Retail while a karinderya cooking and serving ulam stays Food and Beverage.
 
 ## Test cases
 
@@ -69,6 +70,8 @@ Each case is a business description written the way a real user might type it. T
 | 23 | side hustle lang po, gusto ko gawing legal | Taglish, **unclear** | null | null |
 | 24 | I do online selling from home, just me, in my own name | English, **partly unclear** | Sole Proprietorship | null |
 | 25 | We're two friends starting a reseller business, partners | English, **partly unclear** | Partnership | null |
+| 26 | Nagtitinda ako ng bigas, de lata, at sabon sa maliit na tindahan sa harap ng bahay namin. Ako lang ang may-ari. | Tagalog | Sole Proprietorship | Retail |
+| 27 | Maliit na karinderya sa bahay, nagluluto at nagbebenta ng ulam at kanin araw-araw. Ako lang ang may-ari. | Tagalog | Sole Proprietorship | Food and Beverage |
 
 ## Revised instruction text for the model (US-012-AI-02)
 

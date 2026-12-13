@@ -55,7 +55,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasIndex(c => c.Name).IsUnique();
             e.HasData(
                 new BusinessCategory { Id = FoodAndBeverageId, Name = "Food and Beverage", Description = "Restaurants, cafes, and food stalls." },
-                new BusinessCategory { Id = RetailId, Name = "Retail", Description = "Selling goods directly to consumers." },
+                new BusinessCategory { Id = RetailId, Name = "Retail", Description = "Selling goods to customers, like a sari-sari store or online shop." },
                 new BusinessCategory { Id = ServicesId, Name = "Services", Description = "Offering skills or labor rather than goods." });
         });
 

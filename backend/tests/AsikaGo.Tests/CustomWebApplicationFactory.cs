@@ -68,7 +68,7 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
             {
                 Id = Guid.NewGuid(),
                 Name = "Retail",
-                Description = "Selling goods directly to consumers."
+                Description = "Selling goods to customers, like a sari-sari store or online shop."
             },
             new BusinessCategory
             {
