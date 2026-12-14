@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Back cream handle loop aligned to 3/4 perspective -->
+  <path d="M39.5 39V26C39.5 19.2 44.5 14.5 51.5 14.5C58.5 14.5 63.5 19.2 63.5 26V39" stroke="#f1ece0" stroke-width="5.4" stroke-linecap="round"/>
+
+  <!-- Plump gold boutique shopping bag body -->
+  <path d="M23.5 36.5H76.5C78.3 36.5 79.8 37.9 80 39.7L83.5 78.2C84 83.6 79.8 88 74.4 88H25.6C20.2 88 16 83.6 16.5 78.2L20 39.7C20.2 37.9 21.7 36.5 23.5 36.5Z" fill="#f1b132"/>
+
+  <!-- Crisp cream vertical seam & gusset Y-fold separating front panel (x=18..68) and side gusset -->
+  <path d="M68 38.5L70.5 85.5" stroke="#faf7f0" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M75.5 44V74.5M75.5 74.5L71.5 81M75.5 74.5L79.5 81" stroke="#faf7f0" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Subtle navy grommets centered on front face (center x=44.5) -->
+  <circle cx="32.5" cy="45.5" r="3.2" fill="#14215b"/>
+  <circle cx="56.5" cy="45.5" r="3.2" fill="#14215b"/>
+
+  <!-- Front bright white handle loop centered on front face -->
+  <path d="M32.5 45V29C32.5 21.8 37.8 16.8 44.5 16.8C51.2 16.8 56.5 21.8 56.5 29V45" stroke="#ffffff" stroke-width="5.6" stroke-linecap="round"/>
+
+  <!-- Warm decorative cream diamond motif centered on front panel -->
+  <path d="M44.5 58.5Q45.6 64.4 51.5 65.5Q45.6 66.6 44.5 72.5Q43.4 66.6 37.5 65.5Q43.4 64.4 44.5 58.5Z" fill="#faf7f0"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M84.5 22.5Q85.3 27.2 90 28Q85.3 28.8 84.5 33.5Q83.7 28.8 79 28Q83.7 27.2 84.5 22.5Z" fill="#f1b132"/>
+  <path d="M15.5 26.2Q16.1 29.4 19.3 30Q16.1 30.6 15.5 33.8Q14.9 30.6 11.7 30Q14.9 29.4 15.5 26.2Z" fill="#f1b132"/>
+</svg>

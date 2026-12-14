@@ -24,6 +24,7 @@ public static class AssessmentEndpoints
     {
         app.MapGet("/business-profile", GetBusinessProfile);
         app.MapPut("/business-profile", PutBusinessProfile);
+        app.MapPut("/business-profile/logo", PutLogo);
 
         return app;
     }
@@ -65,7 +66,8 @@ public static class AssessmentEndpoints
                 b.CityId,
                 b.City!.Name,
                 b.RegistrationStatus,
-                b.CreatedAt))
+                b.CreatedAt,
+                b.LogoPreset))
             .FirstOrDefaultAsync(ct);
 
         return profile is null
@@ -169,10 +171,32 @@ public static class AssessmentEndpoints
                 b.CityId,
                 b.City!.Name,
                 b.RegistrationStatus,
-                b.CreatedAt))
+                b.CreatedAt,
+                b.LogoPreset))
             .FirstAsync(ct);
 
         return TypedResults.Ok(response);
+    }
+
+    private static async Task<Results<Ok<BusinessProfileResponse>, IResult>> PutLogo(
+        HttpContext http, AppDbContext db, SaveLogoRequest request, CancellationToken ct)
+    {
+        var userId = GetUserId(http);
+        if (userId is null) return TypedResults.Unauthorized();
+
+        if (request.LogoPreset is not null && !BusinessLogos.Presets.Contains(request.LogoPreset))
+            return TypedResults.ValidationProblem(new Dictionary<string, string[]>
+            {
+                ["logoPreset"] = new[] { "Please choose one of the logos shown." },
+            });
+
+        var profile = await db.BusinessProfiles.FirstOrDefaultAsync(b => b.UserId == userId.Value, ct);
+        if (profile is null) return TypedResults.NotFound();
+
+        profile.LogoPreset = request.LogoPreset;
+        await db.SaveChangesAsync(ct);
+
+        return await GetBusinessProfile(http, db, ct);
     }
 
     private static Guid? GetUserId(HttpContext http)

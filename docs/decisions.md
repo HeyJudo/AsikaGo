@@ -152,6 +152,12 @@ The folder contains the editable profile. Category artwork uses the existing cat
 
 Use D33's face artboard beside the dialogue. Piko reacts once when he first comes into view, with one of five reactions chosen from roadmap progress: not started, early, middle, near done and complete. Each stage has six lines that use the real counts and next step name, and the same line is not shown twice in a row on one device. Tapping the folder pulls the card up out of the sleeve, then opens it in a larger reading view. Closing reverses the path. Edit details stays a separate link. Reduced motion uses the still pose and skips the folder movement. Full-body celebrations and chat retain their own cues. The count describes roadmap progress, not official approval.
 
+### D41. Preset business logos and a tilting card (AB#97 follow-up, December 14, 2026)
+
+Owners without a logo can pick one of 12 preset logos, 4 per category, in the opened business card ("Choose a logo"). Their own category is listed first, and "Category art" goes back to the default emblem. The backend stores only the preset name in `business_profiles.logo_preset` (nullable, max 40) through `PUT /api/business-profile/logo`, and rejects any name outside `BusinessLogos.Presets`. The SVGs ship with the frontend in `src/assets/logo-presets`, so no storage bucket or upload is needed. Uploading an owner's own logo stays out of scope until after the demo and would reuse D26's private bucket pattern.
+
+The opened card tilts toward the mouse, or follows a finger drag on phones, and springs back flat on release. Reduced motion keeps it flat. The card's shine is white, not gold, so gold stays on the emblem and folder.
+
 ## Doc drift to fix
 
 Backlog v1.1 moved US-002 (Preview) to Should Have and US-014 (Offices) to

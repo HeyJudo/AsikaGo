@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Storefront main body -->
+  <rect x="20" y="40" width="60" height="47" rx="5.5" fill="#faf7f0"/>
+
+  <!-- Interior shop alcove -->
+  <rect x="25" y="45" width="50" height="25.5" rx="3" fill="#f1ece0"/>
+
+  <!-- Chunky sari-sari candy/garapon jars (left) -->
+  <rect x="28.5" y="56.5" width="11" height="13.5" rx="3.2" fill="#f1b132"/>
+  <rect x="30.2" y="53.5" width="7.6" height="3.4" rx="1.7" fill="#14215b"/>
+  <rect x="31.5" y="61" width="5" height="4.8" rx="1.2" fill="#faf7f0"/>
+
+  <rect x="42" y="60" width="9" height="10" rx="2.8" fill="#f1b132"/>
+  <rect x="43.5" y="57.2" width="6" height="3.2" rx="1.6" fill="#14215b"/>
+
+  <!-- Wall shelf & bold packs (right) -->
+  <rect x="54.5" y="59" width="17.5" height="3.2" rx="1.6" fill="#f1b132"/>
+  <rect x="56.5" y="51" width="6" height="8" rx="1.8" fill="#f1b132"/>
+  <rect x="64.5" y="52.5" width="5.5" height="6.5" rx="1.8" fill="#faf7f0"/>
+
+  <!-- Bold gold counter ledge -->
+  <rect x="14.5" y="69.5" width="71" height="7.5" rx="3.75" fill="#f1b132"/>
+
+  <!-- Lower storefront base trim -->
+  <path d="M20 82H80V83.5C80 86 78 88 75.5 88H24.5C22 88 20 86 20 83.5V82Z" fill="#f1b132"/>
+
+  <!-- Alternating gold & cream scalloped awning -->
+  <!-- Stripe 1 (Gold) -->
+  <path d="M21 23.5C21 21.8 22.4 20.5 24 20.5H32.5L28 38.5V40C28 43.9 24.8 47 21 47C17.1 47 14 43.9 14 40V38.5L21 23.5Z" fill="#f1b132"/>
+  <!-- Stripe 2 (White) -->
+  <path d="M32.5 20.5H44L42.5 38.5V40C42.5 43.9 39.3 47 35.25 47C31.2 47 28 43.9 28 40V38.5L32.5 20.5Z" fill="#ffffff"/>
+  <!-- Stripe 3 (Gold) -->
+  <path d="M44 20.5H56L57.5 38.5V40C57.5 43.9 54.1 47 50 47C45.9 47 42.5 43.9 42.5 40V38.5L44 20.5Z" fill="#f1b132"/>
+  <!-- Stripe 4 (White) -->
+  <path d="M56 20.5H67.5L72 38.5V40C72 43.9 68.8 47 64.75 47C60.7 47 57.5 43.9 57.5 40V38.5L56 20.5Z" fill="#ffffff"/>
+  <!-- Stripe 5 (Gold) -->
+  <path d="M67.5 20.5H76C77.6 20.5 79 21.8 79 23.5L86 38.5V40C86 43.9 82.9 47 79 47C75.2 47 72 43.9 72 40V38.5L67.5 20.5Z" fill="#f1b132"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M84.5 11.5Q85.3 16.2 90 17Q85.3 17.8 84.5 22.5Q83.7 17.8 79 17Q83.7 16.2 84.5 11.5Z" fill="#f1b132"/>
+  <path d="M11.5 53.2Q12.1 56.4 15.3 57Q12.1 57.6 11.5 60.8Q10.9 57.6 7.7 57Q10.9 56.4 11.5 53.2Z" fill="#f1b132"/>
+</svg>

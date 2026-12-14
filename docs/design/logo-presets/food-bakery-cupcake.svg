@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Gold fluted cupcake wrapper -->
+  <path d="M21 57.5C24.5 55.2 28.5 55.2 32 57.5C35.5 55.2 39.5 55.2 43 57.5C46.5 55.2 53.5 55.2 57 57.5C60.5 55.2 64.5 55.2 68 57.5C71.5 55.2 75.5 55.2 79 57.5L73.5 83.2C72.8 86.6 69.8 89 66.3 89H33.7C30.2 89 27.2 86.6 26.5 83.2L21 57.5Z" fill="#f1b132"/>
+
+  <!-- Cream flute highlights on wrapper -->
+  <path d="M32 64L34.5 83.5M44 63.5L45 84M56 63.5L55 84M68 64L65.5 83.5" stroke="#faf7f0" stroke-width="3.2" stroke-linecap="round"/>
+
+  <!-- Swirled frosting tiers -->
+  <path d="M24 58.5C19.2 58.5 16.5 54.8 17.8 50.6C18.9 47 22.3 45 26 45H74C77.7 45 81.1 47 82.2 50.6C83.5 54.8 80.8 58.5 76 58.5H24Z" fill="#f1ece0"/>
+  <path d="M27.5 50.5C23.2 50.5 21 47 22.5 43.2C23.9 39.8 27.2 38 31 38H69C72.8 38 76.1 39.8 77.5 43.2C79 47 76.8 50.5 72.5 50.5H27.5Z" fill="#faf7f0"/>
+  <path d="M34 41.5C30.5 41.5 29 38.2 30.8 35C32.5 32 36.2 29.8 41.5 29.5H58.5C63.8 29.8 67.5 32 69.2 35C71 38.2 69.5 41.5 66 41.5H34Z" fill="#ffffff"/>
+
+  <!-- Subtle piping swirl lines -->
+  <path d="M27 52.5C36 54.5 64 54.5 73 52.5" stroke="#faf7f0" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M34 43.2C41 44.8 59 44.8 66 43.2" stroke="#f1ece0" stroke-width="2.6" stroke-linecap="round"/>
+
+  <!-- Navy cherry stem -->
+  <path d="M51.5 18.5C52.8 13.5 56.5 10.5 61 11.2" stroke="#14215b" stroke-width="3.4" stroke-linecap="round"/>
+
+  <!-- Glossy gold cherry -->
+  <circle cx="50" cy="24.5" r="8.2" fill="#f1b132"/>
+  <path d="M45.8 22.2C46.5 20.2 48.2 19 50.2 19" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M81 24.5Q81.8 29.2 86.5 30Q81.8 30.8 81 35.5Q80.2 30.8 75.5 30Q80.2 29.2 81 24.5Z" fill="#f1b132"/>
+  <path d="M18 29.2Q18.6 32.4 21.8 33Q18.6 33.6 18 36.8Q17.4 33.6 14.2 33Q17.4 32.4 18 29.2Z" fill="#f1b132"/>
+</svg>

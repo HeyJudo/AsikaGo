@@ -81,7 +81,7 @@ export function MyBusinessPage() {
         </motion.div>
         {user?.is_anonymous && <GuestBanner />}
         <div className="grid items-center gap-6 @min-[54rem]:grid-cols-[1.25fr_1fr] @min-[54rem]:gap-[5cqw]">
-          <BusinessFolder profile={data} />
+          <BusinessFolder profile={data} owner={user?.is_anonymous ? undefined : fullName || undefined} />
           <MyBusinessRouteProgress
             status={status}
             roadmap={roadmap.data}

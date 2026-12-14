@@ -25,4 +25,18 @@ public sealed record BusinessProfileResponse(
     Guid CityId,
     string CityName,
     RegistrationStatus RegistrationStatus,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt,
+    string? LogoPreset);
+
+public sealed record SaveLogoRequest(string? LogoPreset);
+
+// D41: the preset logos the frontend ships. The backend only stores one of these names.
+public static class BusinessLogos
+{
+    public static readonly IReadOnlySet<string> Presets = new HashSet<string>
+    {
+        "food-steaming-bowl", "food-coffee-cup", "food-bakery-cupcake", "food-sizzle-skillet",
+        "retail-sari-sari", "retail-shopping-bag", "retail-parcel-box", "retail-market-basket",
+        "services-barber", "services-laundry", "services-repair", "services-tailoring",
+    };
+}
