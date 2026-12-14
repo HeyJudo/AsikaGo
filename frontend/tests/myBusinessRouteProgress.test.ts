@@ -6,6 +6,7 @@ import { MemoryRouter } from 'react-router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createServer, type ViteDevServer } from 'vite'
 import type { RoadmapResponse } from '../src/lib/queries.ts'
+import { ERROR_LINE, LINES, LOADING_LINE, type Stage } from '../src/components/piko/pikoCompanion.ts'
 
 let server: ViteDevServer
 let Panel: typeof import('../src/features/assessment/MyBusinessRouteProgress.tsx').MyBusinessRouteProgress
@@ -33,40 +34,76 @@ const roadmap: RoadmapResponse = {
   })),
 }
 
+// The bubble line is picked at random, so check it against the whole stage pool.
+function bubble(html: string) {
+  return html.match(/<p class="bg-cream[^"]*">([^<]*)<\/p>/)?.[1].replace(/&#x27;/g, "'")
+}
+function said(stage: Stage, p: { done: number; total: number; allDone: boolean; step: string }) {
+  return LINES[stage].map((l) => l.say({ ...p, left: p.total - p.done }))
+}
+
 function render(data: RoadmapResponse | null | undefined, isPending = false, isError = false, isFetching = false) {
   return renderToStaticMarkup(createElement(MemoryRouter, null,
-    createElement(Panel, { roadmap: data, isPending, isError, isFetching, onRetry: () => {} }),
+    createElement(Panel, { roadmap: data, status: 'Registration in progress', isPending, isError, isFetching, onRetry: () => {} }),
   ))
 }
 
 test('progress uses API values, accessible counts, and the next step name and destination', () => {
   const html = render(roadmap)
-  assert.match(html, />33%<\/p>/)
+  assert.match(html, />33% complete<\/p>/)
   assert.match(html, /role="progressbar" aria-label="Steps done" aria-valuemin="0" aria-valuemax="3" aria-valuenow="1" aria-valuetext="1 of 3 steps done"/)
-  assert.match(html, /translateX\(-67%\)/)
+  assert.match(html, />1\/3<\/p>/)
   assert.match(html, /href="\/roadmap\/steps\/2"/)
-  assert.match(html, /Next: Step 2 · Apply for a business permit with a long name/)
+  assert.match(html, /Next: Step 2<\/span>Apply for a business permit with a long name/)
   assert.doesNotMatch(html, /You&#x27;re here/)
 })
 
 test('next step lookup accepts numeric strings from the API', () => {
   const html = render({ ...roadmap, completedSteps: '1', progressPercent: '33', nextStepNumber: '2' })
-  assert.match(html, /Next: Step 2 · Apply for a business permit with a long name/)
+  assert.match(html, /Next: Step 2<\/span>Apply for a business permit with a long name/)
   const stringSteps = roadmap.steps.map(step => ({ ...step, number: String(step.number) }))
-  assert.match(render({ ...roadmap, steps: stringSteps }), /Next: Step 2 · Apply for a business permit with a long name/)
+  assert.match(render({ ...roadmap, steps: stringSteps }), /Next: Step 2<\/span>Apply for a business permit with a long name/)
+})
+
+test('the completed route no longer prompts the owner to prepare for another step', () => {
+  const html = render({ ...roadmap, completedSteps: 3, progressPercent: 100, nextStepNumber: null })
+  assert.ok(said('complete', { done: 3, total: 3, allDone: true, step: '' }).includes(bubble(html)!), bubble(html))
+  assert.match(html, /data-cue="celebrate"/)
+  assert.doesNotMatch(html, /View requirements/)
+})
+
+test('Piko reacts and speaks for the stage, with the real count and next step', () => {
+  const step = (i: number) => roadmap.steps[i].name
+  const cases: [Stage, Partial<RoadmapResponse>, string, string][] = [
+    ['notStarted', { completedSteps: 0, nextStepNumber: 1 }, 'curious', step(0)],
+    ['near', { completedSteps: 2, nextStepNumber: 3 }, 'hop', step(2)],
+  ]
+  for (const [stage, change, cue, next] of cases) {
+    const html = render({ ...roadmap, ...change })
+    assert.match(html, new RegExp(`data-cue="${cue}"`))
+    assert.ok(said(stage, { done: Number(change.completedSteps), total: 3, allDone: false, step: next }).includes(bubble(html)!), bubble(html))
+  }
+  const early = render({ ...roadmap, steps: [...roadmap.steps, ...roadmap.steps].map((s, i) => ({ ...s, number: i + 1 })) })
+  assert.match(early, /data-cue="encourage"/)
+  const mid = render({ ...roadmap, completedSteps: 3, nextStepNumber: 4, steps: [...roadmap.steps, ...roadmap.steps].map((s, i) => ({ ...s, number: i + 1 })) })
+  assert.match(mid, /data-cue="nod"/)
+})
+
+test('the bubble row reserves two lines, so the line change after loading does not move the panel', () => {
+  assert.match(render(undefined, true), /<div class="my-5 flex min-h-16 items-center/)
 })
 
 test('zero completed steps still show progress and the first step', () => {
   const html = render({ ...roadmap, completedSteps: 0, progressPercent: 0, nextStepNumber: 1 })
-  assert.match(html, />0%<\/p>/)
+  assert.match(html, />0% complete<\/p>/)
   assert.match(html, /0 of 3 steps done/)
   assert.match(html, /href="\/roadmap\/steps\/1"/)
 })
 
-test('all done shows full progress, roadmap link, and checked Biz dot', () => {
+test('all done shows full progress, roadmap link, and completed destination', () => {
   const html = render({ ...roadmap, completedSteps: 3, progressPercent: 100, nextStepNumber: null })
-  assert.match(html, />100%<\/p>/)
-  assert.match(html, /All 3 steps done\./)
+  assert.match(html, />100% complete<\/p>/)
+  assert.match(html, /All steps done/)
   assert.match(html, /href="\/roadmap"/)
   assert.match(html, /See my roadmap/)
   assert.equal((html.match(/lucide-check/g) ?? []).length, 2)
@@ -86,18 +123,22 @@ test('absent or empty roadmaps retain the roadmap link and do not mark Biz done'
 test('initial loading and errors stay inside the panel and retain other route stops', () => {
   const loading = render(undefined, true)
   assert.match(loading, /role="status"[^>]*>Loading your progress…/)
+  assert.equal(bubble(loading), LOADING_LINE)
+  assert.doesNotMatch(loading, /data-cue=/)
   assert.match(loading, /Profile saved/)
   assert.match(loading, /Your destination/)
   assert.doesNotMatch(loading, /href="\/roadmap"|role="progressbar"/)
   const error = render(undefined, false, true)
   assert.match(error, /role="alert"[^>]*>We couldn&#x27;t load your progress/)
+  assert.equal(bubble(error), ERROR_LINE)
+  assert.doesNotMatch(error, /data-cue=/)
   assert.match(error, /<button type="button"[^>]*>Try again<\/button>/)
   assert.match(error, /Profile saved/)
 })
 
 test('cached progress survives background refresh and refresh failure', () => {
   const html = render(roadmap, false, true)
-  assert.match(html, />33%<\/p>/)
+  assert.match(html, />33% complete<\/p>/)
   assert.match(html, /href="\/roadmap\/steps\/2"/)
   assert.match(html, /role="alert"[^>]*>We couldn&#x27;t refresh your progress/)
   assert.match(html, /Try again/)
@@ -107,7 +148,7 @@ test('cached progress survives background refresh and refresh failure', () => {
 
 test('unknown next step falls back to the roadmap link without marking Biz done', () => {
   const html = render({ ...roadmap, nextStepNumber: 7 })
-  assert.match(html, />33%<\/p>/)
+  assert.match(html, />33% complete<\/p>/)
   assert.match(html, /1 of 3 steps done/)
   assert.match(html, /href="\/roadmap"/)
   assert.match(html, /See my roadmap/)
@@ -131,11 +172,15 @@ test('MyBusinessPage passes cached roadmap data to the panel', () => {
   client.setQueryData(['roadmap'], roadmap)
   const html = renderToStaticMarkup(createElement(QueryClientProvider, { client },
     createElement(Auth, null, createElement(MemoryRouter, null, createElement(Page)))))
-  assert.match(html, />33%<\/p>/)
-  assert.match(html, /Next: Step 2 · Apply for a business permit with a long name/)
+  assert.match(html, />33% complete<\/p>/)
+  assert.match(html, /Next: Step 2<\/span>Apply for a business permit with a long name/)
+  assert.match(html, /data-cue="encourage"/)
+  assert.match(html, /href="\/assessment"/)
+  assert.match(html, /View requirements/)
+  assert.match(html, /<details[^>]*>[\s\S]*Registration details[\s\S]*href="\/roadmap"/)
   assert.doesNotMatch(html, /Loading your progress/)
-  assert.match(html, /Registration Status<\/dt><dd[^>]*>In progress<\/dd>/)
-  assert.doesNotMatch(html, /Registration Status<\/dt><dd[^>]*>Planning<\/dd>/)
+  assert.match(html, /<h2[^>]*>Registration in progress<\/h2>/)
+  assert.doesNotMatch(html, /<h2[^>]*>Planning<\/h2>/)
 })
 
 test('MyBusinessPage Registration Status reflects roadmap progress instead of stale Planning', () => {
@@ -161,8 +206,8 @@ test('MyBusinessPage Registration Status reflects roadmap progress instead of st
     steps: roadmap.steps.map((s) => ({ ...s, status: 'Completed' })),
   }
   const allDoneHtml = renderMyBusiness('Planning', allDoneRoadmap)
-  assert.match(allDoneHtml, /Registration Status<\/dt><dd[^>]*>All steps done<\/dd>/)
-  assert.doesNotMatch(allDoneHtml, /Registration Status<\/dt><dd[^>]*>Planning<\/dd>/)
+  assert.match(allDoneHtml, /<h2[^>]*>All steps done<\/h2>/)
+  assert.doesNotMatch(allDoneHtml, /<h2[^>]*>Planning<\/h2>/)
 
   const notStartedRoadmap: RoadmapResponse = {
     ...roadmap,
@@ -171,15 +216,15 @@ test('MyBusinessPage Registration Status reflects roadmap progress instead of st
     nextStepNumber: 1,
     steps: roadmap.steps.map((s) => ({ ...s, status: 'NotStarted', preparedCount: 0 })),
   }
-  assert.match(renderMyBusiness('Planning', notStartedRoadmap), /Registration Status<\/dt><dd[^>]*>Not started<\/dd>/)
-  assert.match(renderMyBusiness('Started', notStartedRoadmap), /Registration Status<\/dt><dd[^>]*>In progress<\/dd>/)
+  assert.match(renderMyBusiness('Planning', notStartedRoadmap), /<h2[^>]*>Registration not started<\/h2>/)
+  assert.match(renderMyBusiness('Started', notStartedRoadmap), /<h2[^>]*>Registration in progress<\/h2>/)
 
   const docCheckedRoadmap: RoadmapResponse = {
     ...notStartedRoadmap,
     steps: notStartedRoadmap.steps.map((s, i) => (i === 0 ? { ...s, status: 'InProgress', preparedCount: 1 } : s)),
   }
-  assert.match(renderMyBusiness('Planning', docCheckedRoadmap), /Registration Status<\/dt><dd[^>]*>In progress<\/dd>/)
+  assert.match(renderMyBusiness('Planning', docCheckedRoadmap), /<h2[^>]*>Registration in progress<\/h2>/)
 
   // While roadmap is loading, do not flash stale Planning
-  assert.match(renderMyBusiness('Planning', undefined), /Registration Status<\/dt><dd[^>]*>—<\/dd>/)
+  assert.match(renderMyBusiness('Planning', undefined), /<h2[^>]*>Registration progress<\/h2>/)
 })

@@ -1,9 +1,8 @@
-import { Link, Navigate } from 'react-router'
+import { Navigate } from 'react-router'
 import { motion, type Variants } from 'motion/react'
-import { AlertCircle, ArrowRight, MapIcon, PenLine } from 'lucide-react'
+import { AlertCircle } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
+import { BusinessFolder } from './BusinessFolder'
 import { FullPageError, FullPageLoader } from '@/components/PageStates'
 import { GoogleButton } from '@/components/GoogleButton'
 import { useAuth } from '@/app/AuthProvider'
@@ -16,15 +15,6 @@ const list: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.08
 const item: Variants = {
   hidden: { opacity: 0, y: 16 },
   show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' } },
-}
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <dt className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">{label}</dt>
-      <dd className="text-navy font-semibold break-words">{children}</dd>
-    </div>
-  )
 }
 
 function GuestBanner() {
@@ -58,15 +48,13 @@ function deriveRegistrationStatus(
   startingStatus: BusinessProfile['registrationStatus'],
 ): string {
   if (roadmap && roadmap.steps.length > 0) {
-    if (roadmap.nextStepNumber === null) return 'All steps done'
     const hasProgress =
       Number(roadmap.completedSteps) > 0 ||
       roadmap.steps.some((step) => step.status === 'InProgress' || Number(step.preparedCount) > 0)
-    if (hasProgress) return 'In progress'
-    return startingStatus === 'Started' ? 'In progress' : 'Not started'
+    if (hasProgress) return 'Registration in progress'
   }
-  if (isPending && roadmap === undefined) return '—'
-  return startingStatus === 'Started' ? 'In progress' : 'Not started'
+  if (isPending && roadmap === undefined) return 'Registration progress'
+  return startingStatus === 'Started' ? 'Registration in progress' : 'Registration not started'
 }
 
 export function MyBusinessPage() {
@@ -80,87 +68,29 @@ export function MyBusinessPage() {
 
   const fullName = String(user?.user_metadata?.full_name ?? user?.user_metadata?.name ?? '').trim()
   const firstName = fullName.split(/\s+/)[0] || 'Guest'
-  const created = user?.created_at ? new Date(user.created_at).toLocaleDateString('en-PH', { dateStyle: 'long' }) : '—'
+  const status = deriveRegistrationStatus(roadmap.data, roadmap.isPending, data.registrationStatus)
 
   return (
-    <AskChat className="bg-cream min-h-[calc(100svh-4rem)] px-4 py-8 md:py-12">
-      <motion.div variants={list} initial="hidden" animate="show" className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-        <motion.div variants={item} className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-brand font-semibold">Magandang araw, {firstName}!</p>
-            <h1 className="text-navy text-3xl font-extrabold md:text-4xl">My Business</h1>
-          </div>
-          <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }} className="self-start sm:self-auto">
-            <Button asChild variant="outline" className="h-11 rounded-full px-6 font-semibold">
-              <Link to="/assessment">
-                <PenLine aria-hidden="true" />
-                Edit Details
-              </Link>
-            </Button>
-          </motion.div>
-        </motion.div>
-
-        {user?.is_anonymous && <GuestBanner />}
-
-        <div className="grid gap-6 md:grid-cols-3">
-          <motion.div variants={item} className="md:col-span-2">
-            <Card className="h-full">
-              <CardContent className="flex flex-col gap-6">
-                <div className="min-w-0">
-                  <p className="text-brand text-xs font-semibold tracking-widest uppercase">Business Profile · Pasig City</p>
-                  <h2 className="text-navy mt-1 text-2xl font-bold break-words">
-                    {data.businessName || `Your ${data.categoryName.toLowerCase()} business`}
-                  </h2>
-                </div>
-                <dl className="grid gap-5 sm:grid-cols-2">
-                  <Field label="Business Type">{data.businessType}</Field>
-                  <Field label="Category">{data.categoryName}</Field>
-                  <Field label="City">{data.cityName}</Field>
-                  <Field label="Registration Status">
-                    {deriveRegistrationStatus(roadmap.data, roadmap.isPending, data.registrationStatus)}
-                  </Field>
-                </dl>
-              </CardContent>
-            </Card>
-          </motion.div>
-
-          <motion.div variants={item} className="flex flex-col gap-6">
-            <MyBusinessRouteProgress
-              roadmap={roadmap.data}
-              isPending={roadmap.isPending}
-              isError={roadmap.isError}
-              isFetching={roadmap.isFetching}
-              onRetry={() => void roadmap.refetch()}
-            />
-
-            <Card className="hover:border-brand/50 transition-colors">
-              <Link to="/roadmap" className="block min-h-[44px]">
-                <CardContent className="flex items-center justify-between gap-3">
-                  <div className="flex items-start gap-3">
-                    <MapIcon className="text-brand mt-0.5 size-6 shrink-0" aria-hidden="true" />
-                    <div>
-                      <p className="text-navy font-semibold">View your registration roadmap</p>
-                      <p className="text-muted-foreground text-sm">See every Pasig City permit you need, in the right order.</p>
-                    </div>
-                  </div>
-                  <ArrowRight className="text-muted-foreground size-5 shrink-0" aria-hidden="true" />
-                </CardContent>
-              </Link>
-            </Card>
-          </motion.div>
-        </div>
-
+    <AskChat inlineTrigger className="bg-cream text-navy min-h-[calc(100svh-4rem)] px-4 py-6 md:min-h-[calc(100svh-5rem)] md:px-8 md:py-12">
+      <motion.div variants={list} initial="hidden" animate="show" className="@container mx-auto flex w-full max-w-[1120px] flex-col gap-6">
         <motion.div variants={item}>
-          <Card>
-            <CardContent className="flex flex-col gap-4">
-              <h2 className="text-navy text-lg font-bold">Account</h2>
-              <dl className="grid gap-5 sm:grid-cols-2">
-                <Field label="Email">{user?.email || 'Guest — not linked to Google yet'}</Field>
-                <Field label="Creation Date">{created}</Field>
-              </dl>
-            </CardContent>
-          </Card>
+          <h1 className="text-muted-foreground text-xs font-bold tracking-[0.16em] uppercase">My Business</h1>
+          <p className="mt-1 text-[clamp(1.4rem,6.5cqw,2.75rem)] leading-tight font-bold tracking-tight wrap-anywhere">
+            Magandang araw, {firstName}!
+          </p>
         </motion.div>
+        {user?.is_anonymous && <GuestBanner />}
+        <div className="grid items-center gap-6 @min-[54rem]:grid-cols-[1.25fr_1fr] @min-[54rem]:gap-[5cqw]">
+          <BusinessFolder profile={data} />
+          <MyBusinessRouteProgress
+            status={status}
+            roadmap={roadmap.data}
+            isPending={roadmap.isPending}
+            isError={roadmap.isError}
+            isFetching={roadmap.isFetching}
+            onRetry={() => void roadmap.refetch()}
+          />
+        </div>
       </motion.div>
     </AskChat>
   )

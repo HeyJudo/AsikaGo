@@ -42,6 +42,7 @@ function SiteHeader() {
   const { pathname } = useLocation()
   const onSignIn = pathname === '/sign-in'
   const name = user?.email || 'Guest'
+  const onBusiness = pathname === '/my-business'
   // A guest's progress is tied to this browser session, so signing out loses it for good (S7-UX-07).
   const [confirmGuestSignOut, setConfirmGuestSignOut] = useState(false)
   const { link, pending, error } = useLinkGoogle(pathname)
@@ -58,7 +59,7 @@ function SiteHeader() {
         to="/"
         className="flex min-h-11 items-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-white"
       >
-        <img src={logo} alt="AsikaGo" className="h-8 w-auto sm:h-9 md:h-12" />
+        <img src={logo} alt="AsikaGo" className={cn('h-8 w-auto sm:h-9 md:h-12', onBusiness && 'max-sm:h-6')} />
       </Link>
 
       {!loading &&
@@ -71,14 +72,19 @@ function SiteHeader() {
               <span className="bg-gold text-navy flex size-10 shrink-0 items-center justify-center rounded-full">
                 <UserRound className="size-5" aria-hidden="true" />
               </span>
-              <span className="hidden min-w-0 max-w-48 truncate text-sm font-semibold sm:block">
-                {name}
+              <span className={cn('min-w-0 max-w-48 truncate text-sm font-semibold', !onBusiness && 'hidden sm:block')}>
+                {onBusiness ? 'Account' : name}
               </span>
               <ChevronDown className="size-4 shrink-0 mr-1 sm:mr-0" aria-hidden="true" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-60 rounded-xl p-1.5">
-              <DropdownMenuLabel className="truncate text-xs text-muted-foreground">
+              <DropdownMenuLabel className="text-xs text-muted-foreground wrap-anywhere">
                 {name}
+                {onBusiness && user.created_at && (
+                  <span className="mt-1 block">
+                    Account created {new Date(user.created_at).toLocaleDateString('en-PH', { dateStyle: 'long' })}
+                  </span>
+                )}
               </DropdownMenuLabel>
               {MENU_LINKS.map(({ to, label, Icon }) => {
                 const current = pathname === to
