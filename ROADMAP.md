@@ -1,3 +1,12 @@
+# My Business folder and greeting (follow-up to AB#97)
+
+- [x] Use a responsive folder, category emblem and edit link. Keep the category fallback for unnamed businesses.
+- [x] Show the step count, next requirement and face-only Piko greeting. Keep registration details expandable and account information in the existing menu.
+- [x] Piko reacts to progress with five face reactions and varied lines. Tapping the folder pulls the card out into a reading view and tucks it back on close.
+- [x] Owners pick one of 12 preset logos from the opened card (D41). The opened card tilts with the mouse or a finger and has a white shine with the owner name and join date.
+- [x] Verify the new greeting, reduced motion and cached roadmap states with frontend tests and local browser fixtures. Check 320, 360, 390, 768, 1024, 1280 and 1440 px.
+- [ ] Review with the product owner and verify with live accounts. Parent story remains open.
+
 # Guest roadmap and document fixes (S7-UX-17)
 
 - [x] All documents (#31) shows completed step names on up to two lines with counts aligned to the first line. All ten retail steps fit at 360 px.

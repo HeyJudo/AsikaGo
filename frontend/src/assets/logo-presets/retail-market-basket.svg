@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Produce peeking behind basket rim (bold, clean silhouettes for 48px) -->
+  <!-- Left plump root with leafy gold sprouts -->
+  <path d="M24 38L20.5 30.5M28 36.5L27.5 28.5M32 38L35 32" stroke="#f1b132" stroke-width="3.4" stroke-linecap="round"/>
+  <ellipse cx="28.5" cy="46.5" rx="8" ry="9.8" transform="rotate(-12 28.5 46.5)" fill="#faf7f0"/>
+
+  <!-- Center warm fruit & cream gourd -->
+  <circle cx="44.5" cy="46" r="10" fill="#f1b132"/>
+  <circle cx="58" cy="47" r="9.6" fill="#ffffff"/>
+  <path d="M58 38.2C58.8 34.8 60.8 33 63.5 33.2" stroke="#14215b" stroke-width="2.8" stroke-linecap="round"/>
+
+  <!-- Right tropical market leaf -->
+  <path d="M67 49C69.2 38 76 31 83 30.8C84 38.5 79.8 46.8 71 50.8L67 49Z" fill="#f1b132"/>
+  <path d="M70 47.5L78.8 36.5" stroke="#faf7f0" stroke-width="2.6" stroke-linecap="round"/>
+
+  <!-- Tall arched cream bayong handle -->
+  <path d="M30 51.5V37.5C30 23.5 38.5 16 50 16C61.5 16 70 23.5 70 37.5V51.5" stroke="#faf7f0" stroke-width="6.4" stroke-linecap="round"/>
+
+  <!-- Wide gold woven basket body -->
+  <path d="M18 54H82L76.8 77.8C75.5 83.7 70.3 88 64.2 88H35.8C29.7 88 24.5 83.7 23.2 77.8L18 54Z" fill="#f1b132"/>
+
+  <!-- Clean diagonal woven lattice lines inside basket -->
+  <g stroke="#faf7f0" stroke-width="2.8" stroke-linecap="round">
+    <path d="M23.5 63.5L44 84M29 58L56.5 85.5M43 58L70 85M57 58L75.5 76.5"/>
+    <path d="M43 58L24.5 76.5M57 58L30 85M71 58L43.5 85.5M76.5 63.5L56 84"/>
+  </g>
+
+  <!-- Chunky rounded gold basket rim lip -->
+  <rect x="13.5" y="48.5" width="73" height="8" rx="4" fill="#f1b132"/>
+  <circle cx="30" cy="52.5" r="2.4" fill="#faf7f0"/>
+  <circle cx="70" cy="52.5" r="2.4" fill="#faf7f0"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M15.5 19.5Q16.3 24.2 21 25Q16.3 25.8 15.5 30.5Q14.7 25.8 10 25Q14.7 24.2 15.5 19.5Z" fill="#f1b132"/>
+  <path d="M85.5 21.2Q86.1 24.4 89.3 25Q86.1 25.6 85.5 28.8Q84.9 25.6 81.7 25Q84.9 24.4 85.5 21.2Z" fill="#f1b132"/>
+</svg>

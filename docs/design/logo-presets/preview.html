@@ -1,0 +1,2268 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AsikaGo — Preset Business Logos Preview</title>
+  <style>
+    :root {
+      --brand: #2340d5;
+      --brand-dark: #1a31a8;
+      --gold: #f1b132;
+      --navy: #14215b;
+      --cream: #faf7f0;
+      --cream-deep: #f1ece0;
+      --white: #ffffff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Poppins', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--cream);
+      color: var(--navy);
+      line-height: 1.45;
+      padding: 36px 28px 64px;
+    }
+
+    .page { max-width: 1320px; margin: 0 auto; }
+
+    header.hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      padding-bottom: 24px;
+      border-bottom: 2px solid var(--cream-deep);
+      margin-bottom: 28px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--brand);
+      margin-bottom: 6px;
+    }
+
+    h1 { font-size: 32px; font-weight: 800; letter-spacing: -0.02em; color: var(--navy); }
+    .subtitle { margin-top: 6px; font-size: 14px; color: #465078; max-width: 680px; }
+
+    .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+    .swatch {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--white); border: 1px solid var(--cream-deep);
+      border-radius: 999px; padding: 5px 10px 5px 6px;
+      font-size: 11px; font-weight: 600; color: var(--navy);
+    }
+    .swatch-dot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(20, 33, 91, 0.14); }
+
+    .context-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 40px;
+    }
+
+    .folder-mock { position: relative; padding-top: 14px; }
+    .folder-tab {
+      position: absolute; top: 0; left: 0; width: 40%; height: 28px;
+      background: var(--gold); border-radius: 14px 20px 0 0;
+    }
+    .folder-body {
+      background: var(--gold); border-radius: 0 18px 18px 18px;
+      padding: 14px 14px 16px; box-shadow: 0 10px 22px rgba(20, 33, 91, 0.08);
+    }
+    .biz-card {
+      background: linear-gradient(135deg, var(--brand-dark), var(--brand));
+      border-radius: 16px; padding: 18px 18px; color: var(--white);
+      display: grid; grid-template-columns: 1fr 92px; align-items: center; gap: 12px;
+      box-shadow: 0 6px 14px rgba(20, 33, 91, 0.25);
+    }
+    .biz-card h4 { font-size: 18px; font-weight: 800; line-height: 1.15; }
+    .biz-card .biz-cat { font-size: 12px; font-weight: 600; margin-top: 4px; opacity: 0.95; }
+    .biz-card .biz-meta { font-size: 11px; opacity: 0.85; margin-top: 2px; }
+    .biz-card .biz-city { font-size: 11px; font-weight: 600; margin-top: 10px; opacity: 0.95; }
+
+    .category-section { margin-bottom: 44px; }
+    .section-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .section-header h2 { font-size: 22px; font-weight: 800; color: var(--navy); }
+    .count-pill {
+      background: var(--cream-deep); color: var(--navy);
+      font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+    }
+
+    .preset-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+
+    .preset-card {
+      background: var(--white); border: 1.5px solid var(--cream-deep);
+      border-radius: 20px; overflow: hidden;
+      box-shadow: 0 6px 18px rgba(20, 33, 91, 0.05);
+      display: flex; flex-direction: column;
+    }
+    .card-head { padding: 16px 20px 14px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .cat-badge {
+      display: inline-block; font-size: 11px; font-weight: 700; color: var(--brand);
+      background: var(--cream); border: 1px solid var(--cream-deep);
+      border-radius: 999px; padding: 2px 9px; margin-bottom: 5px;
+    }
+    .card-head h3 { font-size: 18px; font-weight: 800; color: var(--navy); }
+    .file-label { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; color: #5b6478; margin-top: 2px; }
+
+    .blue-stage {
+      background: linear-gradient(135deg, var(--brand-dark), var(--brand));
+      padding: 22px 24px; display: flex; align-items: center; justify-content: space-around; gap: 20px;
+    }
+    .emblem-slot { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .small-stack { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+
+    .emblem {
+      display: grid; place-items: center; aspect-ratio: 1; border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.10);
+      padding: 6%;
+    }
+    .emblem-inner {
+      width: 100%; height: 100%; display: grid; place-items: center;
+      border-radius: 9999px; border: 2px dotted rgba(255, 255, 255, 0.55);
+    }
+    .emblem-inner svg { width: 80%; height: 80%; display: block; }
+
+    .emblem-160 { width: 160px; height: 160px; }
+    .emblem-92  { width: 92px;  height: 92px; }
+    .emblem-56  { width: 56px;  height: 56px; }
+    .emblem-56 .emblem-inner { border-width: 1.5px; }
+
+    .raw-48 { width: 48px; height: 48px; display: grid; place-items: center; }
+    .raw-48 svg { width: 48px; height: 48px; display: block; }
+    .size-tag { font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, 0.82); }
+
+    .cream-stage {
+      background: var(--cream); padding: 16px 20px;
+      display: flex; align-items: center; gap: 18px;
+      border-top: 1.5px solid var(--cream-deep);
+    }
+    .cream-icon {
+      width: 84px; height: 84px; flex: 0 0 84px; display: grid; place-items: center;
+      border-radius: 16px; background: var(--cream); border: 1.5px dashed var(--cream-deep);
+    }
+    .cream-icon svg { width: 70px; height: 70px; display: block; }
+    .cream-label { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--navy); opacity: 0.72; }
+    .preset-desc { margin-top: 4px; font-size: 13px; color: var(--navy); }
+
+    @media (max-width: 980px) {
+      .context-strip { grid-template-columns: 1fr; }
+      .preset-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div>
+        <span class="eyebrow">AsikaGo · Preset Business Logo System</span>
+        <h1>12 Brand Preset Logos</h1>
+        <p class="subtitle">
+          Flat rounded vector emblems (<code>viewBox="0 0 100 100"</code>) built strictly from the AsikaGo palette for Pasig City micro-entrepreneurs. Shown inside the <code>CategoryEmblem</code> round badge on the My Business blue card gradient at 160 px and 56 px, raw at 48 px, and on brand cream.
+        </p>
+      </div>
+      <div class="swatches" aria-label="Brand palette">
+        <span class="swatch"><span class="swatch-dot" style="background:#2340d5"></span>#2340d5</span>
+        <span class="swatch"><span class="swatch-dot" style="background:#1a31a8"></span>#1a31a8</span>
+        <span class="swatch"><span class="swatch-dot" style="background:#f1b132"></span>#f1b132</span>
+        <span class="swatch"><span class="swatch-dot" style="background:#14215b"></span>#14215b</span>
+        <span class="swatch"><span class="swatch-dot" style="background:#faf7f0"></span>#faf7f0</span>
+        <span class="swatch"><span class="swatch-dot" style="background:#f1ece0"></span>#f1ece0</span>
+        <span class="swatch"><span class="swatch-dot" style="background:#ffffff"></span>#ffffff</span>
+      </div>
+    </header>
+
+    <section aria-label="In-card context preview" class="context-strip">
+      <div class="folder-mock">
+        <div class="folder-tab"></div>
+        <div class="folder-body">
+          <div class="biz-card">
+            <div>
+              <h4>Aling Nena's Lugawan</h4>
+              <div class="biz-cat">Food and Beverage</div>
+              <div class="biz-meta">Sole Proprietorship</div>
+              <div class="biz-city">Pasig City</div>
+            </div>
+            <div class="emblem emblem-92"><div class="emblem-inner"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Rising cream steam waves -->
+  <path d="M35 39C31.5 34 39 30 35 23.5" stroke="#faf7f0" stroke-width="4.8" stroke-linecap="round"/>
+  <path d="M50 38C45.5 31 54.5 26 50 17" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round"/>
+  <path d="M65 39C61.5 34 69 30 65 23.5" stroke="#faf7f0" stroke-width="4.8" stroke-linecap="round"/>
+
+  <!-- Bowl rounded foot -->
+  <path d="M35.5 81.5H64.5C67 81.5 68.5 83.8 67.6 86.2C67 87.8 65.5 89 63.6 89H36.4C34.5 89 33 87.8 32.4 86.2C31.5 83.8 33 81.5 35.5 81.5Z" fill="#faf7f0"/>
+  <path d="M36 86.2H64C63.6 87.9 62.3 89 60.6 89H39.4C37.7 89 36.4 87.9 36 86.2Z" fill="#f1ece0"/>
+
+  <!-- Plump gold bowl body -->
+  <path d="M12.5 53H87.5C86 70.5 74.5 82 62.5 83.8H37.5C25.5 82 14 70.5 12.5 53Z" fill="#f1b132"/>
+
+  <!-- Warm bowl highlight glint -->
+  <path d="M21.5 60.5C23.2 68.2 28.2 74 34.5 77" stroke="#faf7f0" stroke-width="3.4" stroke-linecap="round"/>
+
+  <!-- Crisp cream bowl rim collar -->
+  <rect x="10.5" y="45.5" width="79" height="8.5" rx="4.25" fill="#faf7f0"/>
+  <path d="M14.5 51.5H85.5C85.1 53 83.8 54 82.2 54H17.8C16.2 54 14.9 53 14.5 51.5Z" fill="#f1ece0"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M18 22.5Q18.8 27.2 23.5 28Q18.8 28.8 18 33.5Q17.2 28.8 12.5 28Q17.2 27.2 18 22.5Z" fill="#f1b132"/>
+  <path d="M82.5 30.2Q83.1 33.4 86.3 34Q83.1 34.6 82.5 37.8Q81.9 34.6 78.7 34Q81.9 33.4 82.5 30.2Z" fill="#f1b132"/>
+</svg></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="folder-mock">
+        <div class="folder-tab"></div>
+        <div class="folder-body">
+          <div class="biz-card">
+            <div>
+              <h4>Kuya Jun's Sari-Sari</h4>
+              <div class="biz-cat">Retail</div>
+              <div class="biz-meta">Sole Proprietorship</div>
+              <div class="biz-city">Pasig City</div>
+            </div>
+            <div class="emblem emblem-92"><div class="emblem-inner"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Storefront main body -->
+  <rect x="20" y="40" width="60" height="47" rx="5.5" fill="#faf7f0"/>
+
+  <!-- Interior shop alcove -->
+  <rect x="25" y="45" width="50" height="25.5" rx="3" fill="#f1ece0"/>
+
+  <!-- Chunky sari-sari candy/garapon jars (left) -->
+  <rect x="28.5" y="56.5" width="11" height="13.5" rx="3.2" fill="#f1b132"/>
+  <rect x="30.2" y="53.5" width="7.6" height="3.4" rx="1.7" fill="#14215b"/>
+  <rect x="31.5" y="61" width="5" height="4.8" rx="1.2" fill="#faf7f0"/>
+
+  <rect x="42" y="60" width="9" height="10" rx="2.8" fill="#f1b132"/>
+  <rect x="43.5" y="57.2" width="6" height="3.2" rx="1.6" fill="#14215b"/>
+
+  <!-- Wall shelf & bold packs (right) -->
+  <rect x="54.5" y="59" width="17.5" height="3.2" rx="1.6" fill="#f1b132"/>
+  <rect x="56.5" y="51" width="6" height="8" rx="1.8" fill="#f1b132"/>
+  <rect x="64.5" y="52.5" width="5.5" height="6.5" rx="1.8" fill="#faf7f0"/>
+
+  <!-- Bold gold counter ledge -->
+  <rect x="14.5" y="69.5" width="71" height="7.5" rx="3.75" fill="#f1b132"/>
+
+  <!-- Lower storefront base trim -->
+  <path d="M20 82H80V83.5C80 86 78 88 75.5 88H24.5C22 88 20 86 20 83.5V82Z" fill="#f1b132"/>
+
+  <!-- Alternating gold & cream scalloped awning -->
+  <!-- Stripe 1 (Gold) -->
+  <path d="M21 23.5C21 21.8 22.4 20.5 24 20.5H32.5L28 38.5V40C28 43.9 24.8 47 21 47C17.1 47 14 43.9 14 40V38.5L21 23.5Z" fill="#f1b132"/>
+  <!-- Stripe 2 (White) -->
+  <path d="M32.5 20.5H44L42.5 38.5V40C42.5 43.9 39.3 47 35.25 47C31.2 47 28 43.9 28 40V38.5L32.5 20.5Z" fill="#ffffff"/>
+  <!-- Stripe 3 (Gold) -->
+  <path d="M44 20.5H56L57.5 38.5V40C57.5 43.9 54.1 47 50 47C45.9 47 42.5 43.9 42.5 40V38.5L44 20.5Z" fill="#f1b132"/>
+  <!-- Stripe 4 (White) -->
+  <path d="M56 20.5H67.5L72 38.5V40C72 43.9 68.8 47 64.75 47C60.7 47 57.5 43.9 57.5 40V38.5L56 20.5Z" fill="#ffffff"/>
+  <!-- Stripe 5 (Gold) -->
+  <path d="M67.5 20.5H76C77.6 20.5 79 21.8 79 23.5L86 38.5V40C86 43.9 82.9 47 79 47C75.2 47 72 43.9 72 40V38.5L67.5 20.5Z" fill="#f1b132"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M84.5 11.5Q85.3 16.2 90 17Q85.3 17.8 84.5 22.5Q83.7 17.8 79 17Q83.7 16.2 84.5 11.5Z" fill="#f1b132"/>
+  <path d="M11.5 53.2Q12.1 56.4 15.3 57Q12.1 57.6 11.5 60.8Q10.9 57.6 7.7 57Q10.9 56.4 11.5 53.2Z" fill="#f1b132"/>
+</svg></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="folder-mock">
+        <div class="folder-tab"></div>
+        <div class="folder-body">
+          <div class="biz-card">
+            <div>
+              <h4>Kapitolyo Gupitan</h4>
+              <div class="biz-cat">Services</div>
+              <div class="biz-meta">Sole Proprietorship</div>
+              <div class="biz-city">Pasig City</div>
+            </div>
+            <div class="emblem emblem-92"><div class="emblem-inner"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Cream styling comb angled cleanly behind shears -->
+  <g transform="rotate(34 55 50)">
+    <rect x="47" y="16" width="9.5" height="65" rx="4.75" fill="#faf7f0"/>
+    <rect x="54.5" y="19.5" width="14.5" height="3.8" rx="1.9" fill="#faf7f0"/>
+    <rect x="54.5" y="25.5" width="14.5" height="3.8" rx="1.9" fill="#faf7f0"/>
+    <rect x="54.5" y="31.5" width="14.5" height="3.8" rx="1.9" fill="#faf7f0"/>
+    <rect x="54.5" y="37.5" width="14.5" height="3.8" rx="1.9" fill="#faf7f0"/>
+    <rect x="54.5" y="43.5" width="14.5" height="3.8" rx="1.9" fill="#faf7f0"/>
+    <rect x="54.5" y="49.5" width="14.5" height="3.8" rx="1.9" fill="#faf7f0"/>
+    <rect x="54.5" y="55.5" width="14.5" height="3.8" rx="1.9" fill="#faf7f0"/>
+    <path d="M51.5 23V74" stroke="#f1ece0" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Chunky rounded gold barber shears in front -->
+  <path d="M27.5 16.5C29.8 15.2 33.4 17.5 36.2 22.8L57.5 64.5L49.5 68.5L26.2 22.2C25.2 20.1 25.6 17.6 27.5 16.5Z" fill="#f1b132"/>
+  <path d="M62.5 16.5C60.2 15.2 56.6 17.5 53.8 22.8L32.5 64.5L40.5 68.5L63.8 22.2C64.8 20.1 64.4 17.6 62.5 16.5Z" fill="#f1b132"/>
+
+  <!-- Left finger ring -->
+  <circle cx="29.5" cy="74.5" r="9.5" stroke="#f1b132" stroke-width="5.6"/>
+  <!-- Right finger ring + pinky tang -->
+  <circle cx="60.5" cy="74.5" r="9.5" stroke="#f1b132" stroke-width="5.6"/>
+  <path d="M67.5 81.2C70.2 84 73.8 85.2 77 84.5" stroke="#f1b132" stroke-width="4.4" stroke-linecap="round"/>
+
+  <!-- Central pivot bolt -->
+  <circle cx="45" cy="51.5" r="5.5" fill="#f1b132"/>
+  <circle cx="45" cy="51.5" r="3" fill="#14215b"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M16.5 38.5Q17.3 43.2 22 44Q17.3 44.8 16.5 49.5Q15.7 44.8 11 44Q15.7 43.2 16.5 38.5Z" fill="#f1b132"/>
+  <path d="M84.5 60.2Q85.1 63.4 88.3 64Q85.1 64.6 84.5 67.8Q83.9 64.6 80.7 64Q83.9 63.4 84.5 60.2Z" fill="#f1b132"/>
+</svg></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="category-section">
+      <div class="section-header">
+        <h2>Food and Beverage</h2>
+        <span class="count-pill">4 presets</span>
+      </div>
+      <div class="preset-grid">
+        <article class="preset-card" data-name="Steaming Bowl" data-cat="Food and Beverage" data-file="food-steaming-bowl.svg">
+          <div class="card-head">
+            <div>
+              <span class="cat-badge">Food and Beverage</span>
+              <h3>Steaming Bowl</h3>
+              <p class="file-label">food-steaming-bowl.svg</p>
+            </div>
+          </div>
+
+          <div class="blue-stage">
+            <div class="emblem-slot">
+              <div class="emblem emblem-160">
+                <div class="emblem-inner"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Rising cream steam waves -->
+  <path d="M35 39C31.5 34 39 30 35 23.5" stroke="#faf7f0" stroke-width="4.8" stroke-linecap="round"/>
+  <path d="M50 38C45.5 31 54.5 26 50 17" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round"/>
+  <path d="M65 39C61.5 34 69 30 65 23.5" stroke="#faf7f0" stroke-width="4.8" stroke-linecap="round"/>
+
+  <!-- Bowl rounded foot -->
+  <path d="M35.5 81.5H64.5C67 81.5 68.5 83.8 67.6 86.2C67 87.8 65.5 89 63.6 89H36.4C34.5 89 33 87.8 32.4 86.2C31.5 83.8 33 81.5 35.5 81.5Z" fill="#faf7f0"/>
+  <path d="M36 86.2H64C63.6 87.9 62.3 89 60.6 89H39.4C37.7 89 36.4 87.9 36 86.2Z" fill="#f1ece0"/>
+
+  <!-- Plump gold bowl body -->
+  <path d="M12.5 53H87.5C86 70.5 74.5 82 62.5 83.8H37.5C25.5 82 14 70.5 12.5 53Z" fill="#f1b132"/>
+
+  <!-- Warm bowl highlight glint -->
+  <path d="M21.5 60.5C23.2 68.2 28.2 74 34.5 77" stroke="#faf7f0" stroke-width="3.4" stroke-linecap="round"/>
+
+  <!-- Crisp cream bowl rim collar -->
+  <rect x="10.5" y="45.5" width="79" height="8.5" rx="4.25" fill="#faf7f0"/>
+  <path d="M14.5 51.5H85.5C85.1 53 83.8 54 82.2 54H17.8C16.2 54 14.9 53 14.5 51.5Z" fill="#f1ece0"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M18 22.5Q18.8 27.2 23.5 28Q18.8 28.8 18 33.5Q17.2 28.8 12.5 28Q17.2 27.2 18 22.5Z" fill="#f1b132"/>
+  <path d="M82.5 30.2Q83.1 33.4 86.3 34Q83.1 34.6 82.5 37.8Q81.9 34.6 78.7 34Q81.9 33.4 82.5 30.2Z" fill="#f1b132"/>
+</svg></div>
+              </div>
+              <span class="size-tag">160 px emblem</span>
+            </div>
+            <div class="small-stack">
+              <div class="emblem-slot">
+                <div class="emblem emblem-56">
+                  <div class="emblem-inner"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Rising cream steam waves -->
+  <path d="M35 39C31.5 34 39 30 35 23.5" stroke="#faf7f0" stroke-width="4.8" stroke-linecap="round"/>
+  <path d="M50 38C45.5 31 54.5 26 50 17" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round"/>
+  <path d="M65 39C61.5 34 69 30 65 23.5" stroke="#faf7f0" stroke-width="4.8" stroke-linecap="round"/>
+
+  <!-- Bowl rounded foot -->
+  <path d="M35.5 81.5H64.5C67 81.5 68.5 83.8 67.6 86.2C67 87.8 65.5 89 63.6 89H36.4C34.5 89 33 87.8 32.4 86.2C31.5 83.8 33 81.5 35.5 81.5Z" fill="#faf7f0"/>
+  <path d="M36 86.2H64C63.6 87.9 62.3 89 60.6 89H39.4C37.7 89 36.4 87.9 36 86.2Z" fill="#f1ece0"/>
+
+  <!-- Plump gold bowl body -->
+  <path d="M12.5 53H87.5C86 70.5 74.5 82 62.5 83.8H37.5C25.5 82 14 70.5 12.5 53Z" fill="#f1b132"/>
+
+  <!-- Warm bowl highlight glint -->
+  <path d="M21.5 60.5C23.2 68.2 28.2 74 34.5 77" stroke="#faf7f0" stroke-width="3.4" stroke-linecap="round"/>
+
+  <!-- Crisp cream bowl rim collar -->
+  <rect x="10.5" y="45.5" width="79" height="8.5" rx="4.25" fill="#faf7f0"/>
+  <path d="M14.5 51.5H85.5C85.1 53 83.8 54 82.2 54H17.8C16.2 54 14.9 53 14.5 51.5Z" fill="#f1ece0"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M18 22.5Q18.8 27.2 23.5 28Q18.8 28.8 18 33.5Q17.2 28.8 12.5 28Q17.2 27.2 18 22.5Z" fill="#f1b132"/>
+  <path d="M82.5 30.2Q83.1 33.4 86.3 34Q83.1 34.6 82.5 37.8Q81.9 34.6 78.7 34Q81.9 33.4 82.5 30.2Z" fill="#f1b132"/>
+</svg></div>
+                </div>
+                <span class="size-tag">56 px emblem</span>
+              </div>
+              <div class="emblem-slot">
+                <div class="raw-48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Rising cream steam waves -->
+  <path d="M35 39C31.5 34 39 30 35 23.5" stroke="#faf7f0" stroke-width="4.8" stroke-linecap="round"/>
+  <path d="M50 38C45.5 31 54.5 26 50 17" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round"/>
+  <path d="M65 39C61.5 34 69 30 65 23.5" stroke="#faf7f0" stroke-width="4.8" stroke-linecap="round"/>
+
+  <!-- Bowl rounded foot -->
+  <path d="M35.5 81.5H64.5C67 81.5 68.5 83.8 67.6 86.2C67 87.8 65.5 89 63.6 89H36.4C34.5 89 33 87.8 32.4 86.2C31.5 83.8 33 81.5 35.5 81.5Z" fill="#faf7f0"/>
+  <path d="M36 86.2H64C63.6 87.9 62.3 89 60.6 89H39.4C37.7 89 36.4 87.9 36 86.2Z" fill="#f1ece0"/>
+
+  <!-- Plump gold bowl body -->
+  <path d="M12.5 53H87.5C86 70.5 74.5 82 62.5 83.8H37.5C25.5 82 14 70.5 12.5 53Z" fill="#f1b132"/>
+
+  <!-- Warm bowl highlight glint -->
+  <path d="M21.5 60.5C23.2 68.2 28.2 74 34.5 77" stroke="#faf7f0" stroke-width="3.4" stroke-linecap="round"/>
+
+  <!-- Crisp cream bowl rim collar -->
+  <rect x="10.5" y="45.5" width="79" height="8.5" rx="4.25" fill="#faf7f0"/>
+  <path d="M14.5 51.5H85.5C85.1 53 83.8 54 82.2 54H17.8C16.2 54 14.9 53 14.5 51.5Z" fill="#f1ece0"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M18 22.5Q18.8 27.2 23.5 28Q18.8 28.8 18 33.5Q17.2 28.8 12.5 28Q17.2 27.2 18 22.5Z" fill="#f1b132"/>
+  <path d="M82.5 30.2Q83.1 33.4 86.3 34Q83.1 34.6 82.5 37.8Q81.9 34.6 78.7 34Q81.9 33.4 82.5 30.2Z" fill="#f1b132"/>
+</svg></div>
+                <span class="size-tag">48 px raw</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="cream-stage">
+            <div class="cream-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Rising cream steam waves -->
+  <path d="M35 39C31.5 34 39 30 35 23.5" stroke="#faf7f0" stroke-width="4.8" stroke-linecap="round"/>
+  <path d="M50 38C45.5 31 54.5 26 50 17" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round"/>
+  <path d="M65 39C61.5 34 69 30 65 23.5" stroke="#faf7f0" stroke-width="4.8" stroke-linecap="round"/>
+
+  <!-- Bowl rounded foot -->
+  <path d="M35.5 81.5H64.5C67 81.5 68.5 83.8 67.6 86.2C67 87.8 65.5 89 63.6 89H36.4C34.5 89 33 87.8 32.4 86.2C31.5 83.8 33 81.5 35.5 81.5Z" fill="#faf7f0"/>
+  <path d="M36 86.2H64C63.6 87.9 62.3 89 60.6 89H39.4C37.7 89 36.4 87.9 36 86.2Z" fill="#f1ece0"/>
+
+  <!-- Plump gold bowl body -->
+  <path d="M12.5 53H87.5C86 70.5 74.5 82 62.5 83.8H37.5C25.5 82 14 70.5 12.5 53Z" fill="#f1b132"/>
+
+  <!-- Warm bowl highlight glint -->
+  <path d="M21.5 60.5C23.2 68.2 28.2 74 34.5 77" stroke="#faf7f0" stroke-width="3.4" stroke-linecap="round"/>
+
+  <!-- Crisp cream bowl rim collar -->
+  <rect x="10.5" y="45.5" width="79" height="8.5" rx="4.25" fill="#faf7f0"/>
+  <path d="M14.5 51.5H85.5C85.1 53 83.8 54 82.2 54H17.8C16.2 54 14.9 53 14.5 51.5Z" fill="#f1ece0"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M18 22.5Q18.8 27.2 23.5 28Q18.8 28.8 18 33.5Q17.2 28.8 12.5 28Q17.2 27.2 18 22.5Z" fill="#f1b132"/>
+  <path d="M82.5 30.2Q83.1 33.4 86.3 34Q83.1 34.6 82.5 37.8Q81.9 34.6 78.7 34Q81.9 33.4 82.5 30.2Z" fill="#f1b132"/>
+</svg></div>
+            <div class="cream-meta">
+              <span class="cream-label">On cream (#faf7f0)</span>
+              <p class="preset-desc">Carinderia, eatery, lugawan, or noodle house</p>
+            </div>
+          </div>
+        </article>        <article class="preset-card" data-name="Coffee Cup" data-cat="Food and Beverage" data-file="food-coffee-cup.svg">
+          <div class="card-head">
+            <div>
+              <span class="cat-badge">Food and Beverage</span>
+              <h3>Coffee Cup</h3>
+              <p class="file-label">food-coffee-cup.svg</p>
+            </div>
+          </div>
+
+          <div class="blue-stage">
+            <div class="emblem-slot">
+              <div class="emblem emblem-160">
+                <div class="emblem-inner"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Smooth flowing cafe aroma waves -->
+  <path d="M35.5 38.5C32.5 33.5 39 29.5 35.5 23.5" stroke="#faf7f0" stroke-width="4.4" stroke-linecap="round"/>
+  <path d="M46.5 38C42 31 51 25.5 46.5 16.5" stroke="#ffffff" stroke-width="4.8" stroke-linecap="round"/>
+  <path d="M57.5 38.5C54.5 33.5 61 29.5 57.5 23.5" stroke="#faf7f0" stroke-width="4.4" stroke-linecap="round"/>
+
+  <!-- Saucer -->
+  <path d="M15 80.5H79C76.2 86.2 69 89 61.5 89H32.5C25 89 17.8 86.2 15 80.5Z" fill="#faf7f0"/>
+  <path d="M23.5 85.2H70.5C68 87.8 64.5 89 60.5 89H33.5C29.5 89 26 87.8 23.5 85.2Z" fill="#f1ece0"/>
+
+  <!-- Cup handle -->
+  <path d="M68.5 51.5H74.5C80.8 51.5 85 55.8 85 61.5C85 67.2 80.8 71.5 74.5 71.5H65.5" stroke="#f1b132" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Plump gold cup body -->
+  <path d="M20.5 47.5C20.5 45.3 22.3 43.5 24.5 43.5H67.5C69.7 43.5 71.5 45.3 71.5 47.5V56.5C71.5 71.5 61.5 80.5 51 81.2H41C30.5 80.5 20.5 71.5 20.5 56.5V47.5Z" fill="#f1b132"/>
+
+  <!-- Crisp cream cup rim highlight -->
+  <path d="M24.5 46.8H67.5" stroke="#faf7f0" stroke-width="3.6" stroke-linecap="round"/>
+
+  <!-- Rich navy coffee bean emblem on cup -->
+  <g transform="rotate(-30 46 63)">
+    <ellipse cx="46" cy="63" rx="6.4" ry="8.6" fill="#14215b"/>
+    <path d="M46 55.2C43.8 59.2 48.2 66.8 46 70.8" stroke="#f1b132" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M81 28.5Q81.8 33.2 86.5 34Q81.8 34.8 81 39.5Q80.2 34.8 75.5 34Q80.2 33.2 81 28.5Z" fill="#f1b132"/>
+  <path d="M13.5 59.2Q14.1 62.4 17.3 63Q14.1 63.6 13.5 66.8Q12.9 63.6 9.7 63Q12.9 62.4 13.5 59.2Z" fill="#f1b132"/>
+</svg></div>
+              </div>
+              <span class="size-tag">160 px emblem</span>
+            </div>
+            <div class="small-stack">
+              <div class="emblem-slot">
+                <div class="emblem emblem-56">
+                  <div class="emblem-inner"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Smooth flowing cafe aroma waves -->
+  <path d="M35.5 38.5C32.5 33.5 39 29.5 35.5 23.5" stroke="#faf7f0" stroke-width="4.4" stroke-linecap="round"/>
+  <path d="M46.5 38C42 31 51 25.5 46.5 16.5" stroke="#ffffff" stroke-width="4.8" stroke-linecap="round"/>
+  <path d="M57.5 38.5C54.5 33.5 61 29.5 57.5 23.5" stroke="#faf7f0" stroke-width="4.4" stroke-linecap="round"/>
+
+  <!-- Saucer -->
+  <path d="M15 80.5H79C76.2 86.2 69 89 61.5 89H32.5C25 89 17.8 86.2 15 80.5Z" fill="#faf7f0"/>
+  <path d="M23.5 85.2H70.5C68 87.8 64.5 89 60.5 89H33.5C29.5 89 26 87.8 23.5 85.2Z" fill="#f1ece0"/>
+
+  <!-- Cup handle -->
+  <path d="M68.5 51.5H74.5C80.8 51.5 85 55.8 85 61.5C85 67.2 80.8 71.5 74.5 71.5H65.5" stroke="#f1b132" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Plump gold cup body -->
+  <path d="M20.5 47.5C20.5 45.3 22.3 43.5 24.5 43.5H67.5C69.7 43.5 71.5 45.3 71.5 47.5V56.5C71.5 71.5 61.5 80.5 51 81.2H41C30.5 80.5 20.5 71.5 20.5 56.5V47.5Z" fill="#f1b132"/>
+
+  <!-- Crisp cream cup rim highlight -->
+  <path d="M24.5 46.8H67.5" stroke="#faf7f0" stroke-width="3.6" stroke-linecap="round"/>
+
+  <!-- Rich navy coffee bean emblem on cup -->
+  <g transform="rotate(-30 46 63)">
+    <ellipse cx="46" cy="63" rx="6.4" ry="8.6" fill="#14215b"/>
+    <path d="M46 55.2C43.8 59.2 48.2 66.8 46 70.8" stroke="#f1b132" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M81 28.5Q81.8 33.2 86.5 34Q81.8 34.8 81 39.5Q80.2 34.8 75.5 34Q80.2 33.2 81 28.5Z" fill="#f1b132"/>
+  <path d="M13.5 59.2Q14.1 62.4 17.3 63Q14.1 63.6 13.5 66.8Q12.9 63.6 9.7 63Q12.9 62.4 13.5 59.2Z" fill="#f1b132"/>
+</svg></div>
+                </div>
+                <span class="size-tag">56 px emblem</span>
+              </div>
+              <div class="emblem-slot">
+                <div class="raw-48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Smooth flowing cafe aroma waves -->
+  <path d="M35.5 38.5C32.5 33.5 39 29.5 35.5 23.5" stroke="#faf7f0" stroke-width="4.4" stroke-linecap="round"/>
+  <path d="M46.5 38C42 31 51 25.5 46.5 16.5" stroke="#ffffff" stroke-width="4.8" stroke-linecap="round"/>
+  <path d="M57.5 38.5C54.5 33.5 61 29.5 57.5 23.5" stroke="#faf7f0" stroke-width="4.4" stroke-linecap="round"/>
+
+  <!-- Saucer -->
+  <path d="M15 80.5H79C76.2 86.2 69 89 61.5 89H32.5C25 89 17.8 86.2 15 80.5Z" fill="#faf7f0"/>
+  <path d="M23.5 85.2H70.5C68 87.8 64.5 89 60.5 89H33.5C29.5 89 26 87.8 23.5 85.2Z" fill="#f1ece0"/>
+
+  <!-- Cup handle -->
+  <path d="M68.5 51.5H74.5C80.8 51.5 85 55.8 85 61.5C85 67.2 80.8 71.5 74.5 71.5H65.5" stroke="#f1b132" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Plump gold cup body -->
+  <path d="M20.5 47.5C20.5 45.3 22.3 43.5 24.5 43.5H67.5C69.7 43.5 71.5 45.3 71.5 47.5V56.5C71.5 71.5 61.5 80.5 51 81.2H41C30.5 80.5 20.5 71.5 20.5 56.5V47.5Z" fill="#f1b132"/>
+
+  <!-- Crisp cream cup rim highlight -->
+  <path d="M24.5 46.8H67.5" stroke="#faf7f0" stroke-width="3.6" stroke-linecap="round"/>
+
+  <!-- Rich navy coffee bean emblem on cup -->
+  <g transform="rotate(-30 46 63)">
+    <ellipse cx="46" cy="63" rx="6.4" ry="8.6" fill="#14215b"/>
+    <path d="M46 55.2C43.8 59.2 48.2 66.8 46 70.8" stroke="#f1b132" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M81 28.5Q81.8 33.2 86.5 34Q81.8 34.8 81 39.5Q80.2 34.8 75.5 34Q80.2 33.2 81 28.5Z" fill="#f1b132"/>
+  <path d="M13.5 59.2Q14.1 62.4 17.3 63Q14.1 63.6 13.5 66.8Q12.9 63.6 9.7 63Q12.9 62.4 13.5 59.2Z" fill="#f1b132"/>
+</svg></div>
+                <span class="size-tag">48 px raw</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="cream-stage">
+            <div class="cream-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Smooth flowing cafe aroma waves -->
+  <path d="M35.5 38.5C32.5 33.5 39 29.5 35.5 23.5" stroke="#faf7f0" stroke-width="4.4" stroke-linecap="round"/>
+  <path d="M46.5 38C42 31 51 25.5 46.5 16.5" stroke="#ffffff" stroke-width="4.8" stroke-linecap="round"/>
+  <path d="M57.5 38.5C54.5 33.5 61 29.5 57.5 23.5" stroke="#faf7f0" stroke-width="4.4" stroke-linecap="round"/>
+
+  <!-- Saucer -->
+  <path d="M15 80.5H79C76.2 86.2 69 89 61.5 89H32.5C25 89 17.8 86.2 15 80.5Z" fill="#faf7f0"/>
+  <path d="M23.5 85.2H70.5C68 87.8 64.5 89 60.5 89H33.5C29.5 89 26 87.8 23.5 85.2Z" fill="#f1ece0"/>
+
+  <!-- Cup handle -->
+  <path d="M68.5 51.5H74.5C80.8 51.5 85 55.8 85 61.5C85 67.2 80.8 71.5 74.5 71.5H65.5" stroke="#f1b132" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Plump gold cup body -->
+  <path d="M20.5 47.5C20.5 45.3 22.3 43.5 24.5 43.5H67.5C69.7 43.5 71.5 45.3 71.5 47.5V56.5C71.5 71.5 61.5 80.5 51 81.2H41C30.5 80.5 20.5 71.5 20.5 56.5V47.5Z" fill="#f1b132"/>
+
+  <!-- Crisp cream cup rim highlight -->
+  <path d="M24.5 46.8H67.5" stroke="#faf7f0" stroke-width="3.6" stroke-linecap="round"/>
+
+  <!-- Rich navy coffee bean emblem on cup -->
+  <g transform="rotate(-30 46 63)">
+    <ellipse cx="46" cy="63" rx="6.4" ry="8.6" fill="#14215b"/>
+    <path d="M46 55.2C43.8 59.2 48.2 66.8 46 70.8" stroke="#f1b132" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M81 28.5Q81.8 33.2 86.5 34Q81.8 34.8 81 39.5Q80.2 34.8 75.5 34Q80.2 33.2 81 28.5Z" fill="#f1b132"/>
+  <path d="M13.5 59.2Q14.1 62.4 17.3 63Q14.1 63.6 13.5 66.8Q12.9 63.6 9.7 63Q12.9 62.4 13.5 59.2Z" fill="#f1b132"/>
+</svg></div>
+            <div class="cream-meta">
+              <span class="cream-label">On cream (#faf7f0)</span>
+              <p class="preset-desc">Cafe, kapehan, or beverage shop</p>
+            </div>
+          </div>
+        </article>        <article class="preset-card" data-name="Bakery Cupcake" data-cat="Food and Beverage" data-file="food-bakery-cupcake.svg">
+          <div class="card-head">
+            <div>
+              <span class="cat-badge">Food and Beverage</span>
+              <h3>Bakery Cupcake</h3>
+              <p class="file-label">food-bakery-cupcake.svg</p>
+            </div>
+          </div>
+
+          <div class="blue-stage">
+            <div class="emblem-slot">
+              <div class="emblem emblem-160">
+                <div class="emblem-inner"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Gold fluted cupcake wrapper -->
+  <path d="M21 57.5C24.5 55.2 28.5 55.2 32 57.5C35.5 55.2 39.5 55.2 43 57.5C46.5 55.2 53.5 55.2 57 57.5C60.5 55.2 64.5 55.2 68 57.5C71.5 55.2 75.5 55.2 79 57.5L73.5 83.2C72.8 86.6 69.8 89 66.3 89H33.7C30.2 89 27.2 86.6 26.5 83.2L21 57.5Z" fill="#f1b132"/>
+
+  <!-- Cream flute highlights on wrapper -->
+  <path d="M32 64L34.5 83.5M44 63.5L45 84M56 63.5L55 84M68 64L65.5 83.5" stroke="#faf7f0" stroke-width="3.2" stroke-linecap="round"/>
+
+  <!-- Swirled frosting tiers -->
+  <path d="M24 58.5C19.2 58.5 16.5 54.8 17.8 50.6C18.9 47 22.3 45 26 45H74C77.7 45 81.1 47 82.2 50.6C83.5 54.8 80.8 58.5 76 58.5H24Z" fill="#f1ece0"/>
+  <path d="M27.5 50.5C23.2 50.5 21 47 22.5 43.2C23.9 39.8 27.2 38 31 38H69C72.8 38 76.1 39.8 77.5 43.2C79 47 76.8 50.5 72.5 50.5H27.5Z" fill="#faf7f0"/>
+  <path d="M34 41.5C30.5 41.5 29 38.2 30.8 35C32.5 32 36.2 29.8 41.5 29.5H58.5C63.8 29.8 67.5 32 69.2 35C71 38.2 69.5 41.5 66 41.5H34Z" fill="#ffffff"/>
+
+  <!-- Subtle piping swirl lines -->
+  <path d="M27 52.5C36 54.5 64 54.5 73 52.5" stroke="#faf7f0" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M34 43.2C41 44.8 59 44.8 66 43.2" stroke="#f1ece0" stroke-width="2.6" stroke-linecap="round"/>
+
+  <!-- Navy cherry stem -->
+  <path d="M51.5 18.5C52.8 13.5 56.5 10.5 61 11.2" stroke="#14215b" stroke-width="3.4" stroke-linecap="round"/>
+
+  <!-- Glossy gold cherry -->
+  <circle cx="50" cy="24.5" r="8.2" fill="#f1b132"/>
+  <path d="M45.8 22.2C46.5 20.2 48.2 19 50.2 19" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M81 24.5Q81.8 29.2 86.5 30Q81.8 30.8 81 35.5Q80.2 30.8 75.5 30Q80.2 29.2 81 24.5Z" fill="#f1b132"/>
+  <path d="M18 29.2Q18.6 32.4 21.8 33Q18.6 33.6 18 36.8Q17.4 33.6 14.2 33Q17.4 32.4 18 29.2Z" fill="#f1b132"/>
+</svg></div>
+              </div>
+              <span class="size-tag">160 px emblem</span>
+            </div>
+            <div class="small-stack">
+              <div class="emblem-slot">
+                <div class="emblem emblem-56">
+                  <div class="emblem-inner"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Gold fluted cupcake wrapper -->
+  <path d="M21 57.5C24.5 55.2 28.5 55.2 32 57.5C35.5 55.2 39.5 55.2 43 57.5C46.5 55.2 53.5 55.2 57 57.5C60.5 55.2 64.5 55.2 68 57.5C71.5 55.2 75.5 55.2 79 57.5L73.5 83.2C72.8 86.6 69.8 89 66.3 89H33.7C30.2 89 27.2 86.6 26.5 83.2L21 57.5Z" fill="#f1b132"/>
+
+  <!-- Cream flute highlights on wrapper -->
+  <path d="M32 64L34.5 83.5M44 63.5L45 84M56 63.5L55 84M68 64L65.5 83.5" stroke="#faf7f0" stroke-width="3.2" stroke-linecap="round"/>
+
+  <!-- Swirled frosting tiers -->
+  <path d="M24 58.5C19.2 58.5 16.5 54.8 17.8 50.6C18.9 47 22.3 45 26 45H74C77.7 45 81.1 47 82.2 50.6C83.5 54.8 80.8 58.5 76 58.5H24Z" fill="#f1ece0"/>
+  <path d="M27.5 50.5C23.2 50.5 21 47 22.5 43.2C23.9 39.8 27.2 38 31 38H69C72.8 38 76.1 39.8 77.5 43.2C79 47 76.8 50.5 72.5 50.5H27.5Z" fill="#faf7f0"/>
+  <path d="M34 41.5C30.5 41.5 29 38.2 30.8 35C32.5 32 36.2 29.8 41.5 29.5H58.5C63.8 29.8 67.5 32 69.2 35C71 38.2 69.5 41.5 66 41.5H34Z" fill="#ffffff"/>
+
+  <!-- Subtle piping swirl lines -->
+  <path d="M27 52.5C36 54.5 64 54.5 73 52.5" stroke="#faf7f0" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M34 43.2C41 44.8 59 44.8 66 43.2" stroke="#f1ece0" stroke-width="2.6" stroke-linecap="round"/>
+
+  <!-- Navy cherry stem -->
+  <path d="M51.5 18.5C52.8 13.5 56.5 10.5 61 11.2" stroke="#14215b" stroke-width="3.4" stroke-linecap="round"/>
+
+  <!-- Glossy gold cherry -->
+  <circle cx="50" cy="24.5" r="8.2" fill="#f1b132"/>
+  <path d="M45.8 22.2C46.5 20.2 48.2 19 50.2 19" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M81 24.5Q81.8 29.2 86.5 30Q81.8 30.8 81 35.5Q80.2 30.8 75.5 30Q80.2 29.2 81 24.5Z" fill="#f1b132"/>
+  <path d="M18 29.2Q18.6 32.4 21.8 33Q18.6 33.6 18 36.8Q17.4 33.6 14.2 33Q17.4 32.4 18 29.2Z" fill="#f1b132"/>
+</svg></div>
+                </div>
+                <span class="size-tag">56 px emblem</span>
+              </div>
+              <div class="emblem-slot">
+                <div class="raw-48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Gold fluted cupcake wrapper -->
+  <path d="M21 57.5C24.5 55.2 28.5 55.2 32 57.5C35.5 55.2 39.5 55.2 43 57.5C46.5 55.2 53.5 55.2 57 57.5C60.5 55.2 64.5 55.2 68 57.5C71.5 55.2 75.5 55.2 79 57.5L73.5 83.2C72.8 86.6 69.8 89 66.3 89H33.7C30.2 89 27.2 86.6 26.5 83.2L21 57.5Z" fill="#f1b132"/>
+
+  <!-- Cream flute highlights on wrapper -->
+  <path d="M32 64L34.5 83.5M44 63.5L45 84M56 63.5L55 84M68 64L65.5 83.5" stroke="#faf7f0" stroke-width="3.2" stroke-linecap="round"/>
+
+  <!-- Swirled frosting tiers -->
+  <path d="M24 58.5C19.2 58.5 16.5 54.8 17.8 50.6C18.9 47 22.3 45 26 45H74C77.7 45 81.1 47 82.2 50.6C83.5 54.8 80.8 58.5 76 58.5H24Z" fill="#f1ece0"/>
+  <path d="M27.5 50.5C23.2 50.5 21 47 22.5 43.2C23.9 39.8 27.2 38 31 38H69C72.8 38 76.1 39.8 77.5 43.2C79 47 76.8 50.5 72.5 50.5H27.5Z" fill="#faf7f0"/>
+  <path d="M34 41.5C30.5 41.5 29 38.2 30.8 35C32.5 32 36.2 29.8 41.5 29.5H58.5C63.8 29.8 67.5 32 69.2 35C71 38.2 69.5 41.5 66 41.5H34Z" fill="#ffffff"/>
+
+  <!-- Subtle piping swirl lines -->
+  <path d="M27 52.5C36 54.5 64 54.5 73 52.5" stroke="#faf7f0" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M34 43.2C41 44.8 59 44.8 66 43.2" stroke="#f1ece0" stroke-width="2.6" stroke-linecap="round"/>
+
+  <!-- Navy cherry stem -->
+  <path d="M51.5 18.5C52.8 13.5 56.5 10.5 61 11.2" stroke="#14215b" stroke-width="3.4" stroke-linecap="round"/>
+
+  <!-- Glossy gold cherry -->
+  <circle cx="50" cy="24.5" r="8.2" fill="#f1b132"/>
+  <path d="M45.8 22.2C46.5 20.2 48.2 19 50.2 19" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M81 24.5Q81.8 29.2 86.5 30Q81.8 30.8 81 35.5Q80.2 30.8 75.5 30Q80.2 29.2 81 24.5Z" fill="#f1b132"/>
+  <path d="M18 29.2Q18.6 32.4 21.8 33Q18.6 33.6 18 36.8Q17.4 33.6 14.2 33Q17.4 32.4 18 29.2Z" fill="#f1b132"/>
+</svg></div>
+                <span class="size-tag">48 px raw</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="cream-stage">
+            <div class="cream-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Gold fluted cupcake wrapper -->
+  <path d="M21 57.5C24.5 55.2 28.5 55.2 32 57.5C35.5 55.2 39.5 55.2 43 57.5C46.5 55.2 53.5 55.2 57 57.5C60.5 55.2 64.5 55.2 68 57.5C71.5 55.2 75.5 55.2 79 57.5L73.5 83.2C72.8 86.6 69.8 89 66.3 89H33.7C30.2 89 27.2 86.6 26.5 83.2L21 57.5Z" fill="#f1b132"/>
+
+  <!-- Cream flute highlights on wrapper -->
+  <path d="M32 64L34.5 83.5M44 63.5L45 84M56 63.5L55 84M68 64L65.5 83.5" stroke="#faf7f0" stroke-width="3.2" stroke-linecap="round"/>
+
+  <!-- Swirled frosting tiers -->
+  <path d="M24 58.5C19.2 58.5 16.5 54.8 17.8 50.6C18.9 47 22.3 45 26 45H74C77.7 45 81.1 47 82.2 50.6C83.5 54.8 80.8 58.5 76 58.5H24Z" fill="#f1ece0"/>
+  <path d="M27.5 50.5C23.2 50.5 21 47 22.5 43.2C23.9 39.8 27.2 38 31 38H69C72.8 38 76.1 39.8 77.5 43.2C79 47 76.8 50.5 72.5 50.5H27.5Z" fill="#faf7f0"/>
+  <path d="M34 41.5C30.5 41.5 29 38.2 30.8 35C32.5 32 36.2 29.8 41.5 29.5H58.5C63.8 29.8 67.5 32 69.2 35C71 38.2 69.5 41.5 66 41.5H34Z" fill="#ffffff"/>
+
+  <!-- Subtle piping swirl lines -->
+  <path d="M27 52.5C36 54.5 64 54.5 73 52.5" stroke="#faf7f0" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M34 43.2C41 44.8 59 44.8 66 43.2" stroke="#f1ece0" stroke-width="2.6" stroke-linecap="round"/>
+
+  <!-- Navy cherry stem -->
+  <path d="M51.5 18.5C52.8 13.5 56.5 10.5 61 11.2" stroke="#14215b" stroke-width="3.4" stroke-linecap="round"/>
+
+  <!-- Glossy gold cherry -->
+  <circle cx="50" cy="24.5" r="8.2" fill="#f1b132"/>
+  <path d="M45.8 22.2C46.5 20.2 48.2 19 50.2 19" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M81 24.5Q81.8 29.2 86.5 30Q81.8 30.8 81 35.5Q80.2 30.8 75.5 30Q80.2 29.2 81 24.5Z" fill="#f1b132"/>
+  <path d="M18 29.2Q18.6 32.4 21.8 33Q18.6 33.6 18 36.8Q17.4 33.6 14.2 33Q17.4 32.4 18 29.2Z" fill="#f1b132"/>
+</svg></div>
+            <div class="cream-meta">
+              <span class="cream-label">On cream (#faf7f0)</span>
+              <p class="preset-desc">Panaderia, home baker, or dessert shop</p>
+            </div>
+          </div>
+        </article>        <article class="preset-card" data-name="Sizzle Skillet" data-cat="Food and Beverage" data-file="food-sizzle-skillet.svg">
+          <div class="card-head">
+            <div>
+              <span class="cat-badge">Food and Beverage</span>
+              <h3>Sizzle Skillet</h3>
+              <p class="file-label">food-sizzle-skillet.svg</p>
+            </div>
+          </div>
+
+          <div class="blue-stage">
+            <div class="emblem-slot">
+              <div class="emblem emblem-160">
+                <div class="emblem-inner"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Energetic rising sizzle steam -->
+  <path d="M27.5 45.5C24 40.5 31 36 27.5 29.5" stroke="#faf7f0" stroke-width="4.4" stroke-linecap="round"/>
+  <path d="M40.5 42.5C36.2 36 44.8 31 40.5 21.5" stroke="#ffffff" stroke-width="4.8" stroke-linecap="round"/>
+  <path d="M53.5 42.5C50 37.5 57 33 53.5 27" stroke="#faf7f0" stroke-width="4.4" stroke-linecap="round"/>
+
+  <!-- Tilted kawali / frying skillet -->
+  <g transform="rotate(-12 48 66)">
+    <!-- Cream handle collar & sturdy gold grip -->
+    <path d="M62 58.5H73V65.5H62Z" fill="#faf7f0"/>
+    <rect x="69" y="57" width="23.5" height="10" rx="5" fill="#f1b132"/>
+    <circle cx="86.8" cy="62" r="2.4" fill="#14215b"/>
+
+    <!-- Skillet deep rounded base -->
+    <path d="M11.5 62.5H66.5V67.5C66.5 77.8 54.2 84.5 39 84.5C23.8 84.5 11.5 77.8 11.5 67.5V62.5Z" fill="#f1b132"/>
+
+    <!-- Cream rim ring -->
+    <ellipse cx="39" cy="62" rx="27.5" ry="11.6" fill="#faf7f0"/>
+    <!-- Inner gold pan surface -->
+    <ellipse cx="39" cy="62.5" rx="22.5" ry="8.4" fill="#f1b132"/>
+    <!-- Warm inner shine curve -->
+    <path d="M23.5 65.2C30 68.8 48 68.8 54.5 65.2" stroke="#faf7f0" stroke-width="2.8" stroke-linecap="round"/>
+  </g>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M72.5 27.5Q73.3 32.2 78 33Q73.3 33.8 72.5 38.5Q71.7 33.8 67 33Q71.7 32.2 72.5 27.5Z" fill="#f1b132"/>
+  <path d="M78.5 74.2Q79.1 77.4 82.3 78Q79.1 78.6 78.5 81.8Q77.9 78.6 74.7 78Q77.9 77.4 78.5 74.2Z" fill="#f1b132"/>
+</svg></div>
+              </div>
+              <span class="size-tag">160 px emblem</span>
+            </div>
+            <div class="small-stack">
+              <div class="emblem-slot">
+                <div class="emblem emblem-56">
+                  <div class="emblem-inner"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Energetic rising sizzle steam -->
+  <path d="M27.5 45.5C24 40.5 31 36 27.5 29.5" stroke="#faf7f0" stroke-width="4.4" stroke-linecap="round"/>
+  <path d="M40.5 42.5C36.2 36 44.8 31 40.5 21.5" stroke="#ffffff" stroke-width="4.8" stroke-linecap="round"/>
+  <path d="M53.5 42.5C50 37.5 57 33 53.5 27" stroke="#faf7f0" stroke-width="4.4" stroke-linecap="round"/>
+
+  <!-- Tilted kawali / frying skillet -->
+  <g transform="rotate(-12 48 66)">
+    <!-- Cream handle collar & sturdy gold grip -->
+    <path d="M62 58.5H73V65.5H62Z" fill="#faf7f0"/>
+    <rect x="69" y="57" width="23.5" height="10" rx="5" fill="#f1b132"/>
+    <circle cx="86.8" cy="62" r="2.4" fill="#14215b"/>
+
+    <!-- Skillet deep rounded base -->
+    <path d="M11.5 62.5H66.5V67.5C66.5 77.8 54.2 84.5 39 84.5C23.8 84.5 11.5 77.8 11.5 67.5V62.5Z" fill="#f1b132"/>
+
+    <!-- Cream rim ring -->
+    <ellipse cx="39" cy="62" rx="27.5" ry="11.6" fill="#faf7f0"/>
+    <!-- Inner gold pan surface -->
+    <ellipse cx="39" cy="62.5" rx="22.5" ry="8.4" fill="#f1b132"/>
+    <!-- Warm inner shine curve -->
+    <path d="M23.5 65.2C30 68.8 48 68.8 54.5 65.2" stroke="#faf7f0" stroke-width="2.8" stroke-linecap="round"/>
+  </g>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M72.5 27.5Q73.3 32.2 78 33Q73.3 33.8 72.5 38.5Q71.7 33.8 67 33Q71.7 32.2 72.5 27.5Z" fill="#f1b132"/>
+  <path d="M78.5 74.2Q79.1 77.4 82.3 78Q79.1 78.6 78.5 81.8Q77.9 78.6 74.7 78Q77.9 77.4 78.5 74.2Z" fill="#f1b132"/>
+</svg></div>
+                </div>
+                <span class="size-tag">56 px emblem</span>
+              </div>
+              <div class="emblem-slot">
+                <div class="raw-48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Energetic rising sizzle steam -->
+  <path d="M27.5 45.5C24 40.5 31 36 27.5 29.5" stroke="#faf7f0" stroke-width="4.4" stroke-linecap="round"/>
+  <path d="M40.5 42.5C36.2 36 44.8 31 40.5 21.5" stroke="#ffffff" stroke-width="4.8" stroke-linecap="round"/>
+  <path d="M53.5 42.5C50 37.5 57 33 53.5 27" stroke="#faf7f0" stroke-width="4.4" stroke-linecap="round"/>
+
+  <!-- Tilted kawali / frying skillet -->
+  <g transform="rotate(-12 48 66)">
+    <!-- Cream handle collar & sturdy gold grip -->
+    <path d="M62 58.5H73V65.5H62Z" fill="#faf7f0"/>
+    <rect x="69" y="57" width="23.5" height="10" rx="5" fill="#f1b132"/>
+    <circle cx="86.8" cy="62" r="2.4" fill="#14215b"/>
+
+    <!-- Skillet deep rounded base -->
+    <path d="M11.5 62.5H66.5V67.5C66.5 77.8 54.2 84.5 39 84.5C23.8 84.5 11.5 77.8 11.5 67.5V62.5Z" fill="#f1b132"/>
+
+    <!-- Cream rim ring -->
+    <ellipse cx="39" cy="62" rx="27.5" ry="11.6" fill="#faf7f0"/>
+    <!-- Inner gold pan surface -->
+    <ellipse cx="39" cy="62.5" rx="22.5" ry="8.4" fill="#f1b132"/>
+    <!-- Warm inner shine curve -->
+    <path d="M23.5 65.2C30 68.8 48 68.8 54.5 65.2" stroke="#faf7f0" stroke-width="2.8" stroke-linecap="round"/>
+  </g>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M72.5 27.5Q73.3 32.2 78 33Q73.3 33.8 72.5 38.5Q71.7 33.8 67 33Q71.7 32.2 72.5 27.5Z" fill="#f1b132"/>
+  <path d="M78.5 74.2Q79.1 77.4 82.3 78Q79.1 78.6 78.5 81.8Q77.9 78.6 74.7 78Q77.9 77.4 78.5 74.2Z" fill="#f1b132"/>
+</svg></div>
+                <span class="size-tag">48 px raw</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="cream-stage">
+            <div class="cream-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Energetic rising sizzle steam -->
+  <path d="M27.5 45.5C24 40.5 31 36 27.5 29.5" stroke="#faf7f0" stroke-width="4.4" stroke-linecap="round"/>
+  <path d="M40.5 42.5C36.2 36 44.8 31 40.5 21.5" stroke="#ffffff" stroke-width="4.8" stroke-linecap="round"/>
+  <path d="M53.5 42.5C50 37.5 57 33 53.5 27" stroke="#faf7f0" stroke-width="4.4" stroke-linecap="round"/>
+
+  <!-- Tilted kawali / frying skillet -->
+  <g transform="rotate(-12 48 66)">
+    <!-- Cream handle collar & sturdy gold grip -->
+    <path d="M62 58.5H73V65.5H62Z" fill="#faf7f0"/>
+    <rect x="69" y="57" width="23.5" height="10" rx="5" fill="#f1b132"/>
+    <circle cx="86.8" cy="62" r="2.4" fill="#14215b"/>
+
+    <!-- Skillet deep rounded base -->
+    <path d="M11.5 62.5H66.5V67.5C66.5 77.8 54.2 84.5 39 84.5C23.8 84.5 11.5 77.8 11.5 67.5V62.5Z" fill="#f1b132"/>
+
+    <!-- Cream rim ring -->
+    <ellipse cx="39" cy="62" rx="27.5" ry="11.6" fill="#faf7f0"/>
+    <!-- Inner gold pan surface -->
+    <ellipse cx="39" cy="62.5" rx="22.5" ry="8.4" fill="#f1b132"/>
+    <!-- Warm inner shine curve -->
+    <path d="M23.5 65.2C30 68.8 48 68.8 54.5 65.2" stroke="#faf7f0" stroke-width="2.8" stroke-linecap="round"/>
+  </g>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M72.5 27.5Q73.3 32.2 78 33Q73.3 33.8 72.5 38.5Q71.7 33.8 67 33Q71.7 32.2 72.5 27.5Z" fill="#f1b132"/>
+  <path d="M78.5 74.2Q79.1 77.4 82.3 78Q79.1 78.6 78.5 81.8Q77.9 78.6 74.7 78Q77.9 77.4 78.5 74.2Z" fill="#f1b132"/>
+</svg></div>
+            <div class="cream-meta">
+              <span class="cream-label">On cream (#faf7f0)</span>
+              <p class="preset-desc">Food stall, tapsilogan, grill, or restaurant</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>    <section class="category-section">
+      <div class="section-header">
+        <h2>Retail</h2>
+        <span class="count-pill">4 presets</span>
+      </div>
+      <div class="preset-grid">
+        <article class="preset-card" data-name="Sari-Sari Store" data-cat="Retail" data-file="retail-sari-sari.svg">
+          <div class="card-head">
+            <div>
+              <span class="cat-badge">Retail</span>
+              <h3>Sari-Sari Store</h3>
+              <p class="file-label">retail-sari-sari.svg</p>
+            </div>
+          </div>
+
+          <div class="blue-stage">
+            <div class="emblem-slot">
+              <div class="emblem emblem-160">
+                <div class="emblem-inner"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Storefront main body -->
+  <rect x="20" y="40" width="60" height="47" rx="5.5" fill="#faf7f0"/>
+
+  <!-- Interior shop alcove -->
+  <rect x="25" y="45" width="50" height="25.5" rx="3" fill="#f1ece0"/>
+
+  <!-- Chunky sari-sari candy/garapon jars (left) -->
+  <rect x="28.5" y="56.5" width="11" height="13.5" rx="3.2" fill="#f1b132"/>
+  <rect x="30.2" y="53.5" width="7.6" height="3.4" rx="1.7" fill="#14215b"/>
+  <rect x="31.5" y="61" width="5" height="4.8" rx="1.2" fill="#faf7f0"/>
+
+  <rect x="42" y="60" width="9" height="10" rx="2.8" fill="#f1b132"/>
+  <rect x="43.5" y="57.2" width="6" height="3.2" rx="1.6" fill="#14215b"/>
+
+  <!-- Wall shelf & bold packs (right) -->
+  <rect x="54.5" y="59" width="17.5" height="3.2" rx="1.6" fill="#f1b132"/>
+  <rect x="56.5" y="51" width="6" height="8" rx="1.8" fill="#f1b132"/>
+  <rect x="64.5" y="52.5" width="5.5" height="6.5" rx="1.8" fill="#faf7f0"/>
+
+  <!-- Bold gold counter ledge -->
+  <rect x="14.5" y="69.5" width="71" height="7.5" rx="3.75" fill="#f1b132"/>
+
+  <!-- Lower storefront base trim -->
+  <path d="M20 82H80V83.5C80 86 78 88 75.5 88H24.5C22 88 20 86 20 83.5V82Z" fill="#f1b132"/>
+
+  <!-- Alternating gold & cream scalloped awning -->
+  <!-- Stripe 1 (Gold) -->
+  <path d="M21 23.5C21 21.8 22.4 20.5 24 20.5H32.5L28 38.5V40C28 43.9 24.8 47 21 47C17.1 47 14 43.9 14 40V38.5L21 23.5Z" fill="#f1b132"/>
+  <!-- Stripe 2 (White) -->
+  <path d="M32.5 20.5H44L42.5 38.5V40C42.5 43.9 39.3 47 35.25 47C31.2 47 28 43.9 28 40V38.5L32.5 20.5Z" fill="#ffffff"/>
+  <!-- Stripe 3 (Gold) -->
+  <path d="M44 20.5H56L57.5 38.5V40C57.5 43.9 54.1 47 50 47C45.9 47 42.5 43.9 42.5 40V38.5L44 20.5Z" fill="#f1b132"/>
+  <!-- Stripe 4 (White) -->
+  <path d="M56 20.5H67.5L72 38.5V40C72 43.9 68.8 47 64.75 47C60.7 47 57.5 43.9 57.5 40V38.5L56 20.5Z" fill="#ffffff"/>
+  <!-- Stripe 5 (Gold) -->
+  <path d="M67.5 20.5H76C77.6 20.5 79 21.8 79 23.5L86 38.5V40C86 43.9 82.9 47 79 47C75.2 47 72 43.9 72 40V38.5L67.5 20.5Z" fill="#f1b132"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M84.5 11.5Q85.3 16.2 90 17Q85.3 17.8 84.5 22.5Q83.7 17.8 79 17Q83.7 16.2 84.5 11.5Z" fill="#f1b132"/>
+  <path d="M11.5 53.2Q12.1 56.4 15.3 57Q12.1 57.6 11.5 60.8Q10.9 57.6 7.7 57Q10.9 56.4 11.5 53.2Z" fill="#f1b132"/>
+</svg></div>
+              </div>
+              <span class="size-tag">160 px emblem</span>
+            </div>
+            <div class="small-stack">
+              <div class="emblem-slot">
+                <div class="emblem emblem-56">
+                  <div class="emblem-inner"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Storefront main body -->
+  <rect x="20" y="40" width="60" height="47" rx="5.5" fill="#faf7f0"/>
+
+  <!-- Interior shop alcove -->
+  <rect x="25" y="45" width="50" height="25.5" rx="3" fill="#f1ece0"/>
+
+  <!-- Chunky sari-sari candy/garapon jars (left) -->
+  <rect x="28.5" y="56.5" width="11" height="13.5" rx="3.2" fill="#f1b132"/>
+  <rect x="30.2" y="53.5" width="7.6" height="3.4" rx="1.7" fill="#14215b"/>
+  <rect x="31.5" y="61" width="5" height="4.8" rx="1.2" fill="#faf7f0"/>
+
+  <rect x="42" y="60" width="9" height="10" rx="2.8" fill="#f1b132"/>
+  <rect x="43.5" y="57.2" width="6" height="3.2" rx="1.6" fill="#14215b"/>
+
+  <!-- Wall shelf & bold packs (right) -->
+  <rect x="54.5" y="59" width="17.5" height="3.2" rx="1.6" fill="#f1b132"/>
+  <rect x="56.5" y="51" width="6" height="8" rx="1.8" fill="#f1b132"/>
+  <rect x="64.5" y="52.5" width="5.5" height="6.5" rx="1.8" fill="#faf7f0"/>
+
+  <!-- Bold gold counter ledge -->
+  <rect x="14.5" y="69.5" width="71" height="7.5" rx="3.75" fill="#f1b132"/>
+
+  <!-- Lower storefront base trim -->
+  <path d="M20 82H80V83.5C80 86 78 88 75.5 88H24.5C22 88 20 86 20 83.5V82Z" fill="#f1b132"/>
+
+  <!-- Alternating gold & cream scalloped awning -->
+  <!-- Stripe 1 (Gold) -->
+  <path d="M21 23.5C21 21.8 22.4 20.5 24 20.5H32.5L28 38.5V40C28 43.9 24.8 47 21 47C17.1 47 14 43.9 14 40V38.5L21 23.5Z" fill="#f1b132"/>
+  <!-- Stripe 2 (White) -->
+  <path d="M32.5 20.5H44L42.5 38.5V40C42.5 43.9 39.3 47 35.25 47C31.2 47 28 43.9 28 40V38.5L32.5 20.5Z" fill="#ffffff"/>
+  <!-- Stripe 3 (Gold) -->
+  <path d="M44 20.5H56L57.5 38.5V40C57.5 43.9 54.1 47 50 47C45.9 47 42.5 43.9 42.5 40V38.5L44 20.5Z" fill="#f1b132"/>
+  <!-- Stripe 4 (White) -->
+  <path d="M56 20.5H67.5L72 38.5V40C72 43.9 68.8 47 64.75 47C60.7 47 57.5 43.9 57.5 40V38.5L56 20.5Z" fill="#ffffff"/>
+  <!-- Stripe 5 (Gold) -->
+  <path d="M67.5 20.5H76C77.6 20.5 79 21.8 79 23.5L86 38.5V40C86 43.9 82.9 47 79 47C75.2 47 72 43.9 72 40V38.5L67.5 20.5Z" fill="#f1b132"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M84.5 11.5Q85.3 16.2 90 17Q85.3 17.8 84.5 22.5Q83.7 17.8 79 17Q83.7 16.2 84.5 11.5Z" fill="#f1b132"/>
+  <path d="M11.5 53.2Q12.1 56.4 15.3 57Q12.1 57.6 11.5 60.8Q10.9 57.6 7.7 57Q10.9 56.4 11.5 53.2Z" fill="#f1b132"/>
+</svg></div>
+                </div>
+                <span class="size-tag">56 px emblem</span>
+              </div>
+              <div class="emblem-slot">
+                <div class="raw-48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Storefront main body -->
+  <rect x="20" y="40" width="60" height="47" rx="5.5" fill="#faf7f0"/>
+
+  <!-- Interior shop alcove -->
+  <rect x="25" y="45" width="50" height="25.5" rx="3" fill="#f1ece0"/>
+
+  <!-- Chunky sari-sari candy/garapon jars (left) -->
+  <rect x="28.5" y="56.5" width="11" height="13.5" rx="3.2" fill="#f1b132"/>
+  <rect x="30.2" y="53.5" width="7.6" height="3.4" rx="1.7" fill="#14215b"/>
+  <rect x="31.5" y="61" width="5" height="4.8" rx="1.2" fill="#faf7f0"/>
+
+  <rect x="42" y="60" width="9" height="10" rx="2.8" fill="#f1b132"/>
+  <rect x="43.5" y="57.2" width="6" height="3.2" rx="1.6" fill="#14215b"/>
+
+  <!-- Wall shelf & bold packs (right) -->
+  <rect x="54.5" y="59" width="17.5" height="3.2" rx="1.6" fill="#f1b132"/>
+  <rect x="56.5" y="51" width="6" height="8" rx="1.8" fill="#f1b132"/>
+  <rect x="64.5" y="52.5" width="5.5" height="6.5" rx="1.8" fill="#faf7f0"/>
+
+  <!-- Bold gold counter ledge -->
+  <rect x="14.5" y="69.5" width="71" height="7.5" rx="3.75" fill="#f1b132"/>
+
+  <!-- Lower storefront base trim -->
+  <path d="M20 82H80V83.5C80 86 78 88 75.5 88H24.5C22 88 20 86 20 83.5V82Z" fill="#f1b132"/>
+
+  <!-- Alternating gold & cream scalloped awning -->
+  <!-- Stripe 1 (Gold) -->
+  <path d="M21 23.5C21 21.8 22.4 20.5 24 20.5H32.5L28 38.5V40C28 43.9 24.8 47 21 47C17.1 47 14 43.9 14 40V38.5L21 23.5Z" fill="#f1b132"/>
+  <!-- Stripe 2 (White) -->
+  <path d="M32.5 20.5H44L42.5 38.5V40C42.5 43.9 39.3 47 35.25 47C31.2 47 28 43.9 28 40V38.5L32.5 20.5Z" fill="#ffffff"/>
+  <!-- Stripe 3 (Gold) -->
+  <path d="M44 20.5H56L57.5 38.5V40C57.5 43.9 54.1 47 50 47C45.9 47 42.5 43.9 42.5 40V38.5L44 20.5Z" fill="#f1b132"/>
+  <!-- Stripe 4 (White) -->
+  <path d="M56 20.5H67.5L72 38.5V40C72 43.9 68.8 47 64.75 47C60.7 47 57.5 43.9 57.5 40V38.5L56 20.5Z" fill="#ffffff"/>
+  <!-- Stripe 5 (Gold) -->
+  <path d="M67.5 20.5H76C77.6 20.5 79 21.8 79 23.5L86 38.5V40C86 43.9 82.9 47 79 47C75.2 47 72 43.9 72 40V38.5L67.5 20.5Z" fill="#f1b132"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M84.5 11.5Q85.3 16.2 90 17Q85.3 17.8 84.5 22.5Q83.7 17.8 79 17Q83.7 16.2 84.5 11.5Z" fill="#f1b132"/>
+  <path d="M11.5 53.2Q12.1 56.4 15.3 57Q12.1 57.6 11.5 60.8Q10.9 57.6 7.7 57Q10.9 56.4 11.5 53.2Z" fill="#f1b132"/>
+</svg></div>
+                <span class="size-tag">48 px raw</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="cream-stage">
+            <div class="cream-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Storefront main body -->
+  <rect x="20" y="40" width="60" height="47" rx="5.5" fill="#faf7f0"/>
+
+  <!-- Interior shop alcove -->
+  <rect x="25" y="45" width="50" height="25.5" rx="3" fill="#f1ece0"/>
+
+  <!-- Chunky sari-sari candy/garapon jars (left) -->
+  <rect x="28.5" y="56.5" width="11" height="13.5" rx="3.2" fill="#f1b132"/>
+  <rect x="30.2" y="53.5" width="7.6" height="3.4" rx="1.7" fill="#14215b"/>
+  <rect x="31.5" y="61" width="5" height="4.8" rx="1.2" fill="#faf7f0"/>
+
+  <rect x="42" y="60" width="9" height="10" rx="2.8" fill="#f1b132"/>
+  <rect x="43.5" y="57.2" width="6" height="3.2" rx="1.6" fill="#14215b"/>
+
+  <!-- Wall shelf & bold packs (right) -->
+  <rect x="54.5" y="59" width="17.5" height="3.2" rx="1.6" fill="#f1b132"/>
+  <rect x="56.5" y="51" width="6" height="8" rx="1.8" fill="#f1b132"/>
+  <rect x="64.5" y="52.5" width="5.5" height="6.5" rx="1.8" fill="#faf7f0"/>
+
+  <!-- Bold gold counter ledge -->
+  <rect x="14.5" y="69.5" width="71" height="7.5" rx="3.75" fill="#f1b132"/>
+
+  <!-- Lower storefront base trim -->
+  <path d="M20 82H80V83.5C80 86 78 88 75.5 88H24.5C22 88 20 86 20 83.5V82Z" fill="#f1b132"/>
+
+  <!-- Alternating gold & cream scalloped awning -->
+  <!-- Stripe 1 (Gold) -->
+  <path d="M21 23.5C21 21.8 22.4 20.5 24 20.5H32.5L28 38.5V40C28 43.9 24.8 47 21 47C17.1 47 14 43.9 14 40V38.5L21 23.5Z" fill="#f1b132"/>
+  <!-- Stripe 2 (White) -->
+  <path d="M32.5 20.5H44L42.5 38.5V40C42.5 43.9 39.3 47 35.25 47C31.2 47 28 43.9 28 40V38.5L32.5 20.5Z" fill="#ffffff"/>
+  <!-- Stripe 3 (Gold) -->
+  <path d="M44 20.5H56L57.5 38.5V40C57.5 43.9 54.1 47 50 47C45.9 47 42.5 43.9 42.5 40V38.5L44 20.5Z" fill="#f1b132"/>
+  <!-- Stripe 4 (White) -->
+  <path d="M56 20.5H67.5L72 38.5V40C72 43.9 68.8 47 64.75 47C60.7 47 57.5 43.9 57.5 40V38.5L56 20.5Z" fill="#ffffff"/>
+  <!-- Stripe 5 (Gold) -->
+  <path d="M67.5 20.5H76C77.6 20.5 79 21.8 79 23.5L86 38.5V40C86 43.9 82.9 47 79 47C75.2 47 72 43.9 72 40V38.5L67.5 20.5Z" fill="#f1b132"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M84.5 11.5Q85.3 16.2 90 17Q85.3 17.8 84.5 22.5Q83.7 17.8 79 17Q83.7 16.2 84.5 11.5Z" fill="#f1b132"/>
+  <path d="M11.5 53.2Q12.1 56.4 15.3 57Q12.1 57.6 11.5 60.8Q10.9 57.6 7.7 57Q10.9 56.4 11.5 53.2Z" fill="#f1b132"/>
+</svg></div>
+            <div class="cream-meta">
+              <span class="cream-label">On cream (#faf7f0)</span>
+              <p class="preset-desc">Neighborhood tindahan or convenience store</p>
+            </div>
+          </div>
+        </article>        <article class="preset-card" data-name="Shopping Bag" data-cat="Retail" data-file="retail-shopping-bag.svg">
+          <div class="card-head">
+            <div>
+              <span class="cat-badge">Retail</span>
+              <h3>Shopping Bag</h3>
+              <p class="file-label">retail-shopping-bag.svg</p>
+            </div>
+          </div>
+
+          <div class="blue-stage">
+            <div class="emblem-slot">
+              <div class="emblem emblem-160">
+                <div class="emblem-inner"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Back cream handle loop aligned to 3/4 perspective -->
+  <path d="M39.5 39V26C39.5 19.2 44.5 14.5 51.5 14.5C58.5 14.5 63.5 19.2 63.5 26V39" stroke="#f1ece0" stroke-width="5.4" stroke-linecap="round"/>
+
+  <!-- Plump gold boutique shopping bag body -->
+  <path d="M23.5 36.5H76.5C78.3 36.5 79.8 37.9 80 39.7L83.5 78.2C84 83.6 79.8 88 74.4 88H25.6C20.2 88 16 83.6 16.5 78.2L20 39.7C20.2 37.9 21.7 36.5 23.5 36.5Z" fill="#f1b132"/>
+
+  <!-- Crisp cream vertical seam & gusset Y-fold separating front panel (x=18..68) and side gusset -->
+  <path d="M68 38.5L70.5 85.5" stroke="#faf7f0" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M75.5 44V74.5M75.5 74.5L71.5 81M75.5 74.5L79.5 81" stroke="#faf7f0" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Subtle navy grommets centered on front face (center x=44.5) -->
+  <circle cx="32.5" cy="45.5" r="3.2" fill="#14215b"/>
+  <circle cx="56.5" cy="45.5" r="3.2" fill="#14215b"/>
+
+  <!-- Front bright white handle loop centered on front face -->
+  <path d="M32.5 45V29C32.5 21.8 37.8 16.8 44.5 16.8C51.2 16.8 56.5 21.8 56.5 29V45" stroke="#ffffff" stroke-width="5.6" stroke-linecap="round"/>
+
+  <!-- Warm decorative cream diamond motif centered on front panel -->
+  <path d="M44.5 58.5Q45.6 64.4 51.5 65.5Q45.6 66.6 44.5 72.5Q43.4 66.6 37.5 65.5Q43.4 64.4 44.5 58.5Z" fill="#faf7f0"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M84.5 22.5Q85.3 27.2 90 28Q85.3 28.8 84.5 33.5Q83.7 28.8 79 28Q83.7 27.2 84.5 22.5Z" fill="#f1b132"/>
+  <path d="M15.5 26.2Q16.1 29.4 19.3 30Q16.1 30.6 15.5 33.8Q14.9 30.6 11.7 30Q14.9 29.4 15.5 26.2Z" fill="#f1b132"/>
+</svg></div>
+              </div>
+              <span class="size-tag">160 px emblem</span>
+            </div>
+            <div class="small-stack">
+              <div class="emblem-slot">
+                <div class="emblem emblem-56">
+                  <div class="emblem-inner"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Back cream handle loop aligned to 3/4 perspective -->
+  <path d="M39.5 39V26C39.5 19.2 44.5 14.5 51.5 14.5C58.5 14.5 63.5 19.2 63.5 26V39" stroke="#f1ece0" stroke-width="5.4" stroke-linecap="round"/>
+
+  <!-- Plump gold boutique shopping bag body -->
+  <path d="M23.5 36.5H76.5C78.3 36.5 79.8 37.9 80 39.7L83.5 78.2C84 83.6 79.8 88 74.4 88H25.6C20.2 88 16 83.6 16.5 78.2L20 39.7C20.2 37.9 21.7 36.5 23.5 36.5Z" fill="#f1b132"/>
+
+  <!-- Crisp cream vertical seam & gusset Y-fold separating front panel (x=18..68) and side gusset -->
+  <path d="M68 38.5L70.5 85.5" stroke="#faf7f0" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M75.5 44V74.5M75.5 74.5L71.5 81M75.5 74.5L79.5 81" stroke="#faf7f0" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Subtle navy grommets centered on front face (center x=44.5) -->
+  <circle cx="32.5" cy="45.5" r="3.2" fill="#14215b"/>
+  <circle cx="56.5" cy="45.5" r="3.2" fill="#14215b"/>
+
+  <!-- Front bright white handle loop centered on front face -->
+  <path d="M32.5 45V29C32.5 21.8 37.8 16.8 44.5 16.8C51.2 16.8 56.5 21.8 56.5 29V45" stroke="#ffffff" stroke-width="5.6" stroke-linecap="round"/>
+
+  <!-- Warm decorative cream diamond motif centered on front panel -->
+  <path d="M44.5 58.5Q45.6 64.4 51.5 65.5Q45.6 66.6 44.5 72.5Q43.4 66.6 37.5 65.5Q43.4 64.4 44.5 58.5Z" fill="#faf7f0"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M84.5 22.5Q85.3 27.2 90 28Q85.3 28.8 84.5 33.5Q83.7 28.8 79 28Q83.7 27.2 84.5 22.5Z" fill="#f1b132"/>
+  <path d="M15.5 26.2Q16.1 29.4 19.3 30Q16.1 30.6 15.5 33.8Q14.9 30.6 11.7 30Q14.9 29.4 15.5 26.2Z" fill="#f1b132"/>
+</svg></div>
+                </div>
+                <span class="size-tag">56 px emblem</span>
+              </div>
+              <div class="emblem-slot">
+                <div class="raw-48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Back cream handle loop aligned to 3/4 perspective -->
+  <path d="M39.5 39V26C39.5 19.2 44.5 14.5 51.5 14.5C58.5 14.5 63.5 19.2 63.5 26V39" stroke="#f1ece0" stroke-width="5.4" stroke-linecap="round"/>
+
+  <!-- Plump gold boutique shopping bag body -->
+  <path d="M23.5 36.5H76.5C78.3 36.5 79.8 37.9 80 39.7L83.5 78.2C84 83.6 79.8 88 74.4 88H25.6C20.2 88 16 83.6 16.5 78.2L20 39.7C20.2 37.9 21.7 36.5 23.5 36.5Z" fill="#f1b132"/>
+
+  <!-- Crisp cream vertical seam & gusset Y-fold separating front panel (x=18..68) and side gusset -->
+  <path d="M68 38.5L70.5 85.5" stroke="#faf7f0" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M75.5 44V74.5M75.5 74.5L71.5 81M75.5 74.5L79.5 81" stroke="#faf7f0" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Subtle navy grommets centered on front face (center x=44.5) -->
+  <circle cx="32.5" cy="45.5" r="3.2" fill="#14215b"/>
+  <circle cx="56.5" cy="45.5" r="3.2" fill="#14215b"/>
+
+  <!-- Front bright white handle loop centered on front face -->
+  <path d="M32.5 45V29C32.5 21.8 37.8 16.8 44.5 16.8C51.2 16.8 56.5 21.8 56.5 29V45" stroke="#ffffff" stroke-width="5.6" stroke-linecap="round"/>
+
+  <!-- Warm decorative cream diamond motif centered on front panel -->
+  <path d="M44.5 58.5Q45.6 64.4 51.5 65.5Q45.6 66.6 44.5 72.5Q43.4 66.6 37.5 65.5Q43.4 64.4 44.5 58.5Z" fill="#faf7f0"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M84.5 22.5Q85.3 27.2 90 28Q85.3 28.8 84.5 33.5Q83.7 28.8 79 28Q83.7 27.2 84.5 22.5Z" fill="#f1b132"/>
+  <path d="M15.5 26.2Q16.1 29.4 19.3 30Q16.1 30.6 15.5 33.8Q14.9 30.6 11.7 30Q14.9 29.4 15.5 26.2Z" fill="#f1b132"/>
+</svg></div>
+                <span class="size-tag">48 px raw</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="cream-stage">
+            <div class="cream-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Back cream handle loop aligned to 3/4 perspective -->
+  <path d="M39.5 39V26C39.5 19.2 44.5 14.5 51.5 14.5C58.5 14.5 63.5 19.2 63.5 26V39" stroke="#f1ece0" stroke-width="5.4" stroke-linecap="round"/>
+
+  <!-- Plump gold boutique shopping bag body -->
+  <path d="M23.5 36.5H76.5C78.3 36.5 79.8 37.9 80 39.7L83.5 78.2C84 83.6 79.8 88 74.4 88H25.6C20.2 88 16 83.6 16.5 78.2L20 39.7C20.2 37.9 21.7 36.5 23.5 36.5Z" fill="#f1b132"/>
+
+  <!-- Crisp cream vertical seam & gusset Y-fold separating front panel (x=18..68) and side gusset -->
+  <path d="M68 38.5L70.5 85.5" stroke="#faf7f0" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M75.5 44V74.5M75.5 74.5L71.5 81M75.5 74.5L79.5 81" stroke="#faf7f0" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Subtle navy grommets centered on front face (center x=44.5) -->
+  <circle cx="32.5" cy="45.5" r="3.2" fill="#14215b"/>
+  <circle cx="56.5" cy="45.5" r="3.2" fill="#14215b"/>
+
+  <!-- Front bright white handle loop centered on front face -->
+  <path d="M32.5 45V29C32.5 21.8 37.8 16.8 44.5 16.8C51.2 16.8 56.5 21.8 56.5 29V45" stroke="#ffffff" stroke-width="5.6" stroke-linecap="round"/>
+
+  <!-- Warm decorative cream diamond motif centered on front panel -->
+  <path d="M44.5 58.5Q45.6 64.4 51.5 65.5Q45.6 66.6 44.5 72.5Q43.4 66.6 37.5 65.5Q43.4 64.4 44.5 58.5Z" fill="#faf7f0"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M84.5 22.5Q85.3 27.2 90 28Q85.3 28.8 84.5 33.5Q83.7 28.8 79 28Q83.7 27.2 84.5 22.5Z" fill="#f1b132"/>
+  <path d="M15.5 26.2Q16.1 29.4 19.3 30Q16.1 30.6 15.5 33.8Q14.9 30.6 11.7 30Q14.9 29.4 15.5 26.2Z" fill="#f1b132"/>
+</svg></div>
+            <div class="cream-meta">
+              <span class="cream-label">On cream (#faf7f0)</span>
+              <p class="preset-desc">Boutique, ukay-ukay, apparel, or gift shop</p>
+            </div>
+          </div>
+        </article>        <article class="preset-card" data-name="Parcel Box" data-cat="Retail" data-file="retail-parcel-box.svg">
+          <div class="card-head">
+            <div>
+              <span class="cat-badge">Retail</span>
+              <h3>Parcel Box</h3>
+              <p class="file-label">retail-parcel-box.svg</p>
+            </div>
+          </div>
+
+          <div class="blue-stage">
+            <div class="emblem-slot">
+              <div class="emblem emblem-160">
+                <div class="emblem-inner"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Playful delivery motion curves -->
+  <path d="M77 28.5C82.5 31.8 85.8 36.8 87.2 42.5" stroke="#faf7f0" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M83 25.5C87.2 28.4 89.8 32.2 91 36.5" stroke="#faf7f0" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M14.5 65C15.8 71.2 19.2 76.2 24.5 79.5" stroke="#faf7f0" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M10.5 70.5C11.8 75 14.5 78.8 18.5 81.5" stroke="#faf7f0" stroke-width="2.8" stroke-linecap="round"/>
+
+  <!-- Rounded isometric gold shipping parcel -->
+  <path d="M47 17.5C48.9 16.5 51.1 16.5 53 17.5L78.5 31.2C80.7 32.4 82 34.6 82 37.1V64.9C82 67.4 80.7 69.6 78.5 70.8L53 84.5C51.1 85.5 48.9 85.5 47 84.5L21.5 70.8C19.3 69.6 18 67.4 18 64.9V37.1C18 34.6 19.3 32.4 21.5 31.2L47 17.5Z" fill="#f1b132"/>
+
+  <!-- Isometric Y-fold seams in crisp cream for clear 3D readability -->
+  <path d="M21 35.5L50 51L79 35.5M50 51V83" stroke="#faf7f0" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Bright white packing tape ribbon running from top-right to front-left -->
+  <path d="M60.5 21.8L69.8 26.8L39.8 45.2L30.5 40.2L60.5 21.8Z" fill="#ffffff"/>
+  <!-- Notched tape tab hanging cleanly on front-left panel -->
+  <path d="M30.5 40.2L39.8 45.2V61.5L35.15 58.2L30.5 61.5V40.2Z" fill="#faf7f0"/>
+
+  <!-- Shipping address label cleanly centered on front-right panel -->
+  <path d="M57 62L74.5 52.5C75.7 51.8 77.2 52.7 77.2 54.1V64.2C77.2 65.1 76.7 65.9 75.9 66.3L58.4 75.8C57.2 76.5 55.7 75.6 55.7 74.2V64.1C55.7 63.2 56.2 62.4 57 62Z" fill="#faf7f0"/>
+  <path d="M59.5 66L73 58.7M59.5 70.6L68 66" stroke="#14215b" stroke-width="2.6" stroke-linecap="round"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M74.5 14.5Q75.3 19.2 80 20Q75.3 20.8 74.5 25.5Q73.7 20.8 69 20Q73.7 19.2 74.5 14.5Z" fill="#f1b132"/>
+  <path d="M18.5 19.2Q19.1 22.4 22.3 23Q19.1 23.6 18.5 26.8Q17.9 23.6 14.7 23Q17.9 22.4 18.5 19.2Z" fill="#f1b132"/>
+</svg></div>
+              </div>
+              <span class="size-tag">160 px emblem</span>
+            </div>
+            <div class="small-stack">
+              <div class="emblem-slot">
+                <div class="emblem emblem-56">
+                  <div class="emblem-inner"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Playful delivery motion curves -->
+  <path d="M77 28.5C82.5 31.8 85.8 36.8 87.2 42.5" stroke="#faf7f0" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M83 25.5C87.2 28.4 89.8 32.2 91 36.5" stroke="#faf7f0" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M14.5 65C15.8 71.2 19.2 76.2 24.5 79.5" stroke="#faf7f0" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M10.5 70.5C11.8 75 14.5 78.8 18.5 81.5" stroke="#faf7f0" stroke-width="2.8" stroke-linecap="round"/>
+
+  <!-- Rounded isometric gold shipping parcel -->
+  <path d="M47 17.5C48.9 16.5 51.1 16.5 53 17.5L78.5 31.2C80.7 32.4 82 34.6 82 37.1V64.9C82 67.4 80.7 69.6 78.5 70.8L53 84.5C51.1 85.5 48.9 85.5 47 84.5L21.5 70.8C19.3 69.6 18 67.4 18 64.9V37.1C18 34.6 19.3 32.4 21.5 31.2L47 17.5Z" fill="#f1b132"/>
+
+  <!-- Isometric Y-fold seams in crisp cream for clear 3D readability -->
+  <path d="M21 35.5L50 51L79 35.5M50 51V83" stroke="#faf7f0" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Bright white packing tape ribbon running from top-right to front-left -->
+  <path d="M60.5 21.8L69.8 26.8L39.8 45.2L30.5 40.2L60.5 21.8Z" fill="#ffffff"/>
+  <!-- Notched tape tab hanging cleanly on front-left panel -->
+  <path d="M30.5 40.2L39.8 45.2V61.5L35.15 58.2L30.5 61.5V40.2Z" fill="#faf7f0"/>
+
+  <!-- Shipping address label cleanly centered on front-right panel -->
+  <path d="M57 62L74.5 52.5C75.7 51.8 77.2 52.7 77.2 54.1V64.2C77.2 65.1 76.7 65.9 75.9 66.3L58.4 75.8C57.2 76.5 55.7 75.6 55.7 74.2V64.1C55.7 63.2 56.2 62.4 57 62Z" fill="#faf7f0"/>
+  <path d="M59.5 66L73 58.7M59.5 70.6L68 66" stroke="#14215b" stroke-width="2.6" stroke-linecap="round"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M74.5 14.5Q75.3 19.2 80 20Q75.3 20.8 74.5 25.5Q73.7 20.8 69 20Q73.7 19.2 74.5 14.5Z" fill="#f1b132"/>
+  <path d="M18.5 19.2Q19.1 22.4 22.3 23Q19.1 23.6 18.5 26.8Q17.9 23.6 14.7 23Q17.9 22.4 18.5 19.2Z" fill="#f1b132"/>
+</svg></div>
+                </div>
+                <span class="size-tag">56 px emblem</span>
+              </div>
+              <div class="emblem-slot">
+                <div class="raw-48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Playful delivery motion curves -->
+  <path d="M77 28.5C82.5 31.8 85.8 36.8 87.2 42.5" stroke="#faf7f0" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M83 25.5C87.2 28.4 89.8 32.2 91 36.5" stroke="#faf7f0" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M14.5 65C15.8 71.2 19.2 76.2 24.5 79.5" stroke="#faf7f0" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M10.5 70.5C11.8 75 14.5 78.8 18.5 81.5" stroke="#faf7f0" stroke-width="2.8" stroke-linecap="round"/>
+
+  <!-- Rounded isometric gold shipping parcel -->
+  <path d="M47 17.5C48.9 16.5 51.1 16.5 53 17.5L78.5 31.2C80.7 32.4 82 34.6 82 37.1V64.9C82 67.4 80.7 69.6 78.5 70.8L53 84.5C51.1 85.5 48.9 85.5 47 84.5L21.5 70.8C19.3 69.6 18 67.4 18 64.9V37.1C18 34.6 19.3 32.4 21.5 31.2L47 17.5Z" fill="#f1b132"/>
+
+  <!-- Isometric Y-fold seams in crisp cream for clear 3D readability -->
+  <path d="M21 35.5L50 51L79 35.5M50 51V83" stroke="#faf7f0" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Bright white packing tape ribbon running from top-right to front-left -->
+  <path d="M60.5 21.8L69.8 26.8L39.8 45.2L30.5 40.2L60.5 21.8Z" fill="#ffffff"/>
+  <!-- Notched tape tab hanging cleanly on front-left panel -->
+  <path d="M30.5 40.2L39.8 45.2V61.5L35.15 58.2L30.5 61.5V40.2Z" fill="#faf7f0"/>
+
+  <!-- Shipping address label cleanly centered on front-right panel -->
+  <path d="M57 62L74.5 52.5C75.7 51.8 77.2 52.7 77.2 54.1V64.2C77.2 65.1 76.7 65.9 75.9 66.3L58.4 75.8C57.2 76.5 55.7 75.6 55.7 74.2V64.1C55.7 63.2 56.2 62.4 57 62Z" fill="#faf7f0"/>
+  <path d="M59.5 66L73 58.7M59.5 70.6L68 66" stroke="#14215b" stroke-width="2.6" stroke-linecap="round"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M74.5 14.5Q75.3 19.2 80 20Q75.3 20.8 74.5 25.5Q73.7 20.8 69 20Q73.7 19.2 74.5 14.5Z" fill="#f1b132"/>
+  <path d="M18.5 19.2Q19.1 22.4 22.3 23Q19.1 23.6 18.5 26.8Q17.9 23.6 14.7 23Q17.9 22.4 18.5 19.2Z" fill="#f1b132"/>
+</svg></div>
+                <span class="size-tag">48 px raw</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="cream-stage">
+            <div class="cream-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Playful delivery motion curves -->
+  <path d="M77 28.5C82.5 31.8 85.8 36.8 87.2 42.5" stroke="#faf7f0" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M83 25.5C87.2 28.4 89.8 32.2 91 36.5" stroke="#faf7f0" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M14.5 65C15.8 71.2 19.2 76.2 24.5 79.5" stroke="#faf7f0" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M10.5 70.5C11.8 75 14.5 78.8 18.5 81.5" stroke="#faf7f0" stroke-width="2.8" stroke-linecap="round"/>
+
+  <!-- Rounded isometric gold shipping parcel -->
+  <path d="M47 17.5C48.9 16.5 51.1 16.5 53 17.5L78.5 31.2C80.7 32.4 82 34.6 82 37.1V64.9C82 67.4 80.7 69.6 78.5 70.8L53 84.5C51.1 85.5 48.9 85.5 47 84.5L21.5 70.8C19.3 69.6 18 67.4 18 64.9V37.1C18 34.6 19.3 32.4 21.5 31.2L47 17.5Z" fill="#f1b132"/>
+
+  <!-- Isometric Y-fold seams in crisp cream for clear 3D readability -->
+  <path d="M21 35.5L50 51L79 35.5M50 51V83" stroke="#faf7f0" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Bright white packing tape ribbon running from top-right to front-left -->
+  <path d="M60.5 21.8L69.8 26.8L39.8 45.2L30.5 40.2L60.5 21.8Z" fill="#ffffff"/>
+  <!-- Notched tape tab hanging cleanly on front-left panel -->
+  <path d="M30.5 40.2L39.8 45.2V61.5L35.15 58.2L30.5 61.5V40.2Z" fill="#faf7f0"/>
+
+  <!-- Shipping address label cleanly centered on front-right panel -->
+  <path d="M57 62L74.5 52.5C75.7 51.8 77.2 52.7 77.2 54.1V64.2C77.2 65.1 76.7 65.9 75.9 66.3L58.4 75.8C57.2 76.5 55.7 75.6 55.7 74.2V64.1C55.7 63.2 56.2 62.4 57 62Z" fill="#faf7f0"/>
+  <path d="M59.5 66L73 58.7M59.5 70.6L68 66" stroke="#14215b" stroke-width="2.6" stroke-linecap="round"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M74.5 14.5Q75.3 19.2 80 20Q75.3 20.8 74.5 25.5Q73.7 20.8 69 20Q73.7 19.2 74.5 14.5Z" fill="#f1b132"/>
+  <path d="M18.5 19.2Q19.1 22.4 22.3 23Q19.1 23.6 18.5 26.8Q17.9 23.6 14.7 23Q17.9 22.4 18.5 19.2Z" fill="#f1b132"/>
+</svg></div>
+            <div class="cream-meta">
+              <span class="cream-label">On cream (#faf7f0)</span>
+              <p class="preset-desc">Online seller, reseller, or delivery shop</p>
+            </div>
+          </div>
+        </article>        <article class="preset-card" data-name="Market Basket" data-cat="Retail" data-file="retail-market-basket.svg">
+          <div class="card-head">
+            <div>
+              <span class="cat-badge">Retail</span>
+              <h3>Market Basket</h3>
+              <p class="file-label">retail-market-basket.svg</p>
+            </div>
+          </div>
+
+          <div class="blue-stage">
+            <div class="emblem-slot">
+              <div class="emblem emblem-160">
+                <div class="emblem-inner"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Produce peeking behind basket rim (bold, clean silhouettes for 48px) -->
+  <!-- Left plump root with leafy gold sprouts -->
+  <path d="M24 38L20.5 30.5M28 36.5L27.5 28.5M32 38L35 32" stroke="#f1b132" stroke-width="3.4" stroke-linecap="round"/>
+  <ellipse cx="28.5" cy="46.5" rx="8" ry="9.8" transform="rotate(-12 28.5 46.5)" fill="#faf7f0"/>
+
+  <!-- Center warm fruit & cream gourd -->
+  <circle cx="44.5" cy="46" r="10" fill="#f1b132"/>
+  <circle cx="58" cy="47" r="9.6" fill="#ffffff"/>
+  <path d="M58 38.2C58.8 34.8 60.8 33 63.5 33.2" stroke="#14215b" stroke-width="2.8" stroke-linecap="round"/>
+
+  <!-- Right tropical market leaf -->
+  <path d="M67 49C69.2 38 76 31 83 30.8C84 38.5 79.8 46.8 71 50.8L67 49Z" fill="#f1b132"/>
+  <path d="M70 47.5L78.8 36.5" stroke="#faf7f0" stroke-width="2.6" stroke-linecap="round"/>
+
+  <!-- Tall arched cream bayong handle -->
+  <path d="M30 51.5V37.5C30 23.5 38.5 16 50 16C61.5 16 70 23.5 70 37.5V51.5" stroke="#faf7f0" stroke-width="6.4" stroke-linecap="round"/>
+
+  <!-- Wide gold woven basket body -->
+  <path d="M18 54H82L76.8 77.8C75.5 83.7 70.3 88 64.2 88H35.8C29.7 88 24.5 83.7 23.2 77.8L18 54Z" fill="#f1b132"/>
+
+  <!-- Clean diagonal woven lattice lines inside basket -->
+  <g stroke="#faf7f0" stroke-width="2.8" stroke-linecap="round">
+    <path d="M23.5 63.5L44 84M29 58L56.5 85.5M43 58L70 85M57 58L75.5 76.5"/>
+    <path d="M43 58L24.5 76.5M57 58L30 85M71 58L43.5 85.5M76.5 63.5L56 84"/>
+  </g>
+
+  <!-- Chunky rounded gold basket rim lip -->
+  <rect x="13.5" y="48.5" width="73" height="8" rx="4" fill="#f1b132"/>
+  <circle cx="30" cy="52.5" r="2.4" fill="#faf7f0"/>
+  <circle cx="70" cy="52.5" r="2.4" fill="#faf7f0"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M15.5 19.5Q16.3 24.2 21 25Q16.3 25.8 15.5 30.5Q14.7 25.8 10 25Q14.7 24.2 15.5 19.5Z" fill="#f1b132"/>
+  <path d="M85.5 21.2Q86.1 24.4 89.3 25Q86.1 25.6 85.5 28.8Q84.9 25.6 81.7 25Q84.9 24.4 85.5 21.2Z" fill="#f1b132"/>
+</svg></div>
+              </div>
+              <span class="size-tag">160 px emblem</span>
+            </div>
+            <div class="small-stack">
+              <div class="emblem-slot">
+                <div class="emblem emblem-56">
+                  <div class="emblem-inner"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Produce peeking behind basket rim (bold, clean silhouettes for 48px) -->
+  <!-- Left plump root with leafy gold sprouts -->
+  <path d="M24 38L20.5 30.5M28 36.5L27.5 28.5M32 38L35 32" stroke="#f1b132" stroke-width="3.4" stroke-linecap="round"/>
+  <ellipse cx="28.5" cy="46.5" rx="8" ry="9.8" transform="rotate(-12 28.5 46.5)" fill="#faf7f0"/>
+
+  <!-- Center warm fruit & cream gourd -->
+  <circle cx="44.5" cy="46" r="10" fill="#f1b132"/>
+  <circle cx="58" cy="47" r="9.6" fill="#ffffff"/>
+  <path d="M58 38.2C58.8 34.8 60.8 33 63.5 33.2" stroke="#14215b" stroke-width="2.8" stroke-linecap="round"/>
+
+  <!-- Right tropical market leaf -->
+  <path d="M67 49C69.2 38 76 31 83 30.8C84 38.5 79.8 46.8 71 50.8L67 49Z" fill="#f1b132"/>
+  <path d="M70 47.5L78.8 36.5" stroke="#faf7f0" stroke-width="2.6" stroke-linecap="round"/>
+
+  <!-- Tall arched cream bayong handle -->
+  <path d="M30 51.5V37.5C30 23.5 38.5 16 50 16C61.5 16 70 23.5 70 37.5V51.5" stroke="#faf7f0" stroke-width="6.4" stroke-linecap="round"/>
+
+  <!-- Wide gold woven basket body -->
+  <path d="M18 54H82L76.8 77.8C75.5 83.7 70.3 88 64.2 88H35.8C29.7 88 24.5 83.7 23.2 77.8L18 54Z" fill="#f1b132"/>
+
+  <!-- Clean diagonal woven lattice lines inside basket -->
+  <g stroke="#faf7f0" stroke-width="2.8" stroke-linecap="round">
+    <path d="M23.5 63.5L44 84M29 58L56.5 85.5M43 58L70 85M57 58L75.5 76.5"/>
+    <path d="M43 58L24.5 76.5M57 58L30 85M71 58L43.5 85.5M76.5 63.5L56 84"/>
+  </g>
+
+  <!-- Chunky rounded gold basket rim lip -->
+  <rect x="13.5" y="48.5" width="73" height="8" rx="4" fill="#f1b132"/>
+  <circle cx="30" cy="52.5" r="2.4" fill="#faf7f0"/>
+  <circle cx="70" cy="52.5" r="2.4" fill="#faf7f0"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M15.5 19.5Q16.3 24.2 21 25Q16.3 25.8 15.5 30.5Q14.7 25.8 10 25Q14.7 24.2 15.5 19.5Z" fill="#f1b132"/>
+  <path d="M85.5 21.2Q86.1 24.4 89.3 25Q86.1 25.6 85.5 28.8Q84.9 25.6 81.7 25Q84.9 24.4 85.5 21.2Z" fill="#f1b132"/>
+</svg></div>
+                </div>
+                <span class="size-tag">56 px emblem</span>
+              </div>
+              <div class="emblem-slot">
+                <div class="raw-48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Produce peeking behind basket rim (bold, clean silhouettes for 48px) -->
+  <!-- Left plump root with leafy gold sprouts -->
+  <path d="M24 38L20.5 30.5M28 36.5L27.5 28.5M32 38L35 32" stroke="#f1b132" stroke-width="3.4" stroke-linecap="round"/>
+  <ellipse cx="28.5" cy="46.5" rx="8" ry="9.8" transform="rotate(-12 28.5 46.5)" fill="#faf7f0"/>
+
+  <!-- Center warm fruit & cream gourd -->
+  <circle cx="44.5" cy="46" r="10" fill="#f1b132"/>
+  <circle cx="58" cy="47" r="9.6" fill="#ffffff"/>
+  <path d="M58 38.2C58.8 34.8 60.8 33 63.5 33.2" stroke="#14215b" stroke-width="2.8" stroke-linecap="round"/>
+
+  <!-- Right tropical market leaf -->
+  <path d="M67 49C69.2 38 76 31 83 30.8C84 38.5 79.8 46.8 71 50.8L67 49Z" fill="#f1b132"/>
+  <path d="M70 47.5L78.8 36.5" stroke="#faf7f0" stroke-width="2.6" stroke-linecap="round"/>
+
+  <!-- Tall arched cream bayong handle -->
+  <path d="M30 51.5V37.5C30 23.5 38.5 16 50 16C61.5 16 70 23.5 70 37.5V51.5" stroke="#faf7f0" stroke-width="6.4" stroke-linecap="round"/>
+
+  <!-- Wide gold woven basket body -->
+  <path d="M18 54H82L76.8 77.8C75.5 83.7 70.3 88 64.2 88H35.8C29.7 88 24.5 83.7 23.2 77.8L18 54Z" fill="#f1b132"/>
+
+  <!-- Clean diagonal woven lattice lines inside basket -->
+  <g stroke="#faf7f0" stroke-width="2.8" stroke-linecap="round">
+    <path d="M23.5 63.5L44 84M29 58L56.5 85.5M43 58L70 85M57 58L75.5 76.5"/>
+    <path d="M43 58L24.5 76.5M57 58L30 85M71 58L43.5 85.5M76.5 63.5L56 84"/>
+  </g>
+
+  <!-- Chunky rounded gold basket rim lip -->
+  <rect x="13.5" y="48.5" width="73" height="8" rx="4" fill="#f1b132"/>
+  <circle cx="30" cy="52.5" r="2.4" fill="#faf7f0"/>
+  <circle cx="70" cy="52.5" r="2.4" fill="#faf7f0"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M15.5 19.5Q16.3 24.2 21 25Q16.3 25.8 15.5 30.5Q14.7 25.8 10 25Q14.7 24.2 15.5 19.5Z" fill="#f1b132"/>
+  <path d="M85.5 21.2Q86.1 24.4 89.3 25Q86.1 25.6 85.5 28.8Q84.9 25.6 81.7 25Q84.9 24.4 85.5 21.2Z" fill="#f1b132"/>
+</svg></div>
+                <span class="size-tag">48 px raw</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="cream-stage">
+            <div class="cream-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Produce peeking behind basket rim (bold, clean silhouettes for 48px) -->
+  <!-- Left plump root with leafy gold sprouts -->
+  <path d="M24 38L20.5 30.5M28 36.5L27.5 28.5M32 38L35 32" stroke="#f1b132" stroke-width="3.4" stroke-linecap="round"/>
+  <ellipse cx="28.5" cy="46.5" rx="8" ry="9.8" transform="rotate(-12 28.5 46.5)" fill="#faf7f0"/>
+
+  <!-- Center warm fruit & cream gourd -->
+  <circle cx="44.5" cy="46" r="10" fill="#f1b132"/>
+  <circle cx="58" cy="47" r="9.6" fill="#ffffff"/>
+  <path d="M58 38.2C58.8 34.8 60.8 33 63.5 33.2" stroke="#14215b" stroke-width="2.8" stroke-linecap="round"/>
+
+  <!-- Right tropical market leaf -->
+  <path d="M67 49C69.2 38 76 31 83 30.8C84 38.5 79.8 46.8 71 50.8L67 49Z" fill="#f1b132"/>
+  <path d="M70 47.5L78.8 36.5" stroke="#faf7f0" stroke-width="2.6" stroke-linecap="round"/>
+
+  <!-- Tall arched cream bayong handle -->
+  <path d="M30 51.5V37.5C30 23.5 38.5 16 50 16C61.5 16 70 23.5 70 37.5V51.5" stroke="#faf7f0" stroke-width="6.4" stroke-linecap="round"/>
+
+  <!-- Wide gold woven basket body -->
+  <path d="M18 54H82L76.8 77.8C75.5 83.7 70.3 88 64.2 88H35.8C29.7 88 24.5 83.7 23.2 77.8L18 54Z" fill="#f1b132"/>
+
+  <!-- Clean diagonal woven lattice lines inside basket -->
+  <g stroke="#faf7f0" stroke-width="2.8" stroke-linecap="round">
+    <path d="M23.5 63.5L44 84M29 58L56.5 85.5M43 58L70 85M57 58L75.5 76.5"/>
+    <path d="M43 58L24.5 76.5M57 58L30 85M71 58L43.5 85.5M76.5 63.5L56 84"/>
+  </g>
+
+  <!-- Chunky rounded gold basket rim lip -->
+  <rect x="13.5" y="48.5" width="73" height="8" rx="4" fill="#f1b132"/>
+  <circle cx="30" cy="52.5" r="2.4" fill="#faf7f0"/>
+  <circle cx="70" cy="52.5" r="2.4" fill="#faf7f0"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M15.5 19.5Q16.3 24.2 21 25Q16.3 25.8 15.5 30.5Q14.7 25.8 10 25Q14.7 24.2 15.5 19.5Z" fill="#f1b132"/>
+  <path d="M85.5 21.2Q86.1 24.4 89.3 25Q86.1 25.6 85.5 28.8Q84.9 25.6 81.7 25Q84.9 24.4 85.5 21.2Z" fill="#f1b132"/>
+</svg></div>
+            <div class="cream-meta">
+              <span class="cream-label">On cream (#faf7f0)</span>
+              <p class="preset-desc">Bayong, grocer, palengke, or fresh produce</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>    <section class="category-section">
+      <div class="section-header">
+        <h2>Services</h2>
+        <span class="count-pill">4 presets</span>
+      </div>
+      <div class="preset-grid">
+        <article class="preset-card" data-name="Barber & Salon" data-cat="Services" data-file="services-barber.svg">
+          <div class="card-head">
+            <div>
+              <span class="cat-badge">Services</span>
+              <h3>Barber & Salon</h3>
+              <p class="file-label">services-barber.svg</p>
+            </div>
+          </div>
+
+          <div class="blue-stage">
+            <div class="emblem-slot">
+              <div class="emblem emblem-160">
+                <div class="emblem-inner"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Cream styling comb angled cleanly behind shears -->
+  <g transform="rotate(34 55 50)">
+    <rect x="47" y="16" width="9.5" height="65" rx="4.75" fill="#faf7f0"/>
+    <rect x="54.5" y="19.5" width="14.5" height="3.8" rx="1.9" fill="#faf7f0"/>
+    <rect x="54.5" y="25.5" width="14.5" height="3.8" rx="1.9" fill="#faf7f0"/>
+    <rect x="54.5" y="31.5" width="14.5" height="3.8" rx="1.9" fill="#faf7f0"/>
+    <rect x="54.5" y="37.5" width="14.5" height="3.8" rx="1.9" fill="#faf7f0"/>
+    <rect x="54.5" y="43.5" width="14.5" height="3.8" rx="1.9" fill="#faf7f0"/>
+    <rect x="54.5" y="49.5" width="14.5" height="3.8" rx="1.9" fill="#faf7f0"/>
+    <rect x="54.5" y="55.5" width="14.5" height="3.8" rx="1.9" fill="#faf7f0"/>
+    <path d="M51.5 23V74" stroke="#f1ece0" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Chunky rounded gold barber shears in front -->
+  <path d="M27.5 16.5C29.8 15.2 33.4 17.5 36.2 22.8L57.5 64.5L49.5 68.5L26.2 22.2C25.2 20.1 25.6 17.6 27.5 16.5Z" fill="#f1b132"/>
+  <path d="M62.5 16.5C60.2 15.2 56.6 17.5 53.8 22.8L32.5 64.5L40.5 68.5L63.8 22.2C64.8 20.1 64.4 17.6 62.5 16.5Z" fill="#f1b132"/>
+
+  <!-- Left finger ring -->
+  <circle cx="29.5" cy="74.5" r="9.5" stroke="#f1b132" stroke-width="5.6"/>
+  <!-- Right finger ring + pinky tang -->
+  <circle cx="60.5" cy="74.5" r="9.5" stroke="#f1b132" stroke-width="5.6"/>
+  <path d="M67.5 81.2C70.2 84 73.8 85.2 77 84.5" stroke="#f1b132" stroke-width="4.4" stroke-linecap="round"/>
+
+  <!-- Central pivot bolt -->
+  <circle cx="45" cy="51.5" r="5.5" fill="#f1b132"/>
+  <circle cx="45" cy="51.5" r="3" fill="#14215b"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M16.5 38.5Q17.3 43.2 22 44Q17.3 44.8 16.5 49.5Q15.7 44.8 11 44Q15.7 43.2 16.5 38.5Z" fill="#f1b132"/>
+  <path d="M84.5 60.2Q85.1 63.4 88.3 64Q85.1 64.6 84.5 67.8Q83.9 64.6 80.7 64Q83.9 63.4 84.5 60.2Z" fill="#f1b132"/>
+</svg></div>
+              </div>
+              <span class="size-tag">160 px emblem</span>
+            </div>
+            <div class="small-stack">
+              <div class="emblem-slot">
+                <div class="emblem emblem-56">
+                  <div class="emblem-inner"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Cream styling comb angled cleanly behind shears -->
+  <g transform="rotate(34 55 50)">
+    <rect x="47" y="16" width="9.5" height="65" rx="4.75" fill="#faf7f0"/>
+    <rect x="54.5" y="19.5" width="14.5" height="3.8" rx="1.9" fill="#faf7f0"/>
+    <rect x="54.5" y="25.5" width="14.5" height="3.8" rx="1.9" fill="#faf7f0"/>
+    <rect x="54.5" y="31.5" width="14.5" height="3.8" rx="1.9" fill="#faf7f0"/>
+    <rect x="54.5" y="37.5" width="14.5" height="3.8" rx="1.9" fill="#faf7f0"/>
+    <rect x="54.5" y="43.5" width="14.5" height="3.8" rx="1.9" fill="#faf7f0"/>
+    <rect x="54.5" y="49.5" width="14.5" height="3.8" rx="1.9" fill="#faf7f0"/>
+    <rect x="54.5" y="55.5" width="14.5" height="3.8" rx="1.9" fill="#faf7f0"/>
+    <path d="M51.5 23V74" stroke="#f1ece0" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Chunky rounded gold barber shears in front -->
+  <path d="M27.5 16.5C29.8 15.2 33.4 17.5 36.2 22.8L57.5 64.5L49.5 68.5L26.2 22.2C25.2 20.1 25.6 17.6 27.5 16.5Z" fill="#f1b132"/>
+  <path d="M62.5 16.5C60.2 15.2 56.6 17.5 53.8 22.8L32.5 64.5L40.5 68.5L63.8 22.2C64.8 20.1 64.4 17.6 62.5 16.5Z" fill="#f1b132"/>
+
+  <!-- Left finger ring -->
+  <circle cx="29.5" cy="74.5" r="9.5" stroke="#f1b132" stroke-width="5.6"/>
+  <!-- Right finger ring + pinky tang -->
+  <circle cx="60.5" cy="74.5" r="9.5" stroke="#f1b132" stroke-width="5.6"/>
+  <path d="M67.5 81.2C70.2 84 73.8 85.2 77 84.5" stroke="#f1b132" stroke-width="4.4" stroke-linecap="round"/>
+
+  <!-- Central pivot bolt -->
+  <circle cx="45" cy="51.5" r="5.5" fill="#f1b132"/>
+  <circle cx="45" cy="51.5" r="3" fill="#14215b"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M16.5 38.5Q17.3 43.2 22 44Q17.3 44.8 16.5 49.5Q15.7 44.8 11 44Q15.7 43.2 16.5 38.5Z" fill="#f1b132"/>
+  <path d="M84.5 60.2Q85.1 63.4 88.3 64Q85.1 64.6 84.5 67.8Q83.9 64.6 80.7 64Q83.9 63.4 84.5 60.2Z" fill="#f1b132"/>
+</svg></div>
+                </div>
+                <span class="size-tag">56 px emblem</span>
+              </div>
+              <div class="emblem-slot">
+                <div class="raw-48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Cream styling comb angled cleanly behind shears -->
+  <g transform="rotate(34 55 50)">
+    <rect x="47" y="16" width="9.5" height="65" rx="4.75" fill="#faf7f0"/>
+    <rect x="54.5" y="19.5" width="14.5" height="3.8" rx="1.9" fill="#faf7f0"/>
+    <rect x="54.5" y="25.5" width="14.5" height="3.8" rx="1.9" fill="#faf7f0"/>
+    <rect x="54.5" y="31.5" width="14.5" height="3.8" rx="1.9" fill="#faf7f0"/>
+    <rect x="54.5" y="37.5" width="14.5" height="3.8" rx="1.9" fill="#faf7f0"/>
+    <rect x="54.5" y="43.5" width="14.5" height="3.8" rx="1.9" fill="#faf7f0"/>
+    <rect x="54.5" y="49.5" width="14.5" height="3.8" rx="1.9" fill="#faf7f0"/>
+    <rect x="54.5" y="55.5" width="14.5" height="3.8" rx="1.9" fill="#faf7f0"/>
+    <path d="M51.5 23V74" stroke="#f1ece0" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Chunky rounded gold barber shears in front -->
+  <path d="M27.5 16.5C29.8 15.2 33.4 17.5 36.2 22.8L57.5 64.5L49.5 68.5L26.2 22.2C25.2 20.1 25.6 17.6 27.5 16.5Z" fill="#f1b132"/>
+  <path d="M62.5 16.5C60.2 15.2 56.6 17.5 53.8 22.8L32.5 64.5L40.5 68.5L63.8 22.2C64.8 20.1 64.4 17.6 62.5 16.5Z" fill="#f1b132"/>
+
+  <!-- Left finger ring -->
+  <circle cx="29.5" cy="74.5" r="9.5" stroke="#f1b132" stroke-width="5.6"/>
+  <!-- Right finger ring + pinky tang -->
+  <circle cx="60.5" cy="74.5" r="9.5" stroke="#f1b132" stroke-width="5.6"/>
+  <path d="M67.5 81.2C70.2 84 73.8 85.2 77 84.5" stroke="#f1b132" stroke-width="4.4" stroke-linecap="round"/>
+
+  <!-- Central pivot bolt -->
+  <circle cx="45" cy="51.5" r="5.5" fill="#f1b132"/>
+  <circle cx="45" cy="51.5" r="3" fill="#14215b"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M16.5 38.5Q17.3 43.2 22 44Q17.3 44.8 16.5 49.5Q15.7 44.8 11 44Q15.7 43.2 16.5 38.5Z" fill="#f1b132"/>
+  <path d="M84.5 60.2Q85.1 63.4 88.3 64Q85.1 64.6 84.5 67.8Q83.9 64.6 80.7 64Q83.9 63.4 84.5 60.2Z" fill="#f1b132"/>
+</svg></div>
+                <span class="size-tag">48 px raw</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="cream-stage">
+            <div class="cream-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Cream styling comb angled cleanly behind shears -->
+  <g transform="rotate(34 55 50)">
+    <rect x="47" y="16" width="9.5" height="65" rx="4.75" fill="#faf7f0"/>
+    <rect x="54.5" y="19.5" width="14.5" height="3.8" rx="1.9" fill="#faf7f0"/>
+    <rect x="54.5" y="25.5" width="14.5" height="3.8" rx="1.9" fill="#faf7f0"/>
+    <rect x="54.5" y="31.5" width="14.5" height="3.8" rx="1.9" fill="#faf7f0"/>
+    <rect x="54.5" y="37.5" width="14.5" height="3.8" rx="1.9" fill="#faf7f0"/>
+    <rect x="54.5" y="43.5" width="14.5" height="3.8" rx="1.9" fill="#faf7f0"/>
+    <rect x="54.5" y="49.5" width="14.5" height="3.8" rx="1.9" fill="#faf7f0"/>
+    <rect x="54.5" y="55.5" width="14.5" height="3.8" rx="1.9" fill="#faf7f0"/>
+    <path d="M51.5 23V74" stroke="#f1ece0" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Chunky rounded gold barber shears in front -->
+  <path d="M27.5 16.5C29.8 15.2 33.4 17.5 36.2 22.8L57.5 64.5L49.5 68.5L26.2 22.2C25.2 20.1 25.6 17.6 27.5 16.5Z" fill="#f1b132"/>
+  <path d="M62.5 16.5C60.2 15.2 56.6 17.5 53.8 22.8L32.5 64.5L40.5 68.5L63.8 22.2C64.8 20.1 64.4 17.6 62.5 16.5Z" fill="#f1b132"/>
+
+  <!-- Left finger ring -->
+  <circle cx="29.5" cy="74.5" r="9.5" stroke="#f1b132" stroke-width="5.6"/>
+  <!-- Right finger ring + pinky tang -->
+  <circle cx="60.5" cy="74.5" r="9.5" stroke="#f1b132" stroke-width="5.6"/>
+  <path d="M67.5 81.2C70.2 84 73.8 85.2 77 84.5" stroke="#f1b132" stroke-width="4.4" stroke-linecap="round"/>
+
+  <!-- Central pivot bolt -->
+  <circle cx="45" cy="51.5" r="5.5" fill="#f1b132"/>
+  <circle cx="45" cy="51.5" r="3" fill="#14215b"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M16.5 38.5Q17.3 43.2 22 44Q17.3 44.8 16.5 49.5Q15.7 44.8 11 44Q15.7 43.2 16.5 38.5Z" fill="#f1b132"/>
+  <path d="M84.5 60.2Q85.1 63.4 88.3 64Q85.1 64.6 84.5 67.8Q83.9 64.6 80.7 64Q83.9 63.4 84.5 60.2Z" fill="#f1b132"/>
+</svg></div>
+            <div class="cream-meta">
+              <span class="cream-label">On cream (#faf7f0)</span>
+              <p class="preset-desc">Barbershop, hair salon, or grooming studio</p>
+            </div>
+          </div>
+        </article>        <article class="preset-card" data-name="Laundry Shop" data-cat="Services" data-file="services-laundry.svg">
+          <div class="card-head">
+            <div>
+              <span class="cat-badge">Services</span>
+              <h3>Laundry Shop</h3>
+              <p class="file-label">services-laundry.svg</p>
+            </div>
+          </div>
+
+          <div class="blue-stage">
+            <div class="emblem-slot">
+              <div class="emblem emblem-160">
+                <div class="emblem-inner"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Floating soap bubbles -->
+  <circle cx="62.5" cy="17" r="6.4" fill="#faf7f0"/>
+  <path d="M59.2 15C59.8 13.3 61.3 12.2 63 12.2" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="50" cy="22" r="3.6" fill="#faf7f0"/>
+
+  <!-- Plump rounded gold washing machine cabinet -->
+  <rect x="21" y="29" width="58" height="59" rx="8" fill="#f1b132"/>
+
+  <!-- Control panel divider lines cleanly rounded & inset -->
+  <path d="M23.5 43H76.5M42.5 31.5V43" stroke="#14215b" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Detergent tray handle -->
+  <rect x="26.5" y="33.8" width="11" height="5" rx="2.5" fill="#faf7f0"/>
+
+  <!-- Control panel dials & buttons -->
+  <circle cx="54.5" cy="36.2" r="2.2" fill="#14215b"/>
+  <circle cx="61.5" cy="36.2" r="2.2" fill="#14215b"/>
+  <circle cx="70.5" cy="36.2" r="3.8" fill="#14215b"/>
+  <circle cx="70.5" cy="36.2" r="1.4" fill="#faf7f0"/>
+
+  <!-- Bright cream circular porthole door -->
+  <circle cx="50" cy="65.5" r="17.8" fill="#ffffff"/>
+  <!-- Inner gold drum -->
+  <circle cx="50" cy="65.5" r="12.2" fill="#f1b132"/>
+
+  <!-- Playful swirling cream laundry water inside drum -->
+  <path d="M37.8 65C42 61.2 46.8 68.8 52.6 66.6C56.5 65.1 59.4 63.1 62.2 64.7C61.8 72.1 56.5 77.7 50 77.7C43.4 77.7 38 72 37.8 65Z" fill="#faf7f0"/>
+  <path d="M40.8 71.5C45 73.7 55 73.7 59.2 71.5C57 75.4 53.7 77.7 50 77.7C46.3 77.7 43 75.4 40.8 71.5Z" fill="#f1ece0"/>
+
+  <!-- Tiny suds dots inside drum -->
+  <circle cx="44.2" cy="59" r="1.9" fill="#ffffff"/>
+  <circle cx="52.5" cy="57.2" r="1.4" fill="#ffffff"/>
+
+  <!-- Crisp door handle grip on right rim -->
+  <rect x="61.5" y="60.8" width="3.8" height="9.4" rx="1.9" fill="#14215b"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M16 15.5Q16.8 20.2 21.5 21Q16.8 21.8 16 26.5Q15.2 21.8 10.5 21Q15.2 20.2 16 15.5Z" fill="#f1b132"/>
+  <path d="M87.5 50.2Q88.1 53.4 91.3 54Q88.1 54.6 87.5 57.8Q86.9 54.6 83.7 54Q86.9 53.4 87.5 50.2Z" fill="#f1b132"/>
+</svg></div>
+              </div>
+              <span class="size-tag">160 px emblem</span>
+            </div>
+            <div class="small-stack">
+              <div class="emblem-slot">
+                <div class="emblem emblem-56">
+                  <div class="emblem-inner"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Floating soap bubbles -->
+  <circle cx="62.5" cy="17" r="6.4" fill="#faf7f0"/>
+  <path d="M59.2 15C59.8 13.3 61.3 12.2 63 12.2" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="50" cy="22" r="3.6" fill="#faf7f0"/>
+
+  <!-- Plump rounded gold washing machine cabinet -->
+  <rect x="21" y="29" width="58" height="59" rx="8" fill="#f1b132"/>
+
+  <!-- Control panel divider lines cleanly rounded & inset -->
+  <path d="M23.5 43H76.5M42.5 31.5V43" stroke="#14215b" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Detergent tray handle -->
+  <rect x="26.5" y="33.8" width="11" height="5" rx="2.5" fill="#faf7f0"/>
+
+  <!-- Control panel dials & buttons -->
+  <circle cx="54.5" cy="36.2" r="2.2" fill="#14215b"/>
+  <circle cx="61.5" cy="36.2" r="2.2" fill="#14215b"/>
+  <circle cx="70.5" cy="36.2" r="3.8" fill="#14215b"/>
+  <circle cx="70.5" cy="36.2" r="1.4" fill="#faf7f0"/>
+
+  <!-- Bright cream circular porthole door -->
+  <circle cx="50" cy="65.5" r="17.8" fill="#ffffff"/>
+  <!-- Inner gold drum -->
+  <circle cx="50" cy="65.5" r="12.2" fill="#f1b132"/>
+
+  <!-- Playful swirling cream laundry water inside drum -->
+  <path d="M37.8 65C42 61.2 46.8 68.8 52.6 66.6C56.5 65.1 59.4 63.1 62.2 64.7C61.8 72.1 56.5 77.7 50 77.7C43.4 77.7 38 72 37.8 65Z" fill="#faf7f0"/>
+  <path d="M40.8 71.5C45 73.7 55 73.7 59.2 71.5C57 75.4 53.7 77.7 50 77.7C46.3 77.7 43 75.4 40.8 71.5Z" fill="#f1ece0"/>
+
+  <!-- Tiny suds dots inside drum -->
+  <circle cx="44.2" cy="59" r="1.9" fill="#ffffff"/>
+  <circle cx="52.5" cy="57.2" r="1.4" fill="#ffffff"/>
+
+  <!-- Crisp door handle grip on right rim -->
+  <rect x="61.5" y="60.8" width="3.8" height="9.4" rx="1.9" fill="#14215b"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M16 15.5Q16.8 20.2 21.5 21Q16.8 21.8 16 26.5Q15.2 21.8 10.5 21Q15.2 20.2 16 15.5Z" fill="#f1b132"/>
+  <path d="M87.5 50.2Q88.1 53.4 91.3 54Q88.1 54.6 87.5 57.8Q86.9 54.6 83.7 54Q86.9 53.4 87.5 50.2Z" fill="#f1b132"/>
+</svg></div>
+                </div>
+                <span class="size-tag">56 px emblem</span>
+              </div>
+              <div class="emblem-slot">
+                <div class="raw-48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Floating soap bubbles -->
+  <circle cx="62.5" cy="17" r="6.4" fill="#faf7f0"/>
+  <path d="M59.2 15C59.8 13.3 61.3 12.2 63 12.2" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="50" cy="22" r="3.6" fill="#faf7f0"/>
+
+  <!-- Plump rounded gold washing machine cabinet -->
+  <rect x="21" y="29" width="58" height="59" rx="8" fill="#f1b132"/>
+
+  <!-- Control panel divider lines cleanly rounded & inset -->
+  <path d="M23.5 43H76.5M42.5 31.5V43" stroke="#14215b" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Detergent tray handle -->
+  <rect x="26.5" y="33.8" width="11" height="5" rx="2.5" fill="#faf7f0"/>
+
+  <!-- Control panel dials & buttons -->
+  <circle cx="54.5" cy="36.2" r="2.2" fill="#14215b"/>
+  <circle cx="61.5" cy="36.2" r="2.2" fill="#14215b"/>
+  <circle cx="70.5" cy="36.2" r="3.8" fill="#14215b"/>
+  <circle cx="70.5" cy="36.2" r="1.4" fill="#faf7f0"/>
+
+  <!-- Bright cream circular porthole door -->
+  <circle cx="50" cy="65.5" r="17.8" fill="#ffffff"/>
+  <!-- Inner gold drum -->
+  <circle cx="50" cy="65.5" r="12.2" fill="#f1b132"/>
+
+  <!-- Playful swirling cream laundry water inside drum -->
+  <path d="M37.8 65C42 61.2 46.8 68.8 52.6 66.6C56.5 65.1 59.4 63.1 62.2 64.7C61.8 72.1 56.5 77.7 50 77.7C43.4 77.7 38 72 37.8 65Z" fill="#faf7f0"/>
+  <path d="M40.8 71.5C45 73.7 55 73.7 59.2 71.5C57 75.4 53.7 77.7 50 77.7C46.3 77.7 43 75.4 40.8 71.5Z" fill="#f1ece0"/>
+
+  <!-- Tiny suds dots inside drum -->
+  <circle cx="44.2" cy="59" r="1.9" fill="#ffffff"/>
+  <circle cx="52.5" cy="57.2" r="1.4" fill="#ffffff"/>
+
+  <!-- Crisp door handle grip on right rim -->
+  <rect x="61.5" y="60.8" width="3.8" height="9.4" rx="1.9" fill="#14215b"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M16 15.5Q16.8 20.2 21.5 21Q16.8 21.8 16 26.5Q15.2 21.8 10.5 21Q15.2 20.2 16 15.5Z" fill="#f1b132"/>
+  <path d="M87.5 50.2Q88.1 53.4 91.3 54Q88.1 54.6 87.5 57.8Q86.9 54.6 83.7 54Q86.9 53.4 87.5 50.2Z" fill="#f1b132"/>
+</svg></div>
+                <span class="size-tag">48 px raw</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="cream-stage">
+            <div class="cream-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Floating soap bubbles -->
+  <circle cx="62.5" cy="17" r="6.4" fill="#faf7f0"/>
+  <path d="M59.2 15C59.8 13.3 61.3 12.2 63 12.2" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="50" cy="22" r="3.6" fill="#faf7f0"/>
+
+  <!-- Plump rounded gold washing machine cabinet -->
+  <rect x="21" y="29" width="58" height="59" rx="8" fill="#f1b132"/>
+
+  <!-- Control panel divider lines cleanly rounded & inset -->
+  <path d="M23.5 43H76.5M42.5 31.5V43" stroke="#14215b" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Detergent tray handle -->
+  <rect x="26.5" y="33.8" width="11" height="5" rx="2.5" fill="#faf7f0"/>
+
+  <!-- Control panel dials & buttons -->
+  <circle cx="54.5" cy="36.2" r="2.2" fill="#14215b"/>
+  <circle cx="61.5" cy="36.2" r="2.2" fill="#14215b"/>
+  <circle cx="70.5" cy="36.2" r="3.8" fill="#14215b"/>
+  <circle cx="70.5" cy="36.2" r="1.4" fill="#faf7f0"/>
+
+  <!-- Bright cream circular porthole door -->
+  <circle cx="50" cy="65.5" r="17.8" fill="#ffffff"/>
+  <!-- Inner gold drum -->
+  <circle cx="50" cy="65.5" r="12.2" fill="#f1b132"/>
+
+  <!-- Playful swirling cream laundry water inside drum -->
+  <path d="M37.8 65C42 61.2 46.8 68.8 52.6 66.6C56.5 65.1 59.4 63.1 62.2 64.7C61.8 72.1 56.5 77.7 50 77.7C43.4 77.7 38 72 37.8 65Z" fill="#faf7f0"/>
+  <path d="M40.8 71.5C45 73.7 55 73.7 59.2 71.5C57 75.4 53.7 77.7 50 77.7C46.3 77.7 43 75.4 40.8 71.5Z" fill="#f1ece0"/>
+
+  <!-- Tiny suds dots inside drum -->
+  <circle cx="44.2" cy="59" r="1.9" fill="#ffffff"/>
+  <circle cx="52.5" cy="57.2" r="1.4" fill="#ffffff"/>
+
+  <!-- Crisp door handle grip on right rim -->
+  <rect x="61.5" y="60.8" width="3.8" height="9.4" rx="1.9" fill="#14215b"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M16 15.5Q16.8 20.2 21.5 21Q16.8 21.8 16 26.5Q15.2 21.8 10.5 21Q15.2 20.2 16 15.5Z" fill="#f1b132"/>
+  <path d="M87.5 50.2Q88.1 53.4 91.3 54Q88.1 54.6 87.5 57.8Q86.9 54.6 83.7 54Q86.9 53.4 87.5 50.2Z" fill="#f1b132"/>
+</svg></div>
+            <div class="cream-meta">
+              <span class="cream-label">On cream (#faf7f0)</span>
+              <p class="preset-desc">Self-service or drop-off labada shop</p>
+            </div>
+          </div>
+        </article>        <article class="preset-card" data-name="Repair Shop" data-cat="Services" data-file="services-repair.svg">
+          <div class="card-head">
+            <div>
+              <span class="cat-badge">Services</span>
+              <h3>Repair Shop</h3>
+              <p class="file-label">services-repair.svg</p>
+            </div>
+          </div>
+
+          <div class="blue-stage">
+            <div class="emblem-slot">
+              <div class="emblem emblem-160">
+                <div class="emblem-inner"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Chunky double-ended gold wrench (+45 deg -> top-left to bottom-right) -->
+  <g transform="rotate(45 50 50)">
+    <!-- Wrench shaft -->
+    <rect x="27" y="43.5" width="46" height="13" rx="4" fill="#f1b132"/>
+    <!-- Left open jaw (top-left after rotation) -->
+    <path d="M29.5 43.5C27.5 39.2 23.2 36.2 18.2 36.2C14.2 36.2 10.6 38.1 8.4 41.2C7.8 42.1 8.4 43.3 9.5 43.3H17.5C19.5 43.3 21 44.8 21 46.8V53.2C21 55.2 19.5 56.7 17.5 56.7H9.5C8.4 56.7 7.8 57.9 8.4 58.8C10.6 61.9 14.2 63.8 18.2 63.8C23.2 63.8 27.5 60.8 29.5 56.5V43.5Z" fill="#f1b132"/>
+    <!-- Right open jaw (bottom-right after rotation) -->
+    <path d="M70.5 43.5C72.5 39.2 76.8 36.2 81.8 36.2C85.8 36.2 89.4 38.1 91.6 41.2C92.2 42.1 91.6 43.3 90.5 43.3H82.5C80.5 43.3 79 44.8 79 46.8V53.2C79 55.2 80.5 56.7 82.5 56.7H90.5C91.6 56.7 92.2 57.9 91.6 58.8C89.4 61.9 85.8 63.8 81.8 63.8C76.8 63.8 72.5 60.8 70.5 56.5V43.5Z" fill="#f1b132"/>
+    <!-- Crisp navy recessed shaft groove -->
+    <rect x="33.5" y="48.2" width="33" height="3.6" rx="1.8" fill="#14215b"/>
+  </g>
+
+  <!-- Friendly screwdriver crossed in front (+45 deg on vertical -> bottom-left to top-right) -->
+  <g transform="rotate(45 50 50)">
+    <!-- Bright white metal blade + flathead tip -->
+    <path d="M46.5 19.5L47.8 11H52.2L53.5 19.5V56.5H46.5V19.5Z" fill="#ffffff"/>
+    <path d="M50 11H52.2L53.5 19.5V56.5H50V11Z" fill="#faf7f0"/>
+
+    <!-- Navy bolster collar -->
+    <rect x="43" y="54.5" width="14" height="4.2" rx="2.1" fill="#14215b"/>
+
+    <!-- Chunky gold comfort-grip handle -->
+    <path d="M43 59.5C43 58.4 43.9 57.5 45 57.5H55C56.1 57.5 57 58.4 57 59.5V62.5L59 66.5V82C59 86.4 55.4 90 51 90H49C44.6 90 41 86.4 41 82V66.5L43 62.5V59.5Z" fill="#f1b132"/>
+    <!-- Cream grip grooves -->
+    <path d="M46.2 68.5V82.5M53.8 68.5V82.5" stroke="#faf7f0" stroke-width="2.8" stroke-linecap="round"/>
+  </g>
+
+  <!-- Signature four-point gold sparkles in clean open quadrants -->
+  <path d="M84.5 44.5Q85.3 49.2 90 50Q85.3 50.8 84.5 55.5Q83.7 50.8 79 50Q83.7 49.2 84.5 44.5Z" fill="#f1b132"/>
+  <path d="M15.5 45.2Q16.1 48.4 19.3 49Q16.1 49.6 15.5 52.8Q14.9 49.6 11.7 49Q14.9 48.4 15.5 45.2Z" fill="#f1b132"/>
+</svg></div>
+              </div>
+              <span class="size-tag">160 px emblem</span>
+            </div>
+            <div class="small-stack">
+              <div class="emblem-slot">
+                <div class="emblem emblem-56">
+                  <div class="emblem-inner"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Chunky double-ended gold wrench (+45 deg -> top-left to bottom-right) -->
+  <g transform="rotate(45 50 50)">
+    <!-- Wrench shaft -->
+    <rect x="27" y="43.5" width="46" height="13" rx="4" fill="#f1b132"/>
+    <!-- Left open jaw (top-left after rotation) -->
+    <path d="M29.5 43.5C27.5 39.2 23.2 36.2 18.2 36.2C14.2 36.2 10.6 38.1 8.4 41.2C7.8 42.1 8.4 43.3 9.5 43.3H17.5C19.5 43.3 21 44.8 21 46.8V53.2C21 55.2 19.5 56.7 17.5 56.7H9.5C8.4 56.7 7.8 57.9 8.4 58.8C10.6 61.9 14.2 63.8 18.2 63.8C23.2 63.8 27.5 60.8 29.5 56.5V43.5Z" fill="#f1b132"/>
+    <!-- Right open jaw (bottom-right after rotation) -->
+    <path d="M70.5 43.5C72.5 39.2 76.8 36.2 81.8 36.2C85.8 36.2 89.4 38.1 91.6 41.2C92.2 42.1 91.6 43.3 90.5 43.3H82.5C80.5 43.3 79 44.8 79 46.8V53.2C79 55.2 80.5 56.7 82.5 56.7H90.5C91.6 56.7 92.2 57.9 91.6 58.8C89.4 61.9 85.8 63.8 81.8 63.8C76.8 63.8 72.5 60.8 70.5 56.5V43.5Z" fill="#f1b132"/>
+    <!-- Crisp navy recessed shaft groove -->
+    <rect x="33.5" y="48.2" width="33" height="3.6" rx="1.8" fill="#14215b"/>
+  </g>
+
+  <!-- Friendly screwdriver crossed in front (+45 deg on vertical -> bottom-left to top-right) -->
+  <g transform="rotate(45 50 50)">
+    <!-- Bright white metal blade + flathead tip -->
+    <path d="M46.5 19.5L47.8 11H52.2L53.5 19.5V56.5H46.5V19.5Z" fill="#ffffff"/>
+    <path d="M50 11H52.2L53.5 19.5V56.5H50V11Z" fill="#faf7f0"/>
+
+    <!-- Navy bolster collar -->
+    <rect x="43" y="54.5" width="14" height="4.2" rx="2.1" fill="#14215b"/>
+
+    <!-- Chunky gold comfort-grip handle -->
+    <path d="M43 59.5C43 58.4 43.9 57.5 45 57.5H55C56.1 57.5 57 58.4 57 59.5V62.5L59 66.5V82C59 86.4 55.4 90 51 90H49C44.6 90 41 86.4 41 82V66.5L43 62.5V59.5Z" fill="#f1b132"/>
+    <!-- Cream grip grooves -->
+    <path d="M46.2 68.5V82.5M53.8 68.5V82.5" stroke="#faf7f0" stroke-width="2.8" stroke-linecap="round"/>
+  </g>
+
+  <!-- Signature four-point gold sparkles in clean open quadrants -->
+  <path d="M84.5 44.5Q85.3 49.2 90 50Q85.3 50.8 84.5 55.5Q83.7 50.8 79 50Q83.7 49.2 84.5 44.5Z" fill="#f1b132"/>
+  <path d="M15.5 45.2Q16.1 48.4 19.3 49Q16.1 49.6 15.5 52.8Q14.9 49.6 11.7 49Q14.9 48.4 15.5 45.2Z" fill="#f1b132"/>
+</svg></div>
+                </div>
+                <span class="size-tag">56 px emblem</span>
+              </div>
+              <div class="emblem-slot">
+                <div class="raw-48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Chunky double-ended gold wrench (+45 deg -> top-left to bottom-right) -->
+  <g transform="rotate(45 50 50)">
+    <!-- Wrench shaft -->
+    <rect x="27" y="43.5" width="46" height="13" rx="4" fill="#f1b132"/>
+    <!-- Left open jaw (top-left after rotation) -->
+    <path d="M29.5 43.5C27.5 39.2 23.2 36.2 18.2 36.2C14.2 36.2 10.6 38.1 8.4 41.2C7.8 42.1 8.4 43.3 9.5 43.3H17.5C19.5 43.3 21 44.8 21 46.8V53.2C21 55.2 19.5 56.7 17.5 56.7H9.5C8.4 56.7 7.8 57.9 8.4 58.8C10.6 61.9 14.2 63.8 18.2 63.8C23.2 63.8 27.5 60.8 29.5 56.5V43.5Z" fill="#f1b132"/>
+    <!-- Right open jaw (bottom-right after rotation) -->
+    <path d="M70.5 43.5C72.5 39.2 76.8 36.2 81.8 36.2C85.8 36.2 89.4 38.1 91.6 41.2C92.2 42.1 91.6 43.3 90.5 43.3H82.5C80.5 43.3 79 44.8 79 46.8V53.2C79 55.2 80.5 56.7 82.5 56.7H90.5C91.6 56.7 92.2 57.9 91.6 58.8C89.4 61.9 85.8 63.8 81.8 63.8C76.8 63.8 72.5 60.8 70.5 56.5V43.5Z" fill="#f1b132"/>
+    <!-- Crisp navy recessed shaft groove -->
+    <rect x="33.5" y="48.2" width="33" height="3.6" rx="1.8" fill="#14215b"/>
+  </g>
+
+  <!-- Friendly screwdriver crossed in front (+45 deg on vertical -> bottom-left to top-right) -->
+  <g transform="rotate(45 50 50)">
+    <!-- Bright white metal blade + flathead tip -->
+    <path d="M46.5 19.5L47.8 11H52.2L53.5 19.5V56.5H46.5V19.5Z" fill="#ffffff"/>
+    <path d="M50 11H52.2L53.5 19.5V56.5H50V11Z" fill="#faf7f0"/>
+
+    <!-- Navy bolster collar -->
+    <rect x="43" y="54.5" width="14" height="4.2" rx="2.1" fill="#14215b"/>
+
+    <!-- Chunky gold comfort-grip handle -->
+    <path d="M43 59.5C43 58.4 43.9 57.5 45 57.5H55C56.1 57.5 57 58.4 57 59.5V62.5L59 66.5V82C59 86.4 55.4 90 51 90H49C44.6 90 41 86.4 41 82V66.5L43 62.5V59.5Z" fill="#f1b132"/>
+    <!-- Cream grip grooves -->
+    <path d="M46.2 68.5V82.5M53.8 68.5V82.5" stroke="#faf7f0" stroke-width="2.8" stroke-linecap="round"/>
+  </g>
+
+  <!-- Signature four-point gold sparkles in clean open quadrants -->
+  <path d="M84.5 44.5Q85.3 49.2 90 50Q85.3 50.8 84.5 55.5Q83.7 50.8 79 50Q83.7 49.2 84.5 44.5Z" fill="#f1b132"/>
+  <path d="M15.5 45.2Q16.1 48.4 19.3 49Q16.1 49.6 15.5 52.8Q14.9 49.6 11.7 49Q14.9 48.4 15.5 45.2Z" fill="#f1b132"/>
+</svg></div>
+                <span class="size-tag">48 px raw</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="cream-stage">
+            <div class="cream-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Chunky double-ended gold wrench (+45 deg -> top-left to bottom-right) -->
+  <g transform="rotate(45 50 50)">
+    <!-- Wrench shaft -->
+    <rect x="27" y="43.5" width="46" height="13" rx="4" fill="#f1b132"/>
+    <!-- Left open jaw (top-left after rotation) -->
+    <path d="M29.5 43.5C27.5 39.2 23.2 36.2 18.2 36.2C14.2 36.2 10.6 38.1 8.4 41.2C7.8 42.1 8.4 43.3 9.5 43.3H17.5C19.5 43.3 21 44.8 21 46.8V53.2C21 55.2 19.5 56.7 17.5 56.7H9.5C8.4 56.7 7.8 57.9 8.4 58.8C10.6 61.9 14.2 63.8 18.2 63.8C23.2 63.8 27.5 60.8 29.5 56.5V43.5Z" fill="#f1b132"/>
+    <!-- Right open jaw (bottom-right after rotation) -->
+    <path d="M70.5 43.5C72.5 39.2 76.8 36.2 81.8 36.2C85.8 36.2 89.4 38.1 91.6 41.2C92.2 42.1 91.6 43.3 90.5 43.3H82.5C80.5 43.3 79 44.8 79 46.8V53.2C79 55.2 80.5 56.7 82.5 56.7H90.5C91.6 56.7 92.2 57.9 91.6 58.8C89.4 61.9 85.8 63.8 81.8 63.8C76.8 63.8 72.5 60.8 70.5 56.5V43.5Z" fill="#f1b132"/>
+    <!-- Crisp navy recessed shaft groove -->
+    <rect x="33.5" y="48.2" width="33" height="3.6" rx="1.8" fill="#14215b"/>
+  </g>
+
+  <!-- Friendly screwdriver crossed in front (+45 deg on vertical -> bottom-left to top-right) -->
+  <g transform="rotate(45 50 50)">
+    <!-- Bright white metal blade + flathead tip -->
+    <path d="M46.5 19.5L47.8 11H52.2L53.5 19.5V56.5H46.5V19.5Z" fill="#ffffff"/>
+    <path d="M50 11H52.2L53.5 19.5V56.5H50V11Z" fill="#faf7f0"/>
+
+    <!-- Navy bolster collar -->
+    <rect x="43" y="54.5" width="14" height="4.2" rx="2.1" fill="#14215b"/>
+
+    <!-- Chunky gold comfort-grip handle -->
+    <path d="M43 59.5C43 58.4 43.9 57.5 45 57.5H55C56.1 57.5 57 58.4 57 59.5V62.5L59 66.5V82C59 86.4 55.4 90 51 90H49C44.6 90 41 86.4 41 82V66.5L43 62.5V59.5Z" fill="#f1b132"/>
+    <!-- Cream grip grooves -->
+    <path d="M46.2 68.5V82.5M53.8 68.5V82.5" stroke="#faf7f0" stroke-width="2.8" stroke-linecap="round"/>
+  </g>
+
+  <!-- Signature four-point gold sparkles in clean open quadrants -->
+  <path d="M84.5 44.5Q85.3 49.2 90 50Q85.3 50.8 84.5 55.5Q83.7 50.8 79 50Q83.7 49.2 84.5 44.5Z" fill="#f1b132"/>
+  <path d="M15.5 45.2Q16.1 48.4 19.3 49Q16.1 49.6 15.5 52.8Q14.9 49.6 11.7 49Q14.9 48.4 15.5 45.2Z" fill="#f1b132"/>
+</svg></div>
+            <div class="cream-meta">
+              <span class="cream-label">On cream (#faf7f0)</span>
+              <p class="preset-desc">Auto, moto, appliance, phone, or handyman repair</p>
+            </div>
+          </div>
+        </article>        <article class="preset-card" data-name="Tailoring" data-cat="Services" data-file="services-tailoring.svg">
+          <div class="card-head">
+            <div>
+              <span class="cat-badge">Services</span>
+              <h3>Tailoring</h3>
+              <p class="file-label">services-tailoring.svg</p>
+            </div>
+          </div>
+
+          <div class="blue-stage">
+            <div class="emblem-slot">
+              <div class="emblem emblem-160">
+                <div class="emblem-inner"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Bottom spool flange -->
+  <path d="M14.5 73.5H53.5V78.5C53.5 82.8 44.8 86 34 86C23.2 86 14.5 82.8 14.5 78.5V73.5Z" fill="#f1b132"/>
+  <ellipse cx="34" cy="73.5" rx="19.5" ry="6.2" fill="#f1b132"/>
+
+  <!-- Thread spool gold core -->
+  <rect x="19" y="33" width="30" height="41" fill="#f1b132"/>
+
+  <!-- Neat wrapped cream thread bands -->
+  <path d="M19 40.5Q34 44.2 49 40.5M19 46.8Q34 50.5 49 46.8M19 53.1Q34 56.8 49 53.1M19 59.4Q34 63.1 49 59.4M19 65.7Q34 69.4 49 65.7" stroke="#faf7f0" stroke-width="3.4" stroke-linecap="round"/>
+
+  <!-- Top spool flange -->
+  <path d="M14.5 29H53.5V34C53.5 38.2 44.8 41.2 34 41.2C23.2 41.2 14.5 38.2 14.5 34V29Z" fill="#f1b132"/>
+  <ellipse cx="34" cy="29" rx="19.5" ry="6.5" fill="#f1b132"/>
+  <!-- Crisp cream highlight edge on top flange -->
+  <path d="M17.5 31.5C21.5 34.4 46.5 34.4 50.5 31.5" stroke="#faf7f0" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Navy central bore hole -->
+  <ellipse cx="34" cy="28.5" rx="6.6" ry="2.5" fill="#14215b"/>
+
+  <!-- Graceful looping cream thread trailing to button -->
+  <path d="M46 58.8C56.5 59.5 62.5 34 74.5 34C84 34 87.5 44.5 80.5 51.8C75 57.5 72.5 61 72.5 65.5" stroke="#ffffff" stroke-width="3.8" stroke-linecap="round"/>
+
+  <!-- Plump four-hole sewing button with subtle gold rim & X-stitch -->
+  <circle cx="72.5" cy="74" r="14.8" fill="#f1b132"/>
+  <circle cx="72.5" cy="74" r="12.6" fill="#faf7f0"/>
+  <circle cx="72.5" cy="74" r="9.4" fill="#f1ece0"/>
+  <!-- Four crisp navy button holes -->
+  <circle cx="69" cy="70.5" r="2.1" fill="#14215b"/>
+  <circle cx="76" cy="70.5" r="2.1" fill="#14215b"/>
+  <circle cx="69" cy="77.5" r="2.1" fill="#14215b"/>
+  <circle cx="76" cy="77.5" r="2.1" fill="#14215b"/>
+  <!-- Gold X-thread stitch linking the button holes -->
+  <path d="M69 70.5L76 77.5M76 70.5L69 77.5" stroke="#f1b132" stroke-width="1.9" stroke-linecap="round"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M68.5 17.5Q69.3 22.2 74 23Q69.3 23.8 68.5 28.5Q67.7 23.8 63 23Q67.7 22.2 68.5 17.5Z" fill="#f1b132"/>
+  <path d="M56.5 12.2Q57.1 15.4 60.3 16Q57.1 16.6 56.5 19.8Q55.9 16.6 52.7 16Q55.9 15.4 56.5 12.2Z" fill="#f1b132"/>
+</svg></div>
+              </div>
+              <span class="size-tag">160 px emblem</span>
+            </div>
+            <div class="small-stack">
+              <div class="emblem-slot">
+                <div class="emblem emblem-56">
+                  <div class="emblem-inner"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Bottom spool flange -->
+  <path d="M14.5 73.5H53.5V78.5C53.5 82.8 44.8 86 34 86C23.2 86 14.5 82.8 14.5 78.5V73.5Z" fill="#f1b132"/>
+  <ellipse cx="34" cy="73.5" rx="19.5" ry="6.2" fill="#f1b132"/>
+
+  <!-- Thread spool gold core -->
+  <rect x="19" y="33" width="30" height="41" fill="#f1b132"/>
+
+  <!-- Neat wrapped cream thread bands -->
+  <path d="M19 40.5Q34 44.2 49 40.5M19 46.8Q34 50.5 49 46.8M19 53.1Q34 56.8 49 53.1M19 59.4Q34 63.1 49 59.4M19 65.7Q34 69.4 49 65.7" stroke="#faf7f0" stroke-width="3.4" stroke-linecap="round"/>
+
+  <!-- Top spool flange -->
+  <path d="M14.5 29H53.5V34C53.5 38.2 44.8 41.2 34 41.2C23.2 41.2 14.5 38.2 14.5 34V29Z" fill="#f1b132"/>
+  <ellipse cx="34" cy="29" rx="19.5" ry="6.5" fill="#f1b132"/>
+  <!-- Crisp cream highlight edge on top flange -->
+  <path d="M17.5 31.5C21.5 34.4 46.5 34.4 50.5 31.5" stroke="#faf7f0" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Navy central bore hole -->
+  <ellipse cx="34" cy="28.5" rx="6.6" ry="2.5" fill="#14215b"/>
+
+  <!-- Graceful looping cream thread trailing to button -->
+  <path d="M46 58.8C56.5 59.5 62.5 34 74.5 34C84 34 87.5 44.5 80.5 51.8C75 57.5 72.5 61 72.5 65.5" stroke="#ffffff" stroke-width="3.8" stroke-linecap="round"/>
+
+  <!-- Plump four-hole sewing button with subtle gold rim & X-stitch -->
+  <circle cx="72.5" cy="74" r="14.8" fill="#f1b132"/>
+  <circle cx="72.5" cy="74" r="12.6" fill="#faf7f0"/>
+  <circle cx="72.5" cy="74" r="9.4" fill="#f1ece0"/>
+  <!-- Four crisp navy button holes -->
+  <circle cx="69" cy="70.5" r="2.1" fill="#14215b"/>
+  <circle cx="76" cy="70.5" r="2.1" fill="#14215b"/>
+  <circle cx="69" cy="77.5" r="2.1" fill="#14215b"/>
+  <circle cx="76" cy="77.5" r="2.1" fill="#14215b"/>
+  <!-- Gold X-thread stitch linking the button holes -->
+  <path d="M69 70.5L76 77.5M76 70.5L69 77.5" stroke="#f1b132" stroke-width="1.9" stroke-linecap="round"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M68.5 17.5Q69.3 22.2 74 23Q69.3 23.8 68.5 28.5Q67.7 23.8 63 23Q67.7 22.2 68.5 17.5Z" fill="#f1b132"/>
+  <path d="M56.5 12.2Q57.1 15.4 60.3 16Q57.1 16.6 56.5 19.8Q55.9 16.6 52.7 16Q55.9 15.4 56.5 12.2Z" fill="#f1b132"/>
+</svg></div>
+                </div>
+                <span class="size-tag">56 px emblem</span>
+              </div>
+              <div class="emblem-slot">
+                <div class="raw-48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Bottom spool flange -->
+  <path d="M14.5 73.5H53.5V78.5C53.5 82.8 44.8 86 34 86C23.2 86 14.5 82.8 14.5 78.5V73.5Z" fill="#f1b132"/>
+  <ellipse cx="34" cy="73.5" rx="19.5" ry="6.2" fill="#f1b132"/>
+
+  <!-- Thread spool gold core -->
+  <rect x="19" y="33" width="30" height="41" fill="#f1b132"/>
+
+  <!-- Neat wrapped cream thread bands -->
+  <path d="M19 40.5Q34 44.2 49 40.5M19 46.8Q34 50.5 49 46.8M19 53.1Q34 56.8 49 53.1M19 59.4Q34 63.1 49 59.4M19 65.7Q34 69.4 49 65.7" stroke="#faf7f0" stroke-width="3.4" stroke-linecap="round"/>
+
+  <!-- Top spool flange -->
+  <path d="M14.5 29H53.5V34C53.5 38.2 44.8 41.2 34 41.2C23.2 41.2 14.5 38.2 14.5 34V29Z" fill="#f1b132"/>
+  <ellipse cx="34" cy="29" rx="19.5" ry="6.5" fill="#f1b132"/>
+  <!-- Crisp cream highlight edge on top flange -->
+  <path d="M17.5 31.5C21.5 34.4 46.5 34.4 50.5 31.5" stroke="#faf7f0" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Navy central bore hole -->
+  <ellipse cx="34" cy="28.5" rx="6.6" ry="2.5" fill="#14215b"/>
+
+  <!-- Graceful looping cream thread trailing to button -->
+  <path d="M46 58.8C56.5 59.5 62.5 34 74.5 34C84 34 87.5 44.5 80.5 51.8C75 57.5 72.5 61 72.5 65.5" stroke="#ffffff" stroke-width="3.8" stroke-linecap="round"/>
+
+  <!-- Plump four-hole sewing button with subtle gold rim & X-stitch -->
+  <circle cx="72.5" cy="74" r="14.8" fill="#f1b132"/>
+  <circle cx="72.5" cy="74" r="12.6" fill="#faf7f0"/>
+  <circle cx="72.5" cy="74" r="9.4" fill="#f1ece0"/>
+  <!-- Four crisp navy button holes -->
+  <circle cx="69" cy="70.5" r="2.1" fill="#14215b"/>
+  <circle cx="76" cy="70.5" r="2.1" fill="#14215b"/>
+  <circle cx="69" cy="77.5" r="2.1" fill="#14215b"/>
+  <circle cx="76" cy="77.5" r="2.1" fill="#14215b"/>
+  <!-- Gold X-thread stitch linking the button holes -->
+  <path d="M69 70.5L76 77.5M76 70.5L69 77.5" stroke="#f1b132" stroke-width="1.9" stroke-linecap="round"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M68.5 17.5Q69.3 22.2 74 23Q69.3 23.8 68.5 28.5Q67.7 23.8 63 23Q67.7 22.2 68.5 17.5Z" fill="#f1b132"/>
+  <path d="M56.5 12.2Q57.1 15.4 60.3 16Q57.1 16.6 56.5 19.8Q55.9 16.6 52.7 16Q55.9 15.4 56.5 12.2Z" fill="#f1b132"/>
+</svg></div>
+                <span class="size-tag">48 px raw</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="cream-stage">
+            <div class="cream-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Bottom spool flange -->
+  <path d="M14.5 73.5H53.5V78.5C53.5 82.8 44.8 86 34 86C23.2 86 14.5 82.8 14.5 78.5V73.5Z" fill="#f1b132"/>
+  <ellipse cx="34" cy="73.5" rx="19.5" ry="6.2" fill="#f1b132"/>
+
+  <!-- Thread spool gold core -->
+  <rect x="19" y="33" width="30" height="41" fill="#f1b132"/>
+
+  <!-- Neat wrapped cream thread bands -->
+  <path d="M19 40.5Q34 44.2 49 40.5M19 46.8Q34 50.5 49 46.8M19 53.1Q34 56.8 49 53.1M19 59.4Q34 63.1 49 59.4M19 65.7Q34 69.4 49 65.7" stroke="#faf7f0" stroke-width="3.4" stroke-linecap="round"/>
+
+  <!-- Top spool flange -->
+  <path d="M14.5 29H53.5V34C53.5 38.2 44.8 41.2 34 41.2C23.2 41.2 14.5 38.2 14.5 34V29Z" fill="#f1b132"/>
+  <ellipse cx="34" cy="29" rx="19.5" ry="6.5" fill="#f1b132"/>
+  <!-- Crisp cream highlight edge on top flange -->
+  <path d="M17.5 31.5C21.5 34.4 46.5 34.4 50.5 31.5" stroke="#faf7f0" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Navy central bore hole -->
+  <ellipse cx="34" cy="28.5" rx="6.6" ry="2.5" fill="#14215b"/>
+
+  <!-- Graceful looping cream thread trailing to button -->
+  <path d="M46 58.8C56.5 59.5 62.5 34 74.5 34C84 34 87.5 44.5 80.5 51.8C75 57.5 72.5 61 72.5 65.5" stroke="#ffffff" stroke-width="3.8" stroke-linecap="round"/>
+
+  <!-- Plump four-hole sewing button with subtle gold rim & X-stitch -->
+  <circle cx="72.5" cy="74" r="14.8" fill="#f1b132"/>
+  <circle cx="72.5" cy="74" r="12.6" fill="#faf7f0"/>
+  <circle cx="72.5" cy="74" r="9.4" fill="#f1ece0"/>
+  <!-- Four crisp navy button holes -->
+  <circle cx="69" cy="70.5" r="2.1" fill="#14215b"/>
+  <circle cx="76" cy="70.5" r="2.1" fill="#14215b"/>
+  <circle cx="69" cy="77.5" r="2.1" fill="#14215b"/>
+  <circle cx="76" cy="77.5" r="2.1" fill="#14215b"/>
+  <!-- Gold X-thread stitch linking the button holes -->
+  <path d="M69 70.5L76 77.5M76 70.5L69 77.5" stroke="#f1b132" stroke-width="1.9" stroke-linecap="round"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M68.5 17.5Q69.3 22.2 74 23Q69.3 23.8 68.5 28.5Q67.7 23.8 63 23Q67.7 22.2 68.5 17.5Z" fill="#f1b132"/>
+  <path d="M56.5 12.2Q57.1 15.4 60.3 16Q57.1 16.6 56.5 19.8Q55.9 16.6 52.7 16Q55.9 15.4 56.5 12.2Z" fill="#f1b132"/>
+</svg></div>
+            <div class="cream-meta">
+              <span class="cream-label">On cream (#faf7f0)</span>
+              <p class="preset-desc">Patahian, alterations, or dressmaking shop</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

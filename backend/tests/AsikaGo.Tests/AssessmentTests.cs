@@ -272,4 +272,70 @@ public class AssessmentTests : IClassFixture<CustomWebApplicationFactory>
         foreach (var key in new[] { "businessType", "categoryId", "registrationStatus" })
             Assert.True(errors.TryGetProperty(key, out _), $"expected error under {key}");
     }
+
+    private Task<HttpResponseMessage> PutLogo(Guid user, string json)
+    {
+        var client = _factory.CreateClient();
+        client.DefaultRequestHeaders.Add("X-Test-User", user.ToString());
+        return client.PutAsync("/api/business-profile/logo", new StringContent(json, System.Text.Encoding.UTF8, "application/json"));
+    }
+
+    [Fact]
+    public async Task PutLogo_SavesPreset_AndGetReturnsIt()
+    {
+        var user = Guid.NewGuid();
+        Assert.Equal(HttpStatusCode.OK, (await Put(user, Json())).StatusCode);
+
+        var response = await PutLogo(user, "{\"logoPreset\":\"food-coffee-cup\"}");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("food-coffee-cup", (await Read(response)).LogoPreset);
+        Assert.Equal("food-coffee-cup", Assert.Single(Rows(user)).LogoPreset);
+    }
+
+    [Fact]
+    public async Task PutLogo_Null_ClearsPreset()
+    {
+        var user = Guid.NewGuid();
+        await Put(user, Json());
+        await PutLogo(user, "{\"logoPreset\":\"retail-sari-sari\"}");
+
+        var response = await PutLogo(user, "{\"logoPreset\":null}");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Null((await Read(response)).LogoPreset);
+    }
+
+    [Theory]
+    [InlineData("not-a-preset")]
+    [InlineData("../food-coffee-cup")]
+    public async Task PutLogo_UnknownPreset_Returns400(string preset)
+    {
+        var user = Guid.NewGuid();
+        await Put(user, Json());
+
+        var response = await PutLogo(user, $"{{\"logoPreset\":\"{preset}\"}}");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Null(Assert.Single(Rows(user)).LogoPreset);
+    }
+
+    [Fact]
+    public async Task PutLogo_NoProfile_Returns404()
+    {
+        var response = await PutLogo(Guid.NewGuid(), "{\"logoPreset\":\"food-coffee-cup\"}");
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task PutBusinessProfile_KeepsChosenLogo()
+    {
+        var user = Guid.NewGuid();
+        await Put(user, Json());
+        await PutLogo(user, "{\"logoPreset\":\"services-barber\"}");
+
+        var response = await Put(user, Json(name: "Renamed"));
+
+        Assert.Equal("services-barber", (await Read(response)).LogoPreset);
+    }
 }

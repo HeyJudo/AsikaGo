@@ -63,6 +63,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         {
             e.Property(b => b.RegistrationStatus).HasConversion<string>().HasMaxLength(20);
             e.Property(b => b.CreatedAt).HasDefaultValueSql("now()");
+            e.Property(b => b.LogoPreset).HasMaxLength(40);
             e.HasIndex(b => b.UserId);
             e.HasOne(b => b.User).WithMany().HasForeignKey(b => b.UserId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(b => b.Category).WithMany().HasForeignKey(b => b.CategoryId).OnDelete(DeleteBehavior.Restrict);

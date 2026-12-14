@@ -26,6 +26,13 @@ test('animation lengths and looping match scene.rml', () => {
   assert.equal(full['Big cheer'].loop, false)
   assert.equal(PIKO.face.anims['Face think'].frames, 180)
   assert.equal(PIKO.face.anims['Face blink'].frames, 270)
+  assert.equal(PIKO.face.anims['Face hello'].frames, 90)
+  assert.equal(PIKO.face.anims['Face hello'].loop, false)
+  const face = PIKO.face.anims
+  assert.deepEqual(
+    ['Face curious', 'Face encourage', 'Face nod', 'Face hop', 'Face celebrate', 'Face idle glance', 'Face idle ear'].map((n) => [face[n].frames, face[n].loop]),
+    [[100, false], [90, false], [96, false], [90, false], [160, false], [240, true], [240, true]],
+  )
 })
 
 test('Idle head bob keys and ease are exact', () => {

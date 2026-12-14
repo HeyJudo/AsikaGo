@@ -43,19 +43,33 @@ export function mixPose(from: Pose, to: Pose, t: number): Pose {
 }
 
 export type Board = 'full' | 'face'
-export type PikoState = 'idle' | 'askIn' | 'askHold' | 'think' | 'cheer' | 'bigCheer' | 'still'
+// The face's progress reactions, one per stage of the registration roadmap.
+export const FACE_REACTIONS = ['curious', 'encourage', 'nod', 'hop', 'celebrate'] as const
+export type FaceReaction = (typeof FACE_REACTIONS)[number]
+export type PikoState = 'idle' | 'askIn' | 'askHold' | 'think' | 'cheer' | 'bigCheer' | 'greet' | FaceReaction | 'still'
+export type Cue = 'cheer' | 'bigCheer' | 'greet' | FaceReaction
+export type IdleVariant = 0 | 1 | 2
 type Move = { to: PikoState; mixMs: number } | null
 
 export const ANIM_FOR: Record<Board, Partial<Record<PikoState, string>>> = {
   full: { idle: 'Idle', askIn: 'Ask in', askHold: 'Ask hold', think: 'Think', cheer: 'Cheer', bigCheer: 'Big cheer', still: 'Still' },
-  face: { idle: 'Face idle', think: 'Face think', still: 'Face still' },
+  face: {
+    idle: 'Face idle', think: 'Face think', greet: 'Face hello', still: 'Face still',
+    curious: 'Face curious', encourage: 'Face encourage', nod: 'Face nod', hop: 'Face hop', celebrate: 'Face celebrate',
+  },
 }
+// scene.rml's `idle` number picks which idle state the face rests in. The full body has one idle.
+export const IDLE_FOR: Record<Board, readonly string[]> = { full: ['Idle'], face: ['Face idle', 'Face idle glance', 'Face idle ear'] }
+export const animName = (board: Board, state: PikoState, idle: IdleVariant) =>
+  state === 'idle' ? IDLE_FOR[board][idle] ?? IDLE_FOR[board][0] : ANIM_FOR[board][state]!
 export const BLINK_FOR: Record<Board, string> = { full: 'Blink', face: 'Face blink' }
 
-// Transition table copied from the state machines in scene.rml (Piko: lines 443-498, Piko face: 3547-3572).
+// Transition table copied from the state machines in scene.rml (Piko: lines 443-498, Piko face: 3547-3639).
+// The three face idle states are one 'idle' here: Rive routes every return to the one the `idle` number names.
 // ponytail: scene.rml's reducedMotion -> still moves are left out; Piko draws the Still frame and runs no loop instead.
 export function nextState(board: Board, from: PikoState, mood: 0 | 1 | 2, ended: boolean): Move {
   if (board === 'face') {
+    if (from === 'greet' || isReaction(from)) return ended ? { to: 'idle', mixMs: 200 } : null
     if (from === 'idle' && mood === 2) return { to: 'think', mixMs: 220 }
     if (from === 'think' && mood === 0) return { to: 'idle', mixMs: 220 }
     return null
@@ -69,8 +83,14 @@ export function nextState(board: Board, from: PikoState, mood: 0 | 1 | 2, ended:
   return null
 }
 
-export function cueState(board: Board, from: PikoState, cue: 'cheer' | 'bigCheer'): Move {
-  if (board === 'face' || from === 'bigCheer') return null
+export function cueState(board: Board, from: PikoState, cue: Cue): Move {
+  // Only the face greets and reacts, and only from an idle state.
+  if (board === 'face') return (cue === 'greet' || isReaction(cue)) && from === 'idle' ? { to: cue, mixMs: 120 } : null
+  if (cue === 'greet' || isReaction(cue) || from === 'bigCheer') return null
   if (cue === 'cheer' && from === 'cheer') return null
   return { to: cue, mixMs: 80 }
+}
+
+function isReaction(s: string): s is FaceReaction {
+  return (FACE_REACTIONS as readonly string[]).includes(s)
 }

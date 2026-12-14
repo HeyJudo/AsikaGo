@@ -150,3 +150,66 @@
   from { transform: translateX(-100%); }
   to { transform: translateX(300%); }
 }
+
+/* My Business card (D40, D41). Layered like a foil card: deep brand gradient, fine guilloche rings, grain,
+   a white glare and light band that follow the pointer or tilt (--mx, --my), and a bright edge. */
+.biz-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(70% 90% at 0% 100%, #5b7bff40, transparent 60%),
+    linear-gradient(135deg, #3354f2 0%, var(--brand) 32%, var(--brand-dark) 70%, var(--navy) 100%);
+  box-shadow: 0 1px 0 #ffffff40 inset, 0 10px 24px #14215b55, 0 2px 6px #14215b33;
+}
+.biz-card > * { position: relative; z-index: 1; }
+.biz-card::before,
+.biz-card::after,
+.biz-card .biz-layer {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+}
+/* guilloche rings and grain */
+.biz-card::before {
+  background:
+    repeating-radial-gradient(circle at 108% 118%, #ffffff24 0 1px, transparent 1.5px 9px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+  mix-blend-mode: soft-light;
+  opacity: .8;
+}
+/* glare centred on the pointer, plus a diagonal light band that slides with it */
+.biz-card::after {
+  background:
+    radial-gradient(38% 58% at var(--mx, 72%) var(--my, 18%), #ffffff38, transparent 70%),
+    linear-gradient(115deg, transparent 35%, #ffffff10 44%, #dfe8ff38 50%, #ffffff10 56%, transparent 65%);
+  background-size: 100% 100%, 250% 100%;
+  background-position: 0 0, calc(100% - var(--mx, 72%)) 0;
+  background-repeat: no-repeat;
+  mix-blend-mode: screen;
+}
+/* bright edge where light catches the card */
+.biz-card .biz-edge {
+  padding: 1px;
+  background: linear-gradient(135deg, #ffffffcc, #ffffff1f 35%, #ffffff0d 65%, #ffffff59);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+/* one light sweep when the card appears */
+.biz-card .biz-sweep {
+  inset: -20% auto -20% 0;
+  width: 45%;
+  background: linear-gradient(110deg, transparent, #ffffff40 45%, #fff3c955 50%, transparent);
+  transform: translateX(-120%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .biz-card .biz-sweep { animation: biz-sweep 1.1s .35s cubic-bezier(.3, .7, .2, 1) both; }
+}
+@keyframes biz-sweep {
+  from { transform: translateX(-120%); }
+  to { transform: translateX(320%); }
+}

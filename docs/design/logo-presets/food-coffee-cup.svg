@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Smooth flowing cafe aroma waves -->
+  <path d="M35.5 38.5C32.5 33.5 39 29.5 35.5 23.5" stroke="#faf7f0" stroke-width="4.4" stroke-linecap="round"/>
+  <path d="M46.5 38C42 31 51 25.5 46.5 16.5" stroke="#ffffff" stroke-width="4.8" stroke-linecap="round"/>
+  <path d="M57.5 38.5C54.5 33.5 61 29.5 57.5 23.5" stroke="#faf7f0" stroke-width="4.4" stroke-linecap="round"/>
+
+  <!-- Saucer -->
+  <path d="M15 80.5H79C76.2 86.2 69 89 61.5 89H32.5C25 89 17.8 86.2 15 80.5Z" fill="#faf7f0"/>
+  <path d="M23.5 85.2H70.5C68 87.8 64.5 89 60.5 89H33.5C29.5 89 26 87.8 23.5 85.2Z" fill="#f1ece0"/>
+
+  <!-- Cup handle -->
+  <path d="M68.5 51.5H74.5C80.8 51.5 85 55.8 85 61.5C85 67.2 80.8 71.5 74.5 71.5H65.5" stroke="#f1b132" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Plump gold cup body -->
+  <path d="M20.5 47.5C20.5 45.3 22.3 43.5 24.5 43.5H67.5C69.7 43.5 71.5 45.3 71.5 47.5V56.5C71.5 71.5 61.5 80.5 51 81.2H41C30.5 80.5 20.5 71.5 20.5 56.5V47.5Z" fill="#f1b132"/>
+
+  <!-- Crisp cream cup rim highlight -->
+  <path d="M24.5 46.8H67.5" stroke="#faf7f0" stroke-width="3.6" stroke-linecap="round"/>
+
+  <!-- Rich navy coffee bean emblem on cup -->
+  <g transform="rotate(-30 46 63)">
+    <ellipse cx="46" cy="63" rx="6.4" ry="8.6" fill="#14215b"/>
+    <path d="M46 55.2C43.8 59.2 48.2 66.8 46 70.8" stroke="#f1b132" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M81 28.5Q81.8 33.2 86.5 34Q81.8 34.8 81 39.5Q80.2 34.8 75.5 34Q80.2 33.2 81 28.5Z" fill="#f1b132"/>
+  <path d="M13.5 59.2Q14.1 62.4 17.3 63Q14.1 63.6 13.5 66.8Q12.9 63.6 9.7 63Q12.9 62.4 13.5 59.2Z" fill="#f1b132"/>
+</svg>

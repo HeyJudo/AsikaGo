@@ -132,6 +132,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/business-profile/logo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SaveLogoRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BusinessProfileResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/roadmap/documents/{requirementId}/photos": {
         parameters: {
             query?: never;
@@ -1015,6 +1054,7 @@ export interface components {
             registrationStatus: components["schemas"]["RegistrationStatus"];
             /** Format: date-time */
             createdAt: string;
+            logoPreset: null | string;
         };
         CategoryOption: {
             /** Format: uuid */
@@ -1153,6 +1193,9 @@ export interface components {
             /** Format: uuid */
             categoryId: string;
             registrationStatus: null | components["schemas"]["RegistrationStatus"];
+        };
+        SaveLogoRequest: {
+            logoPreset: null | string;
         };
         SourceResponse: {
             name: string;

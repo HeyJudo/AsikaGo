@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useRef } from 'react'
 import { useReducedMotion } from 'motion/react'
 import { cn } from '@/lib/utils'
 import { PIKO, type PikoNode } from './piko-data.ts'
-import { ANIM_FOR, BLINK_FOR, cueState, mixPose, nextState, samplePose, type Board, type PikoState, type Pose } from './pikoMotion.ts'
+import { animName, BLINK_FOR, cueState, mixPose, nextState, samplePose, type Board, type Cue, type IdleVariant, type PikoState, type Pose } from './pikoMotion.ts'
 
 type Mood = 0 | 1 | 2
 type From = { state: PikoState; start: number } | { pose: Pose }
@@ -28,10 +28,11 @@ const KEYED = {
 
 // Piko, drawn from docs/design/piko/scene.rml and moved exactly like the Rive state machine.
 // Sizing comes from className. Decorative only: hidden from screen readers, takes no taps.
-export function Piko({ board = 'full', mood = 0, cue, still = false, className }: {
+export function Piko({ board = 'full', mood = 0, cue, idle = 0, still = false, className }: {
   board?: Board
   mood?: Mood
-  cue?: 'cheer' | 'bigCheer'
+  cue?: Cue
+  idle?: IdleVariant
   still?: boolean
   className?: string
 }) {
@@ -42,8 +43,15 @@ export function Piko({ board = 'full', mood = 0, cue, still = false, className }
   const moodRef = useRef(mood)
   useEffect(() => { moodRef.current = mood }, [mood])
   const cueRef = useRef(cue)
+  // A cue that arrives later (data loaded after mount) still plays. The same cue does not replay on re-render.
+  const lastCue = useRef(cue)
+  useEffect(() => {
+    if (cue === lastCue.current) return
+    lastCue.current = cue
+    cueRef.current = cue
+  }, [cue])
   const uid = useId().replace(/[^\w-]/g, '')
-  const firstPose = useMemo(() => samplePose(art.anims[ANIM_FOR[board][frozen ? 'still' : 'idle']!], 0), [art, board, frozen])
+  const firstPose = useMemo(() => samplePose(art.anims[animName(board, frozen ? 'still' : 'idle', idle)], 0), [art, board, frozen, idle])
 
   useEffect(() => {
     if (frozen || !svgRef.current) return
@@ -52,7 +60,7 @@ export function Piko({ board = 'full', mood = 0, cue, still = false, className }
       const name = el.getAttribute('data-node')!
       if (KEYED[board].has(name)) els.set(name, [...(els.get(name) ?? []), el])
     }
-    const animOf = (state: PikoState) => art.anims[ANIM_FOR[board][state]!]
+    const animOf = (state: PikoState) => art.anims[animName(board, state, idle)]
     const blink = art.anims[BLINK_FOR[board]]
     const t0 = performance.now()
     let state: PikoState = 'idle'
@@ -98,7 +106,7 @@ export function Piko({ board = 'full', mood = 0, cue, still = false, className }
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-  }, [art, board, frozen, firstPose])
+  }, [art, board, frozen, firstPose, idle])
 
   function draw(n: PikoNode, key = 0): React.ReactNode {
     return (

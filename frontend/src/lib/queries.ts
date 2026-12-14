@@ -51,6 +51,16 @@ export function useBusinessProfile() {
   })
 }
 
+// D41: null goes back to the category artwork.
+export function useSaveLogo() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (logoPreset: string | null) =>
+      apiFetch<BusinessProfile>('/api/business-profile/logo', { method: 'PUT', body: JSON.stringify({ logoPreset }) }),
+    onSuccess: (profile) => queryClient.setQueryData(['business-profile'], profile),
+  })
+}
+
 export function useRoadmapStep(number: number) {
   const pending = useMutationState({
     filters: { mutationKey: ['prepare-requirement', number], status: 'pending' },

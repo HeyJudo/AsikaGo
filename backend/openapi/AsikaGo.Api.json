@@ -89,6 +89,35 @@
         }
       }
     },
+    "/api/business-profile/logo": {
+      "put": {
+        "tags": [
+          "AssessmentEndpoints"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveLogoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessProfileResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/roadmap/documents/{requirementId}/photos": {
       "post": {
         "tags": [
@@ -964,7 +993,8 @@
           "cityId",
           "cityName",
           "registrationStatus",
-          "createdAt"
+          "createdAt",
+          "logoPreset"
         ],
         "type": "object",
         "properties": {
@@ -1001,6 +1031,12 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "logoPreset": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -1599,6 +1635,20 @@
               {
                 "$ref": "#/components/schemas/RegistrationStatus"
               }
+            ]
+          }
+        }
+      },
+      "SaveLogoRequest": {
+        "required": [
+          "logoPreset"
+        ],
+        "type": "object",
+        "properties": {
+          "logoPreset": {
+            "type": [
+              "null",
+              "string"
             ]
           }
         }

@@ -8,10 +8,12 @@ import { samplePose } from '../src/components/piko/pikoMotion.ts'
 
 let server: ViteDevServer
 let Piko: typeof import('../src/components/piko/Piko.tsx').Piko
+let BusinessPiko: typeof import('../src/components/piko/BusinessPiko.tsx').BusinessPiko
 
 before(async () => {
   server = await createServer({ server: { middlewareMode: true, watch: null, ws: false } })
   Piko = (await server.ssrLoadModule('/src/components/piko/Piko.tsx')).Piko
+  BusinessPiko = (await server.ssrLoadModule('/src/components/piko/BusinessPiko.tsx')).BusinessPiko
 })
 after(async () => { await server?.close() })
 
@@ -55,4 +57,20 @@ test('freezing remounts the drawing, so no part keeps its last animated pose', a
   const { readFileSync } = await import('node:fs')
   const source = readFileSync(new URL('../src/components/piko/Piko.tsx', import.meta.url), 'utf8')
   assert.match(source, /<svg[^>]*\bkey=\{frozen \? 'still' : 'live'\}/)
+})
+
+test('BusinessPiko is the face only, cued with its progress reaction, sized by className', () => {
+  const html = renderToStaticMarkup(createElement(BusinessPiko, { reaction: 'hop', className: 'size-12' }))
+  assert.match(html, /<svg[^>]*viewBox="0 0 800 800"/)
+  assert.match(html, /<svg[^>]*data-cue="hop"/)
+  assert.match(html, /<span[^>]*class="[^"]*size-12/)
+  assert.doesNotMatch(html, /data-node="Body"/)
+  // Without progress there is no reaction to play.
+  assert.doesNotMatch(renderToStaticMarkup(createElement(BusinessPiko, {})), /data-cue=/)
+})
+
+test('a cue that arrives after mount is queued for the loop, and an unchanged cue is not replayed', async () => {
+  const { readFileSync } = await import('node:fs')
+  const source = readFileSync(new URL('../src/components/piko/Piko.tsx', import.meta.url), 'utf8')
+  assert.match(source, /if \(cue === lastCue\.current\) return\s+lastCue\.current = cue\s+cueRef\.current = cue/)
 })

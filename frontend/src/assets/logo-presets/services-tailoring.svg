@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Bottom spool flange -->
+  <path d="M14.5 73.5H53.5V78.5C53.5 82.8 44.8 86 34 86C23.2 86 14.5 82.8 14.5 78.5V73.5Z" fill="#f1b132"/>
+  <ellipse cx="34" cy="73.5" rx="19.5" ry="6.2" fill="#f1b132"/>
+
+  <!-- Thread spool gold core -->
+  <rect x="19" y="33" width="30" height="41" fill="#f1b132"/>
+
+  <!-- Neat wrapped cream thread bands -->
+  <path d="M19 40.5Q34 44.2 49 40.5M19 46.8Q34 50.5 49 46.8M19 53.1Q34 56.8 49 53.1M19 59.4Q34 63.1 49 59.4M19 65.7Q34 69.4 49 65.7" stroke="#faf7f0" stroke-width="3.4" stroke-linecap="round"/>
+
+  <!-- Top spool flange -->
+  <path d="M14.5 29H53.5V34C53.5 38.2 44.8 41.2 34 41.2C23.2 41.2 14.5 38.2 14.5 34V29Z" fill="#f1b132"/>
+  <ellipse cx="34" cy="29" rx="19.5" ry="6.5" fill="#f1b132"/>
+  <!-- Crisp cream highlight edge on top flange -->
+  <path d="M17.5 31.5C21.5 34.4 46.5 34.4 50.5 31.5" stroke="#faf7f0" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Navy central bore hole -->
+  <ellipse cx="34" cy="28.5" rx="6.6" ry="2.5" fill="#14215b"/>
+
+  <!-- Graceful looping cream thread trailing to button -->
+  <path d="M46 58.8C56.5 59.5 62.5 34 74.5 34C84 34 87.5 44.5 80.5 51.8C75 57.5 72.5 61 72.5 65.5" stroke="#ffffff" stroke-width="3.8" stroke-linecap="round"/>
+
+  <!-- Plump four-hole sewing button with subtle gold rim & X-stitch -->
+  <circle cx="72.5" cy="74" r="14.8" fill="#f1b132"/>
+  <circle cx="72.5" cy="74" r="12.6" fill="#faf7f0"/>
+  <circle cx="72.5" cy="74" r="9.4" fill="#f1ece0"/>
+  <!-- Four crisp navy button holes -->
+  <circle cx="69" cy="70.5" r="2.1" fill="#14215b"/>
+  <circle cx="76" cy="70.5" r="2.1" fill="#14215b"/>
+  <circle cx="69" cy="77.5" r="2.1" fill="#14215b"/>
+  <circle cx="76" cy="77.5" r="2.1" fill="#14215b"/>
+  <!-- Gold X-thread stitch linking the button holes -->
+  <path d="M69 70.5L76 77.5M76 70.5L69 77.5" stroke="#f1b132" stroke-width="1.9" stroke-linecap="round"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M68.5 17.5Q69.3 22.2 74 23Q69.3 23.8 68.5 28.5Q67.7 23.8 63 23Q67.7 22.2 68.5 17.5Z" fill="#f1b132"/>
+  <path d="M56.5 12.2Q57.1 15.4 60.3 16Q57.1 16.6 56.5 19.8Q55.9 16.6 52.7 16Q55.9 15.4 56.5 12.2Z" fill="#f1b132"/>
+</svg>

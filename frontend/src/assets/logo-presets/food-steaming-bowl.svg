@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Rising cream steam waves -->
+  <path d="M35 39C31.5 34 39 30 35 23.5" stroke="#faf7f0" stroke-width="4.8" stroke-linecap="round"/>
+  <path d="M50 38C45.5 31 54.5 26 50 17" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round"/>
+  <path d="M65 39C61.5 34 69 30 65 23.5" stroke="#faf7f0" stroke-width="4.8" stroke-linecap="round"/>
+
+  <!-- Bowl rounded foot -->
+  <path d="M35.5 81.5H64.5C67 81.5 68.5 83.8 67.6 86.2C67 87.8 65.5 89 63.6 89H36.4C34.5 89 33 87.8 32.4 86.2C31.5 83.8 33 81.5 35.5 81.5Z" fill="#faf7f0"/>
+  <path d="M36 86.2H64C63.6 87.9 62.3 89 60.6 89H39.4C37.7 89 36.4 87.9 36 86.2Z" fill="#f1ece0"/>
+
+  <!-- Plump gold bowl body -->
+  <path d="M12.5 53H87.5C86 70.5 74.5 82 62.5 83.8H37.5C25.5 82 14 70.5 12.5 53Z" fill="#f1b132"/>
+
+  <!-- Warm bowl highlight glint -->
+  <path d="M21.5 60.5C23.2 68.2 28.2 74 34.5 77" stroke="#faf7f0" stroke-width="3.4" stroke-linecap="round"/>
+
+  <!-- Crisp cream bowl rim collar -->
+  <rect x="10.5" y="45.5" width="79" height="8.5" rx="4.25" fill="#faf7f0"/>
+  <path d="M14.5 51.5H85.5C85.1 53 83.8 54 82.2 54H17.8C16.2 54 14.9 53 14.5 51.5Z" fill="#f1ece0"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M18 22.5Q18.8 27.2 23.5 28Q18.8 28.8 18 33.5Q17.2 28.8 12.5 28Q17.2 27.2 18 22.5Z" fill="#f1b132"/>
+  <path d="M82.5 30.2Q83.1 33.4 86.3 34Q83.1 34.6 82.5 37.8Q81.9 34.6 78.7 34Q81.9 33.4 82.5 30.2Z" fill="#f1b132"/>
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Playful delivery motion curves -->
+  <path d="M77 28.5C82.5 31.8 85.8 36.8 87.2 42.5" stroke="#faf7f0" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M83 25.5C87.2 28.4 89.8 32.2 91 36.5" stroke="#faf7f0" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M14.5 65C15.8 71.2 19.2 76.2 24.5 79.5" stroke="#faf7f0" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M10.5 70.5C11.8 75 14.5 78.8 18.5 81.5" stroke="#faf7f0" stroke-width="2.8" stroke-linecap="round"/>
+
+  <!-- Rounded isometric gold shipping parcel -->
+  <path d="M47 17.5C48.9 16.5 51.1 16.5 53 17.5L78.5 31.2C80.7 32.4 82 34.6 82 37.1V64.9C82 67.4 80.7 69.6 78.5 70.8L53 84.5C51.1 85.5 48.9 85.5 47 84.5L21.5 70.8C19.3 69.6 18 67.4 18 64.9V37.1C18 34.6 19.3 32.4 21.5 31.2L47 17.5Z" fill="#f1b132"/>
+
+  <!-- Isometric Y-fold seams in crisp cream for clear 3D readability -->
+  <path d="M21 35.5L50 51L79 35.5M50 51V83" stroke="#faf7f0" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Bright white packing tape ribbon running from top-right to front-left -->
+  <path d="M60.5 21.8L69.8 26.8L39.8 45.2L30.5 40.2L60.5 21.8Z" fill="#ffffff"/>
+  <!-- Notched tape tab hanging cleanly on front-left panel -->
+  <path d="M30.5 40.2L39.8 45.2V61.5L35.15 58.2L30.5 61.5V40.2Z" fill="#faf7f0"/>
+
+  <!-- Shipping address label cleanly centered on front-right panel -->
+  <path d="M57 62L74.5 52.5C75.7 51.8 77.2 52.7 77.2 54.1V64.2C77.2 65.1 76.7 65.9 75.9 66.3L58.4 75.8C57.2 76.5 55.7 75.6 55.7 74.2V64.1C55.7 63.2 56.2 62.4 57 62Z" fill="#faf7f0"/>
+  <path d="M59.5 66L73 58.7M59.5 70.6L68 66" stroke="#14215b" stroke-width="2.6" stroke-linecap="round"/>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M74.5 14.5Q75.3 19.2 80 20Q75.3 20.8 74.5 25.5Q73.7 20.8 69 20Q73.7 19.2 74.5 14.5Z" fill="#f1b132"/>
+  <path d="M18.5 19.2Q19.1 22.4 22.3 23Q19.1 23.6 18.5 26.8Q17.9 23.6 14.7 23Q17.9 22.4 18.5 19.2Z" fill="#f1b132"/>
+</svg>

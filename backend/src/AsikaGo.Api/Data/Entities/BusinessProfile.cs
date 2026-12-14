@@ -12,5 +12,7 @@ public class BusinessProfile
     public Guid CityId { get; set; }
     public City? City { get; set; }
     public RegistrationStatus RegistrationStatus { get; set; }
+    // D41: one of the preset logo names in BusinessLogos.Presets, or null for the category artwork.
+    public string? LogoPreset { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
 }

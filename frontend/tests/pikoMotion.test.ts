@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { PIKO, type Key } from '../src/components/piko/piko-data.ts'
-import { cueState, mixPose, nextState, sampleKeys, samplePose } from '../src/components/piko/pikoMotion.ts'
+import { animName, cueState, FACE_REACTIONS, IDLE_FOR, mixPose, nextState, sampleKeys, samplePose } from '../src/components/piko/pikoMotion.ts'
 
 const idle = PIKO.full.anims['Idle']
 const headY = idle.tracks.find((t) => t.node === 'Head' && t.prop === 'y')!.keys
@@ -65,7 +65,69 @@ test('cheer cues', () => {
   assert.equal(cueState('face', 'idle', 'cheer'), null)
 })
 
+test('only the face greets, from idle, then returns to idle when Face hello ends', () => {
+  assert.deepEqual(cueState('face', 'idle', 'greet'), { to: 'greet', mixMs: 120 })
+  assert.equal(cueState('face', 'think', 'greet'), null)
+  assert.equal(cueState('full', 'idle', 'greet'), null)
+  assert.equal(nextState('face', 'greet', 2, false), null)
+  assert.deepEqual(nextState('face', 'greet', 0, true), { to: 'idle', mixMs: 200 })
+})
+
+test('Face hello ends on the Face idle start pose, so the mix back has nothing to jump', () => {
+  const end = samplePose(PIKO.face.anims['Face hello'], Infinity)
+  const idleStart = samplePose(PIKO.face.anims['Face idle'], 0)
+  for (const [key, value] of end) if (idleStart.has(key)) assert.equal(value, idleStart.get(key), key)
+})
+
 test('mixing is linear between poses', () => {
   const mixed = mixPose(new Map([['Head.y', -200]]), new Map([['Head.y', -210]]), 0.5)
   assert.equal(mixed.get('Head.y'), -205)
+})
+
+test('the face reacts to each roadmap stage from idle only, and returns to idle when the reaction ends', () => {
+  for (const r of FACE_REACTIONS) {
+    assert.deepEqual(cueState('face', 'idle', r), { to: r, mixMs: 120 }, r)
+    assert.equal(cueState('face', 'think', r), null, r)
+    assert.equal(cueState('face', 'greet', r), null, r)
+    assert.equal(cueState('full', 'idle', r), null, r)
+    assert.equal(nextState('face', r, 2, false), null, r)
+    assert.deepEqual(nextState('face', r, 0, true), { to: 'idle', mixMs: 200 }, r)
+  }
+})
+
+test('every reaction and idle variant starts and ends on the Face idle start pose, so no mix jumps', () => {
+  const rest = samplePose(PIKO.face.anims['Face idle'], 0)
+  for (const name of [...FACE_REACTIONS.map((r) => animName('face', r, 0)), ...IDLE_FOR.face]) {
+    const anim = PIKO.face.anims[name]
+    for (const frame of [0, anim.frames]) {
+      const pose = samplePose(anim, frame)
+      assert.equal(pose.size, rest.size, `${name} keys every rest property`)
+      for (const [key, value] of rest) assert.equal(pose.get(key), value, `${name} ${key} @${frame}`)
+    }
+  }
+})
+
+test('the five reactions are different motions', () => {
+  const peak = (name: string) => {
+    const anim = PIKO.face.anims[name]
+    const headY = anim.tracks.find((t) => t.node === 'Head' && t.prop === 'y')!.keys
+    const tilt = anim.tracks.find((t) => t.node === 'Head' && t.prop === 'rotation')!.keys
+    const happy = anim.tracks.find((t) => t.node === 'HappyLeft' && t.prop === 'opacity')!.keys
+    return JSON.stringify([anim.frames, headY.map((k) => k.value), tilt.map((k) => k.value), happy.length])
+  }
+  const shapes = new Set(FACE_REACTIONS.map((r) => peak(animName('face', r, 0))))
+  assert.equal(shapes.size, 5)
+  // Near the finish hops twice: the head rises above rest exactly twice.
+  const hop = PIKO.face.anims['Face hop'].tracks.find((t) => t.node === 'Head' && t.prop === 'y')!.keys
+  assert.equal(hop.filter((k) => k.value < -220).length, 2)
+  // Complete is the biggest and longest.
+  const longest = Math.max(...FACE_REACTIONS.map((r) => PIKO.face.anims[animName('face', r, 0)].frames))
+  assert.equal(PIKO.face.anims['Face celebrate'].frames, longest)
+})
+
+test('idle variants pick the face idle animation, and the full body keeps its one idle', () => {
+  assert.deepEqual([0, 1, 2].map((i) => animName('face', 'idle', i as 0 | 1 | 2)), ['Face idle', 'Face idle glance', 'Face idle ear'])
+  assert.equal(animName('full', 'idle', 2), 'Idle')
+  assert.equal(animName('face', 'think', 2), 'Face think')
+  for (const name of IDLE_FOR.face) assert.equal(PIKO.face.anims[name].loop, true, name)
 })

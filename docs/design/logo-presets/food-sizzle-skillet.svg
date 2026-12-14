@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Energetic rising sizzle steam -->
+  <path d="M27.5 45.5C24 40.5 31 36 27.5 29.5" stroke="#faf7f0" stroke-width="4.4" stroke-linecap="round"/>
+  <path d="M40.5 42.5C36.2 36 44.8 31 40.5 21.5" stroke="#ffffff" stroke-width="4.8" stroke-linecap="round"/>
+  <path d="M53.5 42.5C50 37.5 57 33 53.5 27" stroke="#faf7f0" stroke-width="4.4" stroke-linecap="round"/>
+
+  <!-- Tilted kawali / frying skillet -->
+  <g transform="rotate(-12 48 66)">
+    <!-- Cream handle collar & sturdy gold grip -->
+    <path d="M62 58.5H73V65.5H62Z" fill="#faf7f0"/>
+    <rect x="69" y="57" width="23.5" height="10" rx="5" fill="#f1b132"/>
+    <circle cx="86.8" cy="62" r="2.4" fill="#14215b"/>
+
+    <!-- Skillet deep rounded base -->
+    <path d="M11.5 62.5H66.5V67.5C66.5 77.8 54.2 84.5 39 84.5C23.8 84.5 11.5 77.8 11.5 67.5V62.5Z" fill="#f1b132"/>
+
+    <!-- Cream rim ring -->
+    <ellipse cx="39" cy="62" rx="27.5" ry="11.6" fill="#faf7f0"/>
+    <!-- Inner gold pan surface -->
+    <ellipse cx="39" cy="62.5" rx="22.5" ry="8.4" fill="#f1b132"/>
+    <!-- Warm inner shine curve -->
+    <path d="M23.5 65.2C30 68.8 48 68.8 54.5 65.2" stroke="#faf7f0" stroke-width="2.8" stroke-linecap="round"/>
+  </g>
+
+  <!-- Signature four-point gold sparkles -->
+  <path d="M72.5 27.5Q73.3 32.2 78 33Q73.3 33.8 72.5 38.5Q71.7 33.8 67 33Q71.7 32.2 72.5 27.5Z" fill="#f1b132"/>
+  <path d="M78.5 74.2Q79.1 77.4 82.3 78Q79.1 78.6 78.5 81.8Q77.9 78.6 74.7 78Q77.9 77.4 78.5 74.2Z" fill="#f1b132"/>
+</svg>

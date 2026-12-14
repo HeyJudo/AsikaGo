@@ -45,7 +45,12 @@ function ChatGuestSave() {
   )
 }
 
-export function AskChat({ children, className, stepNumber = null }: { children: ReactNode; className?: string; stepNumber?: number | null }) {
+export function AskChat({ children, className, stepNumber = null, inlineTrigger = false }: {
+  children: ReactNode
+  className?: string
+  stepNumber?: number | null
+  inlineTrigger?: boolean
+}) {
   const [open, setOpen] = useState(false)
   const [desktop, setDesktop] = useState(false)
   const { user } = useAuth()
@@ -70,6 +75,7 @@ export function AskChat({ children, className, stepNumber = null }: { children: 
   const [showButton, setShowButton] = useState(true)
   const buttonRef = useRef<HTMLButtonElement>(null)
   useEffect(() => {
+    if (inlineTrigger) return
     let last = window.scrollY
     let scrollVisible = true
     let settle: ReturnType<typeof setTimeout> | undefined
@@ -97,7 +103,7 @@ export function AskChat({ children, className, stepNumber = null }: { children: 
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', update)
     }
-  }, [])
+  }, [inlineTrigger])
   useLayoutEffect(() => {
     if (follow.current && listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight
   }, [turns, open, desktop])
@@ -177,17 +183,28 @@ export function AskChat({ children, className, stepNumber = null }: { children: 
     'Ano ang dadalhin ko dito?', 'Saan ko gagawin ang step na ito?', 'Ano ang kailangan kong tapusin muna?',
   ]
 
+  const trigger = (
+    <Dialog.Trigger asChild>
+      <Button ref={buttonRef} className={cn(
+        'gap-3 rounded-full font-bold text-navy focus-visible:ring-navy',
+        inlineTrigger
+          ? 'min-h-11 border bg-white px-4 hover:bg-cream-deep'
+          : 'fixed right-4 bottom-4 z-30 h-13 bg-gold pl-2 pr-5 shadow-xl ring-4 ring-white/70 hover:bg-gold/90 md:right-6 md:bottom-6 motion-safe:transition-[translate,opacity] motion-safe:duration-200',
+        !inlineTrigger && !showButton && 'pointer-events-none translate-y-[calc(100%+2rem)] opacity-0 focus-visible:pointer-events-auto focus-visible:translate-y-0 focus-visible:opacity-100',
+        open && 'hidden')}>
+        {inlineTrigger ? <MessageCircleQuestion aria-hidden="true" /> : <span className="grid size-9 place-items-center rounded-full bg-navy text-gold"><MessageCircleQuestion className="size-5" aria-hidden="true" /></span>}
+        Ask a question
+      </Button>
+    </Dialog.Trigger>
+  )
+
   return (
     <Dialog.Root open={open} onOpenChange={changeOpen} modal={!desktop}>
-      <div className={cn(className, CONTENT_FADE, 'bg-cream pb-24 md:pb-24', open && 'lg:mr-[400px]')}>{children}</div>
-      <Dialog.Trigger asChild>
-        <Button ref={buttonRef} className={cn('fixed right-4 bottom-4 z-30 h-13 gap-3 rounded-full bg-gold pl-2 pr-5 font-bold text-navy shadow-xl ring-4 ring-white/70 hover:bg-gold/90 focus-visible:ring-navy md:right-6 md:bottom-6 motion-safe:transition-[translate,opacity] motion-safe:duration-200',
-          !showButton && 'pointer-events-none translate-y-[calc(100%+2rem)] opacity-0 focus-visible:pointer-events-auto focus-visible:translate-y-0 focus-visible:opacity-100',
-          open && 'hidden')}>
-          <span className="grid size-9 place-items-center rounded-full bg-navy text-gold"><MessageCircleQuestion className="size-5" aria-hidden="true" /></span>
-          Ask a question
-        </Button>
-      </Dialog.Trigger>
+      <div className={cn(className, CONTENT_FADE, 'bg-cream', !inlineTrigger && 'pb-24 md:pb-24', open && 'lg:mr-[400px]')}>
+        {children}
+        {inlineTrigger && <div className="mx-auto mt-5 flex max-w-[1120px] justify-end">{trigger}</div>}
+      </div>
+      {!inlineTrigger && trigger}
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-40 bg-navy/45 duration-200 data-[state=closed]:pointer-events-none! motion-safe:data-[state=closed]:animate-out data-[state=closed]:fade-out motion-safe:data-[state=open]:animate-in data-[state=open]:fade-in lg:hidden" />
         <Dialog.Content aria-modal={desktop ? undefined : true}
