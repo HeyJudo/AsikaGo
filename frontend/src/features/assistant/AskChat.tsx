@@ -240,7 +240,6 @@ export function AskChat({ children, className, stepNumber = null, inlineTrigger 
             }}>
             {turns.length === 0 && (
               <div className="flex flex-col gap-3 py-4 text-navy">
-                <ChatPiko className="size-12 rounded-2xl" />
                 <h3 className="text-lg font-bold">Ask me about your steps, documents, and offices.</h3>
                 <p className="text-sm">Type in English, Tagalog, or Taglish.</p>
                 <p className="mt-3 text-xs font-semibold uppercase tracking-wide">Try asking</p>

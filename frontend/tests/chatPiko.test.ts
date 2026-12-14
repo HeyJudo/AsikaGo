@@ -40,6 +40,7 @@ test('older answers show the still pose', () => {
 test('the chat uses Piko for every assistant icon and only the last answer moves', () => {
   const source = readFileSync(new URL('../src/features/assistant/AskChat.tsx', import.meta.url), 'utf8')
   assert.doesNotMatch(source, /Sparkles/)
-  assert.equal(source.match(/<ChatPiko /g)?.length, 3)
+  // Header avatar and one per answer. The empty state has no second Piko.
+  assert.equal(source.match(/<ChatPiko /g)?.length, 2)
   assert.match(source, /<ChatPiko older=\{index !== turns\.length - 1\} streaming=\{turn\.status === 'streaming'\}/)
 })
