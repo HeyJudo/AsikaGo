@@ -79,15 +79,15 @@ function Town() {
       </div>
       {/* Desktop full town in Pencil 1440 coordinates. */}
       <div className="relative hidden h-[372px] w-[1440px] xl:block">
-        <TownPiece svg={flagsRaw} artClass="town-banderitas-art" className="top-[4px] left-[560px] aspect-[400/67] w-[540px]" />
-        <TownPiece svg={sariSariRaw} artClass="town-sari-sari-art" className="top-[115px] left-[max(40px,calc(728px-50vw))] aspect-[318/247] w-[302px]" />
-        <TownPiece svg={bushRaw} artClass="town-bush-art" className="top-[300px] left-[335px] aspect-[246/77] w-[160px]" />
-        <TownPiece svg={hallRaw} artClass="town-hall-art" className="top-[100px] left-[985px] aspect-[362/278] w-[326px]" />
-        <TownPiece svg={bushRaw} artClass="town-bush-art" className="top-[300px] left-[870px] aspect-[246/77] w-[150px]" />
-        <TownPiece svg={pinSvg} drop className="top-[60px] left-[647px] aspect-[172/146] w-[150px]" />
-        <TownPiece svg={jeepRaw} artClass="town-jeepney-art" className="top-[185px] right-[max(4px,calc(728px-50vw))] aspect-[323/184] w-[307px]" />
-        <TownPiece svg={trikeRaw} artClass="trike-empty-art" className="top-[160px] left-[470px] aspect-[356/234] w-[285px]" />
-        <div className="absolute top-[105px] left-[770px] h-[260px] w-[240px]">
+        <TownPiece svg={flagsRaw} artClass="town-banderitas-art" className="top-[4px] left-[450px] aspect-[400/67] w-[540px]" />
+        <TownPiece svg={sariSariRaw} artClass="town-sari-sari-art" className="top-[115px] left-[98px] aspect-[318/247] w-[302px]" />
+        <TownPiece svg={bushRaw} artClass="town-bush-art" className="top-[300px] left-[340px] aspect-[246/77] w-[130px]" />
+        <TownPiece svg={hallRaw} artClass="town-hall-art" className="top-[100px] left-[903px] aspect-[362/278] w-[326px]" />
+        <TownPiece svg={bushRaw} artClass="town-bush-art" className="top-[300px] left-[820px] aspect-[246/77] w-[150px]" />
+        <TownPiece svg={pinSvg} drop className="top-[60px] left-[588px] aspect-[172/146] w-[150px]" />
+        <TownPiece svg={jeepRaw} artClass="town-jeepney-art" className="top-[185px] right-[90px] aspect-[323/184] w-[307px]" />
+        <TownPiece svg={trikeRaw} artClass="trike-empty-art" className="top-[160px] left-[398px] aspect-[356/234] w-[285px]" />
+        <div className="absolute top-[105px] left-[658px] h-[260px] w-[240px]">
           <Piko board="full" cue={inView ? 'bigCheer' : undefined} className="size-full" />
         </div>
       </div>
