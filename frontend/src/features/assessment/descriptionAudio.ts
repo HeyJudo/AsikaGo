@@ -18,6 +18,10 @@ export function appendTranscript(draft: string, transcript: string) {
   }
 }
 
+export function formatClock(seconds: number) {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+}
+
 export function recordingType() {
   if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia ||
       typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') return undefined
@@ -44,7 +48,8 @@ export async function recordDescription(
         recorder.onerror = () => reject(new Error('Recording failed'))
         recorder.start()
         const start = Date.now()
-        deadline = setTimeout(stop, RECORD_SECONDS * 1000)
+        // Stop 0.5 s early: D29 rejects audio over 60 s + 100 ms (ffprobe), so a full minute can fail.
+        deadline = setTimeout(stop, RECORD_SECONDS * 1000 - 500)
         tick = setInterval(() => onSeconds(Math.min(RECORD_SECONDS, Math.floor((Date.now() - start) / 1000))), 1000)
         onStart(stop)
       })

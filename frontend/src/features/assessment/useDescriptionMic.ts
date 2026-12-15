@@ -11,7 +11,7 @@ function micMessage(error: unknown) {
     let title: unknown
     try { title = JSON.parse(error.body).title } catch { /* A proxy may return plain text. */ }
     return title === 'Daily audio limit reached'
-      ? 'You’ve used today’s 10 minutes. You can still type.'
+      ? 'You’ve used the mic a lot today, so you can type instead.'
       : 'Please try the mic again later. You can still type.'
   }
   if (error instanceof Error) {

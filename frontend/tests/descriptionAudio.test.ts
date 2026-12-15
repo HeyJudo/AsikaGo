@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { appendTranscript, NO_SPEECH, recordDescription } from '../src/features/assessment/descriptionAudio.ts'
+import { appendTranscript, formatClock, NO_SPEECH, recordDescription } from '../src/features/assessment/descriptionAudio.ts'
 
 test('dictation preserves the entire draft and separates spoken additions', () => {
   for (const [draft, expected] of [['', 'Ako lang.'], ['Retail.', 'Retail. Ako lang.'], ['Retail.\n', 'Retail.\nAko lang.']]) {
@@ -21,6 +21,10 @@ test('the description limit clips only the transcript and keeps surrogate pairs 
   }
 })
 
+test('the clock reads m:ss up to the 1:00 cap', () => {
+  assert.deepEqual([0, 9, 59, 60].map(formatClock), ['0:00', '0:09', '0:59', '1:00'])
+})
+
 test('permission granted after cancellation releases the mic without creating a recorder', async (t) => {
   const permission = Promise.withResolvers<MediaStream>()
   const track = { stop: t.mock.fn() }
@@ -36,7 +40,7 @@ test('permission granted after cancellation releases the mic without creating a 
 })
 
 for (const mimeType of ['audio/webm', 'audio/mp4']) {
-  test(`the minute cutoff releases the mic and produces one ${mimeType} file`, async (t) => {
+  test(`the cutoff at 59.5 s releases the mic and produces one ${mimeType} file`, async (t) => {
     const track = { stop: t.mock.fn() }
     const stream = { getTracks: () => [track] }
     t.mock.getter(globalThis, 'navigator', () => ({ mediaDevices: { getUserMedia: async () => stream } }))
@@ -59,7 +63,7 @@ for (const mimeType of ['audio/webm', 'audio/mp4']) {
     const started = Promise.withResolvers<void>()
     const result = recordDescription(mimeType, new AbortController().signal, () => started.resolve(), () => {})
     await started.promise
-    t.mock.timers.tick(59_999)
+    t.mock.timers.tick(59_499)
     assert.equal(track.stop.mock.callCount(), 0)
     t.mock.timers.tick(1)
     const form = await result

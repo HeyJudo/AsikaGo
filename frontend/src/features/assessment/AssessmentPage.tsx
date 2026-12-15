@@ -49,9 +49,8 @@ import { RouteProgress } from './RouteProgress'
 import { draftKey, parseDraft } from './draft'
 import { applySuggestions, EMPTY_SUGGESTIONS, extractionNextAction, readSuggestions, suggestionNotice, type SuggestedField, type Suggestions } from './extraction'
 import { describeRoadmapChange } from './roadmapChange'
-import { DESCRIPTION_LIMIT, RECORD_SECONDS } from './descriptionAudio'
+import { DESCRIPTION_LIMIT, formatClock, RECORD_SECONDS } from './descriptionAudio'
 import { useDescriptionMic } from './useDescriptionMic'
-import { formatTime } from '@/voice-precheck/helpers'
 
 type Field = 'businessName' | 'businessType' | 'categoryId' | 'registrationStatus'
 type Values = Record<Field, string>
@@ -676,7 +675,7 @@ export function AssessmentPage() {
                           <div className="flex items-center gap-2">
                             <span aria-hidden="true" className="size-2 rounded-full bg-red-400 motion-safe:animate-pulse" />
                             <strong>Recording…</strong>
-                            <span className="text-xs tabular-nums">{formatTime(mic.seconds)} of 1:00</span>
+                            <span className="text-xs tabular-nums">{formatClock(mic.seconds)} of 1:00</span>
                             <Button autoFocus type="button" variant="secondary" className="ml-auto min-h-11 bg-white text-navy" onClick={mic.stop}>Stop</Button>
                           </div>
                           <div aria-hidden="true" className="mt-2 h-1 overflow-hidden rounded-full bg-white/25">
