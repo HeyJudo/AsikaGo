@@ -1,3 +1,11 @@
+# AB#144: mic and read aloud in chat (US-016-FE-01)
+
+- [x] The chat mic sends an authenticated recording to `/api/assistant/transcribe`. Its transcript appends to the editable question. Sending requires an explicit user action.
+- [x] Complete answers have browser-based Read aloud with Filipino voice selection and default-voice fallback. Playback and dictation follow D45.
+- [x] Verified both features in Chromium on the roadmap at 360 px with a guest session fixture and 1280 px with a Google session fixture. Checks used synthetic microphone input, fake HTTP and fake speech synthesis. They covered edited sends, late mic permission, cancellation during recording and transcription, playback failure and retry, and exclusion of cut-off answers. Frontend tests passed (234).
+- [x] Reproduced and fixed playback restarting when Enter followed Escape during the sheet’s close animation. Both session fixtures passed the regression check, preserved the draft after a daily-limit response, and showed the transcription placeholder while the upload was pending.
+- [ ] Physical Android/iOS audio, live account and provider checks, and review. Parent US-016 (AB#110) remains open.
+
 # Landing page revamp (S7-UX-18)
 
 - [x] Show Pasig business registration steps, example previews, guest access and the animated town (D43, D44).

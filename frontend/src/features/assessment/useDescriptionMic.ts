@@ -46,7 +46,7 @@ export function useDescriptionMic(activeDraft: string | null) {
     setAdded(false)
   }, [activeDraft, cancel])
 
-  async function start(draft: string, onText: (text: string) => void) {
+  async function start(draft: string, onText: (text: string) => void, reviewMessage?: string) {
     if (!mimeType || attempt.current || draft.length >= DESCRIPTION_LIMIT) return
     const controller = new AbortController()
     attempt.current = controller
@@ -71,7 +71,7 @@ export function useDescriptionMic(activeDraft: string | null) {
         method: 'POST', body: form, signal: controller.signal,
       })
       controller.signal.throwIfAborted()
-      const next = appendTranscript(draft, result.text)
+      const next = appendTranscript(draft, result.text, reviewMessage)
       if (next.added) {
         onText(next.text)
         setAdded(true)

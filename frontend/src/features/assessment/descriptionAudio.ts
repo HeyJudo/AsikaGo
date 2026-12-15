@@ -2,7 +2,7 @@ export const DESCRIPTION_LIMIT = 1000
 export const RECORD_SECONDS = 60
 export const NO_SPEECH = 'We didn’t hear anything. Try speaking again or type instead.'
 
-export function appendTranscript(draft: string, transcript: string) {
+export function appendTranscript(draft: string, transcript: string, reviewMessage = 'Check what we wrote down. You can fix it before you continue.') {
   const words = transcript.trim()
   if (!words) return { text: draft, notice: NO_SPEECH, added: false }
   const space = draft && !/\s$/.test(draft) ? ' ' : ''
@@ -11,9 +11,9 @@ export function appendTranscript(draft: string, transcript: string) {
   const part = words.slice(0, available).replace(/[\uD800-\uDBFF]$/, '')
   return {
     text: part ? draft + space + part : draft,
-    notice: !part ? 'There isn’t room for more. Shorten the description and try again.'
+    notice: !part ? 'There isn’t room for more. Shorten the text and try again.'
       : part !== words ? 'Only part of what you said fit within 1,000 characters.'
-        : 'Check what we wrote down. You can fix it before you continue.',
+        : reviewMessage,
     added: !!part,
   }
 }
