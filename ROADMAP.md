@@ -1,3 +1,10 @@
+# AB#143: mic on the assessment description step (US-017-FE-01)
+
+- [x] Record up to 60 seconds, submit one authenticated WebM or MP4 file, and append the editable transcript to the existing draft. Skip cancels. Typing or submitting during the permission prompt discards a late grant (D42).
+- [x] Preserve typing and show a quiet message on microphone, network, transcription, or rate-limit errors. Handle silence and the 1,000-character limit.
+- [x] Frontend production build and 230 frontend tests passed. Recorder tests cover both upload formats, track release, and late permission. At 360 and 1280 px, Chromium guest checks with synthetic audio and fake HTTP covered the full 60-second cutoff, transcript editing, multipart authentication, Skip, timeout and error feedback, and typing when recording is unsupported.
+- [ ] Review, physical Android/iOS microphone checks, and live transcription. Parent US-017 (AB#111) remains open.
+
 # My Business folder and greeting (follow-up to AB#97)
 
 - [x] Use a responsive folder, category emblem and edit link. Keep the category fallback for unnamed businesses.

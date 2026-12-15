@@ -12,6 +12,8 @@ import {
   Loader2,
   Info,
   Lock,
+  Mic,
+  MicOff,
   MapPinned,
   Route,
   ShoppingBag,
@@ -47,6 +49,8 @@ import { RouteProgress } from './RouteProgress'
 import { draftKey, parseDraft } from './draft'
 import { applySuggestions, EMPTY_SUGGESTIONS, extractionNextAction, readSuggestions, suggestionNotice, type SuggestedField, type Suggestions } from './extraction'
 import { describeRoadmapChange } from './roadmapChange'
+import { DESCRIPTION_LIMIT, formatClock, RECORD_SECONDS } from './descriptionAudio'
+import { useDescriptionMic } from './useDescriptionMic'
 
 type Field = 'businessName' | 'businessType' | 'categoryId' | 'registrationStatus'
 type Values = Record<Field, string>
@@ -267,6 +271,15 @@ export function AssessmentPage() {
   const missing = !values.businessType ? 'type' : !values.categoryId ? 'category' : !values.registrationStatus ? 'status' : null
   if (missing && STEPS.indexOf(step) > STEPS.indexOf(missing)) step = missing
   const stepIndex = STEPS.indexOf(step)
+  const mic = useDescriptionMic(ready && step === 'describe' ? key : null)
+
+  useEffect(() => {
+    const box = descriptionRef.current
+    if (box && mic.notice) {
+      box.focus()
+      box.setSelectionRange(box.value.length, box.value.length)
+    }
+  }, [mic.notice])
 
   useEffect(() => {
     return () => {
@@ -348,6 +361,7 @@ export function AssessmentPage() {
   }
 
   function skipDescription() {
+    mic.cancel()
     const active = extraction.current
     extraction.current = null
     if (active) {
@@ -361,7 +375,8 @@ export function AssessmentPage() {
 
   function extractDescription(event: React.FormEvent) {
     event.preventDefault()
-    if (extraction.current || !options) return
+    if (extraction.current || mic.busy || !options) return
+    mic.cancel()
     if (!description.trim()) {
       setDescriptionError(true)
       setExtractionUnclear(false)
@@ -639,7 +654,7 @@ export function AssessmentPage() {
           >
             <form onSubmit={extractDescription} noValidate>
               <p id="describe-help" className="text-sm text-muted-foreground">
-                Write it in your own words, in English, Tagalog, or Taglish. We'll use it to fill in your business type and category. You can change them after.
+                {mic.supported ? 'Write or say it' : 'Write it'} in your own words, in English, Tagalog, or Taglish. We'll use it to fill in your business type and category. You can change them after.
               </p>
               <p className="mt-4 text-sm font-semibold text-navy">A good description says:</p>
               <ul className="mt-2 flex flex-wrap gap-2 text-[13px] font-semibold text-navy">
@@ -651,25 +666,68 @@ export function AssessmentPage() {
                 </li>
               </ul>
               <label htmlFor="describe" className="mt-5 mb-2 block text-sm font-semibold text-navy">What does your business do, and who owns it?</label>
+              {mic.supported && (
+                <div className="mb-3">
+                  {mic.busy ? (
+                    <div className="rounded-xl bg-navy p-3 text-white">
+                      {mic.phase === 'recording' ? (
+                        <>
+                          <div className="flex items-center gap-2">
+                            <span aria-hidden="true" className="size-2 rounded-full bg-red-400 motion-safe:animate-pulse" />
+                            <strong>Recording…</strong>
+                            <span className="text-xs tabular-nums">{formatClock(mic.seconds)} of 1:00</span>
+                            <Button autoFocus type="button" variant="secondary" className="ml-auto min-h-11 bg-white text-navy" onClick={mic.stop}>Stop</Button>
+                          </div>
+                          <div aria-hidden="true" className="mt-2 h-1 overflow-hidden rounded-full bg-white/25">
+                            <div className="h-full bg-gold" style={{ width: `${100 * mic.seconds / RECORD_SECONDS}%` }} />
+                          </div>
+                        </>
+                      ) : (
+                        <><strong>Writing down what you said…</strong><p className="text-sm">This takes a few seconds.</p></>
+                      )}
+                    </div>
+                  ) : (
+                    <Button type="button" variant="outline" className="min-h-12 w-full rounded-xl border-2 border-navy bg-white font-bold text-navy md:w-auto"
+                      disabled={extracting || mic.phase === 'permission' || description.length >= DESCRIPTION_LIMIT}
+                      onClick={() => {
+                        setDescriptionError(false)
+                        setExtractionUnclear(false)
+                        void mic.start(description, setDescription)
+                      }}>
+                      <span className="grid size-7 place-items-center rounded-full bg-gold"><Mic aria-hidden="true" /></span>
+                      {mic.phase === 'permission' ? 'Waiting for mic permission…' : mic.added ? 'Speak again' : 'Speak instead'}
+                    </Button>
+                  )}
+                  <span role="status" className="sr-only">
+                    {mic.phase === 'recording' ? 'Recording. Tap Stop when you’re done.' : mic.phase === 'writing' ? 'Writing down what you said.' : mic.review ? 'Added what you said to the box.' : ''}
+                  </span>
+                </div>
+              )}
               <textarea
-                ref={descriptionRef} id="describe" rows={5} maxLength={1000} value={description} readOnly={extracting}
+                ref={descriptionRef} id="describe" rows={5} maxLength={DESCRIPTION_LIMIT} value={description} readOnly={extracting || mic.busy}
                 onChange={(event) => {
+                  mic.cancel()
                   setDescription(event.target.value)
                   setDescriptionError(false)
                   setExtractionUnclear(false)
                 }}
                 placeholder="e.g. Nagtitinda ako ng lutong ulam sa harap ng bahay namin. Ako lang ang may-ari."
                 aria-invalid={descriptionError}
-                aria-describedby={`describe-help describe-count${descriptionError ? ' describe-error' : ''}${extractionUnclear ? ' describe-unclear' : ''}`}
+                aria-describedby={`describe-help describe-count${mic.notice ? ' describe-mic-note' : ''}${descriptionError ? ' describe-error' : ''}${extractionUnclear ? ' describe-unclear' : ''}`}
                 className={`min-h-38 w-full resize-y rounded-2xl border-2 bg-cream px-3.5 py-3 text-base text-navy transition-colors focus-visible:bg-white focus-visible:outline-none focus-visible:ring-4 ${descriptionError ? 'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20' : 'border-cream-deep focus-visible:border-navy focus-visible:ring-gold/45'} ${extracting ? 'opacity-75' : ''}`}
               />
+              {mic.notice && (
+                <p id="describe-mic-note" className={mic.review ? 'mt-2 rounded-xl bg-gold/20 p-2 text-sm text-navy' : 'mt-2 flex items-center gap-2 text-sm text-muted-foreground'}>
+                  {!mic.review && <MicOff className="size-4 shrink-0" aria-hidden="true" />}{mic.notice}
+                </p>
+              )}
               <div className="mt-2 h-1 overflow-hidden rounded-full bg-cream-deep" aria-hidden="true">
                 <div className="h-full bg-gold" style={{ width: `${description.length / 10}%` }} />
               </div>
               <div className="mt-2 flex flex-wrap items-start justify-between gap-2">
                 <p className="flex min-w-0 flex-1 items-start gap-1.5 rounded-lg bg-brand/6 px-2.5 py-1 text-xs text-navy">
                   <Lock className="mt-0.5 size-3.5 shrink-0 text-brand" aria-hidden="true" />
-                  AI uses your description to suggest answers. We don’t save it to your business profile.
+                  AI uses your description to suggest answers. We don’t add it to your business profile or save your recording.
                 </p>
                 <span id="describe-count" className={`shrink-0 text-xs tabular-nums ${description.length === 1000 ? 'font-bold text-navy' : 'text-muted-foreground'}`}>
                   {description.length} / 1000
@@ -709,7 +767,7 @@ export function AssessmentPage() {
                 <Button type="button" variant="secondary" className="h-12 min-h-12 flex-1 rounded-xl text-[15px]" onClick={skipDescription}>
                   Skip, I'll choose myself
                 </Button>
-                <Button type="submit" disabled={extracting} className={`${BUTTON_PRIMARY} min-h-12 focus-visible:ring-navy/40`}>
+                <Button type="submit" disabled={extracting || mic.busy} className={`${BUTTON_PRIMARY} min-h-12 focus-visible:ring-navy/40`}>
                   Fill in my answers<ArrowRight className="size-4" aria-hidden="true" />
                 </Button>
               </Actions>
