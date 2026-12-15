@@ -158,6 +158,12 @@ Owners without a logo can pick one of 12 preset logos, 4 per category, in the op
 
 The opened card tilts toward the mouse, or follows a finger drag on phones, and springs back flat on release. Reduced motion keeps it flat. The card's shine is white, not gold, so gold stays on the emblem and folder.
 
+### D42. Dictation on the assessment description step (AB#143)
+
+The user can keep typing, submit, or skip while the browser asks for microphone access. Any of those actions cancels that recording attempt, including a late permission grant. Recording and transcription temporarily lock the box. Skip releases the microphone or aborts the upload.
+
+Spoken words append to the existing tab-local draft. At 1,000 characters the mic stays disabled until there is room. Partial fits and silence get feedback. The privacy line distinguishes the draft from the saved business profile and recording. The daily audio allowance and other request limits get distinct messages so users know when they can try again.
+
 ### D43. Freeze moves to December 18-20 (December 15, 2026)
 
 The code freeze starts December 18 instead of December 15. December 15-17 is open for UI/UX polish, merged with green CI and one review as usual. From December 18 to 20 the Sprint 7 freeze rules apply: only fixes on the demo path, and the rehearsal on the live URL. The demo stays on December 21. Why: the team lead wants to land more UI/UX changes before the demo, and three freeze days still leave room for the rehearsal.
