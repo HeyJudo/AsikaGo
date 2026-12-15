@@ -4,7 +4,7 @@
 
 **Project:** AsikaGo
 **Window:** Sprint 7, extended: Monday December 7 to Monday December 14, 2026.
-Code freeze December 15-20. Final demo **Monday, December 21**.
+UI/UX polish December 15-17, code freeze December 18-20 (D43). Final demo **Monday, December 21**.
 **Goal:** The last sprint. Every open ticket, the UI polish, and the missing
 tickets for a finished, demo-ready app.
 **Prepared:** December 4, 2026
@@ -44,7 +44,8 @@ Work not tied to one story uses `S7` as its ID prefix.
 | B. Features | US-010 photos, US-017 voice description, US-016 mic, read aloud, talk mode | **Dec 10** (talk mode: Dec 12) |
 | C. Polish | Documents, What to bring, Where to go, guest banner, animations, icons | **Dec 10** |
 | D. Finish | AB#119 follow-up, end-to-end pass, fixes, final docs, demo prep | **Dec 14** |
-| Freeze | Demo rehearsal on the live URL. Only fixes for anything that breaks the demo | Dec 15-20 |
+| Polish | UI/UX changes, merged with green CI and one review (D43) | Dec 15-17 |
+| Freeze | Demo rehearsal on the live URL. Only fixes for anything that breaks the demo | Dec 18-20 |
 
 **Nothing is cut.** Talk mode may run into the fix days. **Hard stop: Saturday,
 December 12.** If US-016-FE-02 (AB#146) is not merged by then,
@@ -397,7 +398,9 @@ Jude. Due **Dec 14**. Acceptance criteria as Sprint 6-7, plus:
 
 ---
 
-## 7. Freeze: December 15-20
+## 7. Freeze: December 18-20
+
+December 15-17 is open for UI/UX polish merges (D43). The rules below start December 18.
 
 - No feature work and no polish merges.
 - A merge is allowed only to fix something on the demo path, with one review.
@@ -460,7 +463,8 @@ Dec 9   AB#145 voice session ─► AB#146 talk mode (Dec 10, stop Dec 12) ─�
 Dec 10  S7-UX-01..04 merged ─► S7-UX-05 animations, S7-UX-06 icons
 Dec 11  AB#148 live config (morning) ─► S7-QA-01 end-to-end pass
 Dec 12-14  S7-FIX ─► S7-PM-05 demo script, AB#149 final docs
-Dec 15-20  Freeze, rehearsal
+Dec 15-17  UI/UX polish (D43)
+Dec 18-20  Freeze, rehearsal
 Dec 21  Demo
 ```
 

@@ -1,3 +1,8 @@
+# Landing page revamp (S7-UX-18)
+
+- [x] Show Pasig business registration steps, example previews, guest access and the animated town (D43, D44).
+- [ ] Confirm the Google round trip and test on a physical Android phone before demo sign-off.
+
 # AB#143: mic on the assessment description step (US-017-FE-01)
 
 - [x] Record up to 60 seconds, submit one authenticated WebM or MP4 file, and append the editable transcript to the existing draft. Skip cancels. Typing or submitting during the permission prompt discards a late grant (D42).

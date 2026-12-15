@@ -75,8 +75,9 @@ export function Piko({ board = 'full', mood = 0, cue, idle = 0, still = false, c
       const anim = animOf(state)
       const ended = !anim.loop && (now - start) * FRAMES_PER_MS >= anim.frames
       const pending = cueRef.current
-      cueRef.current = undefined
-      const move = (pending && cueState(board, state, pending)) || nextState(board, state, moodRef.current, ended)
+      const cueMove = pending ? cueState(board, state, pending) : null
+      if (cueMove || state !== 'greet') cueRef.current = undefined
+      const move = cueMove || nextState(board, state, moodRef.current, ended)
       if (move) {
         // Rive keeps the outgoing animation playing while it mixes. If a mix is interrupted, mix from the pose on screen.
         from = now - mixStart < mixMs ? { pose: last } : { state, start }
@@ -88,7 +89,8 @@ export function Piko({ board = 'full', mood = 0, cue, idle = 0, still = false, c
       let pose = samplePose(animOf(state), (now - start) * FRAMES_PER_MS)
       if (from && now - mixStart < mixMs) {
         const fromPose = 'pose' in from ? from.pose : samplePose(animOf(from.state), (now - from.start) * FRAMES_PER_MS)
-        pose = mixPose(fromPose, pose, (now - mixStart) / mixMs)
+        const p = (now - mixStart) / mixMs
+        pose = mixPose(fromPose, pose, p * p * (3 - 2 * p))
       }
       last = pose
       // The Blink layer sits above the Pose layer, so its keys win.

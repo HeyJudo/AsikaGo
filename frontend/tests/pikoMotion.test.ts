@@ -131,3 +131,27 @@ test('idle variants pick the face idle animation, and the full body keeps its on
   assert.equal(animName('face', 'think', 2), 'Face think')
   for (const name of IDLE_FOR.face) assert.equal(PIKO.face.anims[name].loop, true, name)
 })
+
+test('face eye and mouth swaps stay crisp (0 or 1) and never cross-fade mid-reaction or mid-mix', () => {
+  for (const name of ['Face curious', 'Face encourage', 'Face hop', 'Face celebrate']) {
+    const anim = PIKO.face.anims[name]
+    for (let f = 0; f <= anim.frames; f += 3) {
+      const pose = samplePose(anim, f)
+      for (const node of ['EyeLeft', 'EyeRight', 'HappyLeft', 'HappyRight', 'MouthOpen', 'MouthSmall']) {
+        const o = pose.get(`${node}.opacity`)
+        assert.ok(o === 0 || o === 1, `${name} ${node}.opacity @${f} was ${o}`)
+      }
+    }
+  }
+  const mixed = mixPose(new Map([['EyeLeft.opacity', 1], ['HappyLeft.opacity', 0]]), new Map([['EyeLeft.opacity', 0], ['HappyLeft.opacity', 1]]), 0.3)
+  assert.equal(mixed.get('EyeLeft.opacity'), 1)
+  assert.equal(mixed.get('HappyLeft.opacity'), 0)
+  const mixedLate = mixPose(new Map([['EyeLeft.opacity', 1], ['HappyLeft.opacity', 0]]), new Map([['EyeLeft.opacity', 0], ['HappyLeft.opacity', 1]]), 0.7)
+  assert.equal(mixedLate.get('EyeLeft.opacity'), 0)
+  assert.equal(mixedLate.get('HappyLeft.opacity'), 1)
+})
+
+test('repeated face reaction taps switch smoothly to the next reaction', () => {
+  assert.deepEqual(cueState('face', 'curious', 'encourage'), { to: 'encourage', mixMs: 120 })
+  assert.equal(cueState('face', 'curious', 'curious'), null)
+})

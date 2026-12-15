@@ -24,12 +24,30 @@ export function sampleKeys(keys: Key[], frame: number): number {
   return keys[keys.length - 1].value
 }
 
+// Facial part swaps (open eyes ↔ happy arcs, open mouth ↔ small mouth) are binary visibility toggles.
+// Always step them cleanly instead of cross-fading to half-opacity double eyes/mouths.
+const FACE_SWAPS = new Set(['EyeLeft', 'EyeRight', 'HappyLeft', 'HappyRight', 'MouthOpen', 'MouthSmall'])
+
+function sampleStep(keys: Key[], frame: number): number {
+  let value = keys[0].value
+  for (let i = 1; i < keys.length; i++) {
+    if (frame < keys[i].frame) break
+    value = keys[i].value
+  }
+  return value
+}
+
 export type Pose = Map<string, number>
 
 export function samplePose(anim: Anim, frame: number): Pose {
   const f = anim.loop ? frame % anim.frames : Math.min(frame, anim.frames)
   const pose: Pose = new Map()
-  for (const track of anim.tracks) pose.set(`${track.node}.${track.prop}`, sampleKeys(track.keys, f))
+  for (const track of anim.tracks) {
+    const val = track.prop === 'opacity' && FACE_SWAPS.has(track.node)
+      ? sampleStep(track.keys, f)
+      : sampleKeys(track.keys, f)
+    pose.set(`${track.node}.${track.prop}`, val)
+  }
   return pose
 }
 
@@ -37,7 +55,11 @@ export function mixPose(from: Pose, to: Pose, t: number): Pose {
   const out: Pose = new Map(from)
   for (const [key, value] of to) {
     const start = from.get(key) ?? value
-    out.set(key, start + (value - start) * t)
+    if (key.endsWith('.opacity') && FACE_SWAPS.has(key.slice(0, -8))) {
+      out.set(key, t < 0.5 ? start : value)
+    } else {
+      out.set(key, start + (value - start) * t)
+    }
   }
   return out
 }
@@ -84,8 +106,12 @@ export function nextState(board: Board, from: PikoState, mood: 0 | 1 | 2, ended:
 }
 
 export function cueState(board: Board, from: PikoState, cue: Cue): Move {
-  // Only the face greets and reacts, and only from an idle state.
-  if (board === 'face') return (cue === 'greet' || isReaction(cue)) && from === 'idle' ? { to: cue, mixMs: 120 } : null
+  // Only the face greets (from idle) and reacts (from idle, or smoothly switching to another reaction on repeated taps).
+  if (board === 'face') {
+    if (cue === 'greet') return from === 'idle' ? { to: cue, mixMs: 120 } : null
+    if (isReaction(cue) && (from === 'idle' || (isReaction(from) && from !== cue))) return { to: cue, mixMs: 120 }
+    return null
+  }
   if (cue === 'greet' || isReaction(cue) || from === 'bigCheer') return null
   if (cue === 'cheer' && from === 'cheer') return null
   return { to: cue, mixMs: 80 }
