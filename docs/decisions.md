@@ -158,6 +158,12 @@ Owners without a logo can pick one of 12 preset logos, 4 per category, in the op
 
 The opened card tilts toward the mouse, or follows a finger drag on phones, and springs back flat on release. Reduced motion keeps it flat. The card's shine is white, not gold, so gold stays on the emblem and folder.
 
+### D42. Dictation on the assessment description step (AB#143)
+
+The user can keep typing, submit, or skip while the browser asks for microphone access. Any of those actions cancels that recording attempt, including a late permission grant. Recording and transcription temporarily lock the box. Skip releases the microphone or aborts the upload.
+
+Spoken words append to the existing tab-local draft. At 1,000 characters the mic stays disabled until there is room. Partial fits and silence get feedback. The privacy line distinguishes the draft from the saved business profile and recording. The daily audio allowance and other request limits get distinct messages so users know when they can try again.
+
 ## Doc drift to fix
 
 Backlog v1.1 moved US-002 (Preview) to Should Have and US-014 (Offices) to
