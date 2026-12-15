@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <g id="badge">
+    <circle cx="60" cy="60" r="59" fill="#1a31a8" />
+    <circle cx="60" cy="58" r="57" fill="#2340d5" />
+    <circle cx="60" cy="58" r="51" fill="#faf7f0" />
+    <circle cx="60" cy="58" r="46" fill="#f3e7d7" />
+    <ellipse cx="60" cy="89" rx="34" ry="4" fill="#e1ccb4" />
+  </g>
+  <g id="building">
+    <rect x="25" y="47" width="70" height="39" rx="2" fill="#1a31a8" />
+    <rect x="25" y="49" width="59" height="37" fill="#2340d5" />
+    <rect x="32" y="28" width="56" height="23" rx="3" fill="#f1b132" />
+    <rect x="32" y="26" width="56" height="22" rx="3" fill="#faf7f0" />
+    <path fill="#2340d5" d="M57.591 36.491Q57.591 38.372 56.811 39.847Q56.031 41.322 54.6 42.161Q53.169 43 51.283 43H46.5V30H51.283Q53.186 30 54.617 30.821Q56.049 31.641 56.82 33.116Q57.591 34.591 57.591 36.491ZM54.18 36.491Q54.18 34.887 53.34 34.011Q52.5 33.135 51.026 33.135H49.86V39.81H51.026Q52.5 39.81 53.34 38.943Q54.18 38.077 54.18 36.491Z" />
+    <path fill="#2340d5" d="M68.546 30V32.877H65.323V43H61.963V32.877H58.774V30Z" />
+    <path fill="#2340d5" d="M73.5 30V43H70.14V30Z" />
+    <rect x="31" y="55" width="48" height="28" rx="2" fill="#14215b" />
+    <rect x="33" y="58" width="12" height="19" rx="1" fill="#70c6f8" />
+    <rect x="47" y="58" width="12" height="19" rx="1" fill="#70c6f8" />
+    <rect x="33" y="77" width="26" height="6" fill="#1a31a8" />
+    <rect x="21" y="47" width="78" height="7" rx="2" fill="#faf7f0" />
+    <path fill="#f1b132" d="M0 0H10V9C10 15 0 15 0 9Z" transform="translate(20 47)" />
+    <path fill="#faf7f0" d="M0 0H10V9C10 15 0 15 0 9Z" transform="translate(30 47)" />
+    <path fill="#f1b132" d="M0 0H10V9C10 15 0 15 0 9Z" transform="translate(40 47)" />
+    <path fill="#faf7f0" d="M0 0H10V9C10 15 0 15 0 9Z" transform="translate(50 47)" />
+    <path fill="#f1b132" d="M0 0H10V9C10 15 0 15 0 9Z" transform="translate(60 47)" />
+    <path fill="#faf7f0" d="M0 0H10V9C10 15 0 15 0 9Z" transform="translate(70 47)" />
+    <path fill="#f1b132" d="M0 0H10V9C10 15 0 15 0 9Z" transform="translate(80 47)" />
+    <path fill="#faf7f0" d="M0 0H10V9C10 15 0 15 0 9Z" transform="translate(90 47)" />
+    <rect x="32" y="75" width="28" height="3" rx="1" fill="#f1b132" />
+    <rect x="32" y="84" width="56" height="4" rx="1" fill="#c7b299" />
+    <rect x="28" y="87" width="64" height="3" rx="1" fill="#b7a18c" />
+  </g>
+  <g id="detail" transform="translate(63 60)">
+    <rect x="0" y="0" width="13" height="23" rx="1" fill="#FBE9D0" />
+    <rect x="2" y="2" width="9" height="13" rx="1" fill="#70c6f8" />
+    <circle cx="3" cy="18" r="1.5" fill="#f1b132" />
+  </g>
+</svg>

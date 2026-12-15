@@ -172,10 +172,13 @@ function SiteHeader() {
 export function AppLayout() {
   const location = useLocation()
   const reducedMotion = useReducedMotion()
+  const { user, loading } = useAuth()
+  // The signed-out landing page draws its own nav.
+  const landing = location.pathname === '/' && !loading && !user
 
   return (
     <>
-      <SiteHeader />
+      {!landing && <SiteHeader />}
       <motion.main
         key={location.pathname}
         initial={reducedMotion ? false : { opacity: 0 }}

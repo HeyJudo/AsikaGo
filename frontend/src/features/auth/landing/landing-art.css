@@ -1,0 +1,254 @@
+/* GPU-composited SVG art animations for the AsikaGo landing page.
+   Off-screen art pauses via [data-paused="true"]; reduced motion stops all loops. */
+
+.landing-svg svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.landing-svg[data-paused='true'] * {
+  animation-play-state: paused !important;
+}
+
+/* ── Hero River (water drift, ferry bob, wake shimmer, gliding birds) ── */
+@keyframes river-drift-a {
+  0%, 100% { transform: translateX(0px); opacity: 0.92; }
+  50% { transform: translateX(-12px); opacity: 0.65; }
+}
+@keyframes river-drift-b {
+  0%, 100% { transform: translateX(0px); opacity: 0.72; }
+  50% { transform: translateX(10px); opacity: 1; }
+}
+@keyframes river-ferry-bob {
+  0%, 100% { transform: translate(490px, 304px) rotate(0deg); }
+  50% { transform: translate(490px, 301.5px) rotate(-0.6deg); }
+}
+@keyframes river-wake-pulse {
+  0%, 100% { transform: translate(490px, 340px) scaleX(1); opacity: 0.95; }
+  50% { transform: translate(492px, 340px) scaleX(1.035); opacity: 0.78; }
+}
+@keyframes river-bird-1 {
+  0%, 100% { transform: translate(524px, 134px); }
+  50% { transform: translate(504px, 128px); }
+}
+@keyframes river-bird-2 {
+  0%, 100% { transform: translate(562px, 148px); }
+  50% { transform: translate(544px, 143px); }
+}
+@keyframes river-wing-l {
+  0%, 100% { transform: rotate(-12deg); }
+  50% { transform: rotate(16deg); }
+}
+@keyframes river-wing-r {
+  0%, 100% { transform: rotate(12deg); }
+  50% { transform: rotate(-16deg); }
+}
+
+.hero-river-art #water-lines-a {
+  animation: river-drift-a 9.5s ease-in-out infinite;
+}
+.hero-river-art #water-lines-b {
+  animation: river-drift-b 11s ease-in-out infinite;
+}
+.hero-river-art #ferry {
+  animation: river-ferry-bob 3.2s ease-in-out infinite;
+}
+.hero-river-art #ferry-wake {
+  animation: river-wake-pulse 3.2s ease-in-out infinite;
+}
+.hero-river-art #bird-1 {
+  animation: river-bird-1 7.5s ease-in-out infinite;
+}
+.hero-river-art #bird-2 {
+  animation: river-bird-2 8.4s ease-in-out -2.2s infinite;
+}
+.hero-river-art #bird-1-wing-l,
+.hero-river-art #bird-2-wing-l {
+  animation: river-wing-l 1.35s ease-in-out infinite;
+}
+.hero-river-art #bird-1-wing-r,
+.hero-river-art #bird-2-wing-r {
+  animation: river-wing-r 1.35s ease-in-out infinite;
+}
+.hero-river-art #bird-2-wing-l,
+.hero-river-art #bird-2-wing-r {
+  animation-delay: -0.45s;
+}
+
+/* ── Tricycle Piko (wheels, engine hum, exhaust puffs, tail wag, ear twitch) ── */
+@keyframes trike-wheel-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes trike-engine-idle {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-1.4px); }
+}
+@keyframes trike-engine-drive {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-3px) rotate(-0.8deg); }
+}
+@keyframes trike-puff {
+  0% { transform: translate(0px, 0px) scale(0.75); opacity: 0.85; }
+  70% { transform: translate(-18px, -11px) scale(1.2); opacity: 0.45; }
+  100% { transform: translate(-26px, -16px) scale(1.35); opacity: 0; }
+}
+@keyframes trike-tail-wag {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(11deg); }
+}
+@keyframes trike-ear-l {
+  0%, 72%, 100% { transform: rotate(0deg); }
+  78% { transform: rotate(-9deg); }
+  84% { transform: rotate(3deg); }
+  90% { transform: rotate(0deg); }
+}
+@keyframes trike-ear-r {
+  0%, 80%, 100% { transform: rotate(0deg); }
+  86% { transform: rotate(8deg); }
+  92% { transform: rotate(-2deg); }
+  98% { transform: rotate(0deg); }
+}
+@keyframes trike-head-idle {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(1.4deg); }
+}
+@keyframes trike-paw-wave {
+  0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+  25% { transform: translate(-20px, -24px) rotate(26deg); }
+  50% { transform: translate(-22px, -26px) rotate(12deg); }
+  75% { transform: translate(-20px, -24px) rotate(28deg); }
+}
+
+.trike-wheel-spin {
+  animation: trike-wheel-spin 0.48s linear infinite;
+}
+.trike-chassis-idle {
+  animation: trike-engine-idle 0.36s ease-in-out infinite;
+}
+.trike-chassis-drive {
+  animation: trike-engine-drive 0.22s ease-in-out infinite;
+}
+.trike-puff-1 {
+  animation: trike-puff 1.4s ease-out infinite;
+}
+.trike-puff-2 {
+  animation: trike-puff 1.4s ease-out 0.45s infinite;
+}
+.trike-puff-3 {
+  animation: trike-puff 1.4s ease-out 0.9s infinite;
+}
+.trike-driving .trike-puff-1 { animation-duration: 0.65s; }
+.trike-driving .trike-puff-2 { animation-duration: 0.65s; animation-delay: 0.22s; }
+.trike-driving .trike-puff-3 { animation-duration: 0.65s; animation-delay: 0.44s; }
+
+.trike-tail-wag {
+  animation: trike-tail-wag 1.15s ease-in-out infinite;
+}
+.trike-excited .trike-tail-wag {
+  animation-duration: 0.38s;
+}
+.trike-ear-l {
+  animation: trike-ear-l 6.4s ease-in-out infinite;
+}
+.trike-ear-r {
+  animation: trike-ear-r 7.8s ease-in-out -1.5s infinite;
+}
+.trike-head-bob {
+  animation: trike-head-idle 3.6s ease-in-out infinite;
+}
+.trike-paw-wave {
+  animation: trike-paw-wave 0.95s ease-in-out;
+}
+
+/* ── Town ambient loops (pauses after playFor and off-screen) ── */
+@keyframes town-flag-sway {
+  0%, 100% { transform: skewX(0deg); }
+  50% { transform: skewX(6deg); }
+}
+@keyframes town-hall-flag {
+  0%, 100% { transform: translate(183px, 8px) scale(1.2) skewY(0deg); }
+  50% { transform: translate(183px, 8px) scale(1.2) skewY(-4deg) scaleX(0.95); }
+}
+@keyframes town-jeep-idle {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-1.8px); }
+}
+@keyframes town-jeep-rack {
+  0%, 100% { transform: translate(195px, 2px); }
+  50% { transform: translate(195px, 0.2px); }
+}
+@keyframes town-awning {
+  0%, 100% { transform: translate(84px, 62px) scaleY(1); }
+  50% { transform: translate(84px, 62px) scaleY(1.03); }
+}
+@keyframes town-bush-sway {
+  0%, 100% { transform: skewX(0deg); }
+  50% { transform: skewX(1.6deg); }
+}
+@keyframes town-trike-puff {
+  0% { opacity: 0.85; transform: translate(0px, 0px) scale(0.8); }
+  100% { opacity: 0; transform: translate(-14px, -10px) scale(1.25); }
+}
+
+.town-banderitas-art g[id^='flag-'] path {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: town-flag-sway 2.6s ease-in-out infinite;
+}
+.town-banderitas-art g[id='flag-2'] path,
+.town-banderitas-art g[id='flag-6'] path,
+.town-banderitas-art g[id='flag-10'] path { animation-delay: -0.45s; }
+.town-banderitas-art g[id='flag-3'] path,
+.town-banderitas-art g[id='flag-7'] path,
+.town-banderitas-art g[id='flag-11'] path { animation-delay: -0.9s; }
+.town-banderitas-art g[id='flag-4'] path,
+.town-banderitas-art g[id='flag-8'] path,
+.town-banderitas-art g[id='flag-12'] path { animation-delay: -1.35s; }
+
+.town-hall-art #flag {
+  animation: town-hall-flag 2.4s ease-in-out infinite;
+}
+.town-jeepney-art #body {
+  animation: town-jeep-idle 0.48s ease-in-out infinite;
+}
+.town-jeepney-art #roof-rack {
+  animation: town-jeep-rack 0.48s ease-in-out infinite;
+}
+.town-sari-sari-art #awning {
+  animation: town-awning 3.6s ease-in-out infinite;
+}
+.town-bush-art #bush-a,
+.town-bush-art #bush-b {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: town-bush-sway 4.4s ease-in-out infinite;
+}
+.town-bush-art #bush-b {
+  animation-delay: -1.8s;
+}
+.trike-empty-art #exhaust-puff-1 circle,
+.trike-empty-art #exhaust-puff-2 circle,
+.trike-empty-art #exhaust-puff-3 circle {
+  animation: town-trike-puff 1.8s ease-out infinite;
+}
+.trike-empty-art #exhaust-puff-2 circle { animation-delay: 0.55s; }
+.trike-empty-art #exhaust-puff-3 circle { animation-delay: 1.1s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-svg *,
+  .trike-wheel-spin,
+  .trike-chassis-idle,
+  .trike-chassis-drive,
+  .trike-puff-1,
+  .trike-puff-2,
+  .trike-puff-3,
+  .trike-tail-wag,
+  .trike-ear-l,
+  .trike-ear-r,
+  .trike-head-bob,
+  .trike-paw-wave {
+    animation: none !important;
+  }
+}

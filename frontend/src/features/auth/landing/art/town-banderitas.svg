@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="67" viewBox="0 0 400 67">
+  <g id="rope">
+    <path fill="#14215b" d="M0 0Q199.0 70 398 0V2Q199.0 72 0 2Z" />
+  </g>
+  <g id="flag-1" transform="translate(26.638 8.743) rotate(16.945)">
+    <path fill="#f1b132" d="M-13.726 1H13.726L1.4 29.145Q0 31.645 -1.4 29.145Z" />
+  </g>
+  <g id="flag-2" transform="translate(57.976 17.423) rotate(13.997)">
+    <path fill="#2340d5" d="M-13.726 1H13.726L1.4 29.145Q0 31.645 -1.4 29.145Z" />
+  </g>
+  <g id="flag-3" transform="translate(89.315 24.367) rotate(10.973)">
+    <path fill="#e8453c" d="M-13.726 1H13.726L1.4 29.145Q0 31.645 -1.4 29.145Z" />
+  </g>
+  <g id="flag-4" transform="translate(120.654 29.575) rotate(7.885)">
+    <path fill="#f1b132" d="M-13.726 1H13.726L1.4 29.145Q0 31.645 -1.4 29.145Z" />
+  </g>
+  <g id="flag-5" transform="translate(151.992 33.047) rotate(4.75)">
+    <path fill="#2340d5" d="M-13.726 1H13.726L1.4 29.145Q0 31.645 -1.4 29.145Z" />
+  </g>
+  <g id="flag-6" transform="translate(183.331 34.783) rotate(1.587)">
+    <path fill="#e8453c" d="M-13.726 1H13.726L1.4 29.145Q0 31.645 -1.4 29.145Z" />
+  </g>
+  <g id="flag-7" transform="translate(214.669 34.783) rotate(-1.587)">
+    <path fill="#f1b132" d="M-13.726 1H13.726L1.4 29.145Q0 31.645 -1.4 29.145Z" />
+  </g>
+  <g id="flag-8" transform="translate(246.008 33.047) rotate(-4.75)">
+    <path fill="#2340d5" d="M-13.726 1H13.726L1.4 29.145Q0 31.645 -1.4 29.145Z" />
+  </g>
+  <g id="flag-9" transform="translate(277.346 29.575) rotate(-7.885)">
+    <path fill="#e8453c" d="M-13.726 1H13.726L1.4 29.145Q0 31.645 -1.4 29.145Z" />
+  </g>
+  <g id="flag-10" transform="translate(308.685 24.367) rotate(-10.973)">
+    <path fill="#f1b132" d="M-13.726 1H13.726L1.4 29.145Q0 31.645 -1.4 29.145Z" />
+  </g>
+  <g id="flag-11" transform="translate(340.024 17.423) rotate(-13.997)">
+    <path fill="#2340d5" d="M-13.726 1H13.726L1.4 29.145Q0 31.645 -1.4 29.145Z" />
+  </g>
+  <g id="flag-12" transform="translate(371.362 8.743) rotate(-16.945)">
+    <path fill="#e8453c" d="M-13.726 1H13.726L1.4 29.145Q0 31.645 -1.4 29.145Z" />
+  </g>
+</svg>

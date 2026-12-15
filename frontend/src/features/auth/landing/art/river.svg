@@ -1,0 +1,264 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="520" viewBox="0 0 1000 520">
+<!-- river.svg widened 280px to the left with the quay from the Rive scene, so the river shares the road's ground. -->
+<g transform="translate(280 0)">
+<g id="quay"><rect x="-280" y="408" width="380" height="16" fill="#f1ece0"/><rect x="-280" y="380" width="460" height="6" fill="#94b64a"/><rect x="-280" y="386" width="460" height="13" fill="#f1ece0"/><rect x="-280" y="388" width="460" height="2" fill="#f7f4ec"/><rect x="-280" y="399" width="460" height="8" fill="#dfd5c3"/><rect x="-280" y="407" width="460" height="2" fill="#d2c5b0"/><rect x="-250" y="399" width="2.5" height="8" fill="#c7b9a2"/><path fill="#c7b9a2" d="M-246.25 386L-250.25 400L-247.75 400L-243.75 386Z"/><rect x="-160" y="399" width="2.5" height="8" fill="#c7b9a2"/><path fill="#c7b9a2" d="M-156.25 386L-160.25 400L-157.75 400L-153.75 386Z"/><rect x="-70" y="399" width="2.5" height="8" fill="#c7b9a2"/><path fill="#c7b9a2" d="M-66.25 386L-70.25 400L-67.75 400L-63.75 386Z"/><rect x="20" y="399" width="2.5" height="8" fill="#c7b9a2"/><path fill="#c7b9a2" d="M23.75 386L19.75 400L22.25 400L26.25 386Z"/><rect x="110" y="399" width="2.5" height="8" fill="#c7b9a2"/><path fill="#c7b9a2" d="M113.75 386L109.75 400L112.25 400L116.25 386Z"/></g>
+  <g id="skyline">
+    <!-- Farthest muted blue-tint skyline towers -->
+    <rect x="206" y="196" width="34" height="56" rx="4" fill="#dde4f1" />
+    <rect x="248" y="176" width="42" height="76" rx="5" fill="#d4ddee" />
+    <rect x="336" y="164" width="38" height="88" rx="4" fill="#dde4f1" />
+    <rect x="444" y="182" width="46" height="70" rx="5" fill="#d4ddee" />
+    <rect x="556" y="190" width="44" height="62" rx="4" fill="#dde4f1" />
+    <rect x="614" y="202" width="52" height="50" rx="4" fill="#d4ddee" />
+
+    <!-- Midground Pasig / Ortigas-inspired geometric silhouettes -->
+    <rect x="274" y="192" width="48" height="60" rx="4" fill="#c5d2e7" />
+    <rect x="372" y="150" width="46" height="102" rx="5" fill="#bccbe3" />
+    <rect x="388" y="138" width="16" height="16" rx="3" fill="#bccbe3" />
+    <rect x="394" y="126" width="4" height="15" rx="2" fill="#bccbe3" />
+    <rect x="412" y="178" width="42" height="74" rx="4" fill="#c5d2e7" />
+    <rect x="488" y="170" width="46" height="82" rx="5" fill="#bccbe3" />
+    <rect x="526" y="198" width="42" height="54" rx="4" fill="#c5d2e7" />
+    <rect x="596" y="212" width="38" height="40" rx="4" fill="#c5d2e7" />
+
+    <!-- Subtle calm windows (sparse cream specks) -->
+    <rect x="284" y="202" width="6" height="6" rx="1.5" fill="#eef2fa" />
+    <rect x="295" y="202" width="6" height="6" rx="1.5" fill="#eef2fa" />
+    <rect x="284" y="214" width="6" height="6" rx="1.5" fill="#eef2fa" />
+    <rect x="295" y="214" width="6" height="6" rx="1.5" fill="#eef2fa" />
+
+    <rect x="383" y="164" width="7" height="7" rx="1.5" fill="#eef2fa" />
+    <rect x="397" y="164" width="7" height="7" rx="1.5" fill="#eef2fa" />
+    <rect x="383" y="178" width="7" height="7" rx="1.5" fill="#eef2fa" />
+    <rect x="397" y="178" width="7" height="7" rx="1.5" fill="#eef2fa" />
+    <rect x="383" y="192" width="7" height="7" rx="1.5" fill="#eef2fa" />
+    <rect x="397" y="192" width="7" height="7" rx="1.5" fill="#eef2fa" />
+
+    <rect x="499" y="184" width="6" height="6" rx="1.5" fill="#eef2fa" />
+    <rect x="511" y="184" width="6" height="6" rx="1.5" fill="#eef2fa" />
+    <rect x="499" y="196" width="6" height="6" rx="1.5" fill="#eef2fa" />
+    <rect x="511" y="196" width="6" height="6" rx="1.5" fill="#eef2fa" />
+  </g>
+
+  <g id="trees">
+    <!-- Far-bank calm low foliage clusters -->
+    <path fill="#a3bc68" d="M174 252C176 236 192 232 201 240C208 228 228 228 234 242C244 236 258 242 260 252Z" />
+    <path fill="#89a955" d="M188 252C191 242 204 239 211 245C218 238 234 239 240 252Z" />
+
+    <path fill="#a3bc68" d="M294 252C298 234 316 230 326 240C336 226 358 226 367 240C376 234 392 238 396 252Z" />
+    <path fill="#89a955" d="M312 252C316 242 330 239 338 245C346 238 362 239 370 252Z" />
+
+    <path fill="#a3bc68" d="M446 252C450 238 466 234 476 242C486 232 504 234 510 244C518 238 532 242 536 252Z" />
+    <path fill="#89a955" d="M462 252C466 244 480 241 488 246C496 241 510 242 516 252Z" />
+
+    <path fill="#a3bc68" d="M602 252C606 234 624 230 636 240C646 226 672 224 684 238C696 230 712 234 720 242V252Z" />
+    <path fill="#89a955" d="M622 252C628 242 644 238 654 245C666 236 688 236 700 246C708 242 715 244 720 248V252Z" />
+
+    <!-- Calm bushes tucked cleanly around the left palm base on the far bank -->
+    <path fill="#94b64a" d="M98 258C98 242 114 236 124 244C130 230 150 230 158 244C166 238 176 244 176 254L130 264Z" />
+    <path fill="#72973f" d="M108 260C108 248 120 244 128 250C136 240 152 240 160 252L126 262Z" />
+
+    <!-- Single calm palm tree on left bank -->
+    <path fill="#d89d42" d="M114 276C116 244 124 212 142 180L151 183C137 214 131 244 130 276Z" />
+    <path fill="#be842d" d="M123 276C124 246 130 216 146 182L151 183C137 214 131 244 130 276Z" />
+    <!-- Palm fronds: clean geometric flat curves -->
+    <path fill="#72973f" d="M146 180C124 162 96 162 78 180C98 178 122 180 143 186Z" />
+    <path fill="#94b64a" d="M146 179C124 148 104 138 84 146C104 150 126 164 144 182Z" />
+    <path fill="#84a844" d="M147 179C144 150 158 134 176 138C164 148 155 162 150 181Z" />
+    <path fill="#94b64a" d="M148 180C168 160 194 160 212 176C192 174 170 178 150 186Z" />
+    <path fill="#72973f" d="M148 182C166 178 188 188 198 208C182 196 166 191 148 188Z" />
+    <path fill="#84a844" d="M144 182C128 182 108 194 98 212C114 200 128 192 145 188Z" />
+  </g>
+
+  <g id="far-bank">
+    <!-- Far shoreline ground ledge running off the right edge -->
+    <path fill="#ede7da" d="M138 250H720V256H130Q132 250 138 250Z" />
+    <path fill="#d8cebc" d="M130 256H720V260H126Z" />
+  </g>
+
+  <g id="water">
+    <!-- Main Pasig River water running seamlessly off right edge x=720 -->
+    <path fill="#2340d5" d="M126 260H720V390H154C108 380 94 342 104 294C112 274 118 264 126 260Z" />
+    <!-- Subtle calm far-shore shadow band -->
+    <path fill="#1c35b8" d="M126 260H720V272H116C119 266 123 262 126 260Z" />
+    <!-- Soft mid-river light band -->
+    <path fill="#2a48de" d="M114 298H720V350H108C104 332 106 314 114 298Z" />
+    <!-- Soft shadow hugging the inner stone embankment curve -->
+    <path fill="#1a31a8" d="M112 290C102 326 112 362 154 374C212 384 320 387 720 387V391H154C108 380 94 342 104 294Z" />
+  </g>
+
+  <g id="water-lines">
+    <g id="water-lines-a" transform="translate(0 0)">
+      <rect x="192" y="282" width="54" height="4" rx="2" fill="#5e7ce8" />
+      <rect x="262" y="282" width="24" height="4" rx="2" fill="#5e7ce8" />
+      <rect x="330" y="304" width="42" height="3.5" rx="1.75" fill="#7c97f2" />
+      <rect x="178" y="328" width="66" height="4" rx="2" fill="#5e7ce8" />
+      <rect x="258" y="328" width="22" height="4" rx="2" fill="#7c97f2" />
+      <rect x="646" y="288" width="44" height="3.5" rx="1.75" fill="#5e7ce8" />
+      <rect x="298" y="366" width="58" height="4" rx="2" fill="#5e7ce8" />
+      <rect x="632" y="366" width="52" height="4" rx="2" fill="#7c97f2" />
+    </g>
+    <g id="water-lines-b" transform="translate(0 0)">
+      <rect x="228" y="298" width="48" height="3.5" rx="1.75" fill="#7c97f2" />
+      <rect x="630" y="308" width="52" height="4" rx="2" fill="#5e7ce8" />
+      <rect x="316" y="348" width="46" height="3.5" rx="1.75" fill="#7c97f2" />
+      <rect x="558" y="374" width="44" height="3.5" rx="1.75" fill="#5e7ce8" />
+      <rect x="668" y="326" width="32" height="3.5" rx="1.75" fill="#7c97f2" />
+    </g>
+  </g>
+
+  <g id="ferry-wake" transform="translate(490 340)">
+    <!-- Soft inverted water reflection beneath the ferry -->
+    <path fill="#1a31a8" fill-opacity="0.7" d="M-86 7H96Q102 7 98 15L84 24H-72Q-88 24 -90 15Q-91 7 -86 7Z" />
+    <rect x="-64" y="13" width="34" height="7" rx="3" fill="#2340d5" fill-opacity="0.55" />
+    <rect x="-22" y="13" width="30" height="7" rx="3" fill="#2340d5" fill-opacity="0.55" />
+    <rect x="16" y="13" width="30" height="7" rx="3" fill="#2340d5" fill-opacity="0.55" />
+    <rect x="54" y="13" width="26" height="7" rx="3" fill="#2340d5" fill-opacity="0.55" />
+    <rect x="-54" y="29" width="112" height="4" rx="2" fill="#1a31a8" fill-opacity="0.55" />
+    <!-- Soft flat cream-white wake foam ribbon trailing right -->
+    <path fill="#cad8fa" d="M-104 3C-64 6 44 6 116 3C134 2 146 -1 154 2C144 8 124 10 92 10H-82C-98 10 -108 7 -104 3Z" />
+    <path fill="#faf7f0" d="M-98 1C-56 4 46 4 108 1C122 0 134 -3 142 0C132 5 112 7 82 7H-78C-92 7 -102 4 -98 1Z" />
+    <rect x="118" y="-7" width="18" height="4" rx="2" fill="#faf7f0" />
+    <circle cx="144" cy="-6" r="2.5" fill="#faf7f0" />
+    <rect x="150" y="1" width="22" height="3.5" rx="1.75" fill="#cad8fa" />
+  </g>
+
+  <g id="ferry" transform="translate(490 304)">
+    <!-- Roof rail (echoes jeepney roof rack style, no agency logos) -->
+    <rect x="-46" y="-44" width="134" height="4" rx="2" fill="#14215b" />
+    <rect x="-40" y="-42" width="3.5" height="12" rx="1.75" fill="#14215b" />
+    <rect x="-4" y="-42" width="3.5" height="12" rx="1.75" fill="#14215b" />
+    <rect x="34" y="-42" width="3.5" height="12" rx="1.75" fill="#14215b" />
+    <rect x="78" y="-42" width="3.5" height="12" rx="1.75" fill="#14215b" />
+
+    <!-- Subtle gold cabin top vent / beacon -->
+    <path fill="#f1b132" d="M-28 -42Q-26 -50 -14 -50H14Q24 -50 26 -42Z" />
+    <rect x="-18" y="-48" width="34" height="3.5" rx="1.75" fill="#ffda80" />
+
+    <!-- Brand-blue rounded roof cap -->
+    <path fill="#2340d5" d="M-58 -24Q-54 -34 -40 -34H88Q98 -34 100 -24Z" />
+    <path fill="#1a31a8" d="M-58 -24H100V-20H-58Z" />
+
+    <!-- Main cream-white cabin body -->
+    <path fill="#faf7f0" d="M-98 16L-78 -18Q-74 -24 -64 -24H94Q102 -24 102 -16V18Q102 22 96 22H-92Q-100 22 -98 16Z" />
+    <!-- Soft lower cabin shading -->
+    <path fill="#ede7da" d="M-94 12H102V20Q102 22 96 22H-92Q-97 22 -94 12Z" />
+
+    <!-- Pilot windshield (facing left, diagonal glass sheen like jeepney) -->
+    <path fill="#2e478b" d="M-84 9L-71 -13Q-69 -16 -64 -16H-46Q-42 -16 -42 -12V6Q-42 10 -46 10H-80Q-86 10 -84 9Z" />
+    <path fill="#4463ab" d="M-74 10L-58 -16H-50L-66 10Z" />
+    <path fill="#14215b" d="M-71 -13Q-69 -16 -64 -16H-46Q-42 -16 -42 -12V-9H-73Z" />
+
+    <!-- Four clean passenger windows -->
+    <rect x="-32" y="-15" width="26" height="25" rx="5" fill="#2e478b" />
+    <rect x="0" y="-15" width="26" height="25" rx="5" fill="#2e478b" />
+    <rect x="32" y="-15" width="26" height="25" rx="5" fill="#2e478b" />
+    <rect x="64" y="-15" width="26" height="25" rx="5" fill="#2e478b" />
+    <!-- Top inner window shade -->
+    <rect x="-32" y="-15" width="26" height="6" rx="3" fill="#14215b" />
+    <rect x="0" y="-15" width="26" height="6" rx="3" fill="#14215b" />
+    <rect x="32" y="-15" width="26" height="6" rx="3" fill="#14215b" />
+    <rect x="64" y="-15" width="26" height="6" rx="3" fill="#14215b" />
+
+    <!-- Gold trim stripe along hull -->
+    <path fill="#f1b132" d="M-104 16H104Q107 16 106 21L104 24H-96Q-105 24 -106 19Q-106 16 -104 16Z" />
+    <rect x="-94" y="17.5" width="188" height="2.5" rx="1.25" fill="#ffda80" />
+
+    <!-- Brand-blue lower hull -->
+    <path fill="#2340d5" d="M-96 23H104L98 34Q96 37 88 37H-80Q-90 37 -94 30Z" />
+    <path fill="#1a31a8" d="M-90 32H100L98 35Q96 37 88 37H-80Q-88 37 -90 32Z" />
+  </g>
+
+  <g id="embankment">
+    <!-- Soft cream-deep ground skirt below y=408, feathering smoothly into cream on left, bleeding off right -->
+    <path fill="#f1ece0" d="M52 408H720V424H156C106 424 72 416 52 410Q48 408 52 408Z" />
+
+    <!-- Curved stone seawall vertical face sitting flush on ground line y=408 -->
+    <path fill="#dfd5c3" d="M74 328C74 358 102 384 180 392C260 398 420 398 720 398V408H172C102 408 74 384 74 352Z" />
+    <!-- Subtle ground contact shadow trim -->
+    <path fill="#d2c5b0" d="M74 346C74 376 104 402 172 405C260 408 420 408 720 408V410H170C102 409 74 386 74 354Z" />
+
+    <!-- Top horizontal stone walkway cap curving seamlessly from far bank off the right edge -->
+    <path fill="#f1ece0" d="M138 256C116 272 100 298 100 326C100 358 136 374 218 380C320 386 480 386 720 386V400C420 400 260 400 180 393C102 386 74 358 74 330C74 294 96 266 128 252Q135 250 138 256Z" />
+    <!-- Subtle top inner bevel highlight -->
+    <path fill="#faf7f0" fill-opacity="0.72" d="M134 258C114 274 98 300 98 326C98 358 136 376 218 382C320 388 480 388 720 388V391C480 391 320 391 216 385C132 379 94 360 94 326C94 298 110 272 130 256Z" />
+
+    <!-- Clean flat stone block joint lines (angled on top cap, vertical on front face) -->
+    <path fill="#d8cebc" d="M98 292L112 298L111 300.5L96.5 294.5Z" />
+    <path fill="#d8cebc" d="M84 322L100 326L100 328.5L84 324.5Z" />
+    <path fill="#d8cebc" d="M93 353L109 348L110.5 350.5L94.5 355.5Z" />
+    <path fill="#d8cebc" d="M132 378L142 367L144.5 369L134.5 380Z" />
+
+    <!-- Top cap stone joints -->
+    <path fill="#ddd3c1" d="M294 385L290 400H292.5L296.5 385Z" />
+    <path fill="#ddd3c1" d="M384 386L380 400H382.5L386.5 386Z" />
+    <path fill="#ddd3c1" d="M474 386L470 400H472.5L476.5 386Z" />
+    <path fill="#ddd3c1" d="M564 386L560 400H562.5L566.5 386Z" />
+    <path fill="#ddd3c1" d="M654 386L650 400H652.5L656.5 386Z" />
+
+    <!-- Vertical face stone joints -->
+    <rect x="290" y="400" width="2.5" height="9" fill="#c7b9a2" />
+    <rect x="380" y="400" width="2.5" height="9" fill="#c7b9a2" />
+    <rect x="470" y="400" width="2.5" height="9" fill="#c7b9a2" />
+    <rect x="560" y="400" width="2.5" height="9" fill="#c7b9a2" />
+    <rect x="650" y="400" width="2.5" height="9" fill="#c7b9a2" />
+
+    <!-- Soft left-edge low grass easing organically into the cream page at y=408 -->
+    <path fill="#94b64a" d="M42 408C34 398 41 388 52 394C49 379 65 375 72 390C80 382 92 387 89 399C96 394 103 399 98 408Z" />
+    <path fill="#72973f" d="M46 408C45 401 56 399 61 403C66 396 76 396 79 403C86 399 93 401 96 408Z" />
+  </g>
+
+  <g id="sign">
+    <!-- Two rounded wooden posts planted on ground line y=408, clearly visible under board -->
+    <rect x="166" y="326" width="14" height="82" rx="5" fill="#9a6438" />
+    <rect x="174" y="327" width="6" height="81" rx="3" fill="#7f4f2a" />
+    <rect x="248" y="326" width="14" height="82" rx="5" fill="#9a6438" />
+    <rect x="256" y="327" width="6" height="81" rx="3" fill="#7f4f2a" />
+
+    <!-- Rounded gold signboard -->
+    <rect x="140" y="336" width="150" height="45" rx="14" fill="#d89624" />
+    <rect x="140" y="333" width="150" height="44" rx="14" fill="#f1b132" />
+    <rect x="150" y="336" width="130" height="4" rx="2" fill="#ffda80" />
+
+    <!-- "Ilog Pasig" in exact Poppins Bold (700) vector paths -->
+    <path fill="#14215b" d="M165.65 347.2V363H161.8V347.2Z" />
+    <path fill="#14215b" d="M172.03 346.35V363H168.19V346.35Z" />
+    <path fill="#14215b" d="M173.81 356.72Q173.81 354.79 174.66 353.31Q175.52 351.84 177 351.05Q178.49 350.26 180.33 350.26Q182.18 350.26 183.66 351.05Q185.15 351.84 186 353.31Q186.86 354.79 186.86 356.72Q186.86 358.66 185.99 360.13Q185.13 361.61 183.63 362.39Q182.13 363.18 180.29 363.18Q178.44 363.18 176.97 362.39Q175.5 361.61 174.65 360.14Q173.81 358.68 173.81 356.72ZM182.94 356.72Q182.94 355.21 182.19 354.4Q181.44 353.6 180.33 353.6Q179.21 353.6 178.47 354.39Q177.72 355.19 177.72 356.72Q177.72 358.23 178.45 359.04Q179.19 359.85 180.29 359.85Q181.39 359.85 182.17 359.04Q182.94 358.23 182.94 356.72Z" />
+    <path fill="#14215b" d="M197.3 352.22V350.44H201.14V362.98Q201.14 364.71 200.46 366.12Q199.77 367.52 198.37 368.36Q196.96 369.19 194.87 369.19Q192.08 369.19 190.34 367.87Q188.61 366.56 188.36 364.31H192.17Q192.35 365.02 193.02 365.44Q193.7 365.86 194.69 365.86Q195.88 365.86 196.59 365.17Q197.3 364.49 197.3 362.98V361.2Q196.73 362.08 195.74 362.63Q194.75 363.18 193.43 363.18Q191.87 363.18 190.61 362.38Q189.35 361.58 188.62 360.11Q187.89 358.63 187.89 356.7Q187.89 354.76 188.62 353.3Q189.35 351.84 190.61 351.05Q191.87 350.26 193.43 350.26Q194.75 350.26 195.76 350.81Q196.76 351.35 197.3 352.22ZM194.55 353.62Q193.4 353.62 192.61 354.44Q191.81 355.26 191.81 356.7Q191.81 358.14 192.61 358.98Q193.4 359.83 194.55 359.83Q195.7 359.83 196.5 359Q197.3 358.16 197.3 356.72Q197.3 355.28 196.5 354.45Q195.7 353.62 194.55 353.62Z" />
+    <path fill="#14215b" d="M214.44 357.33H212.05V363H208.2V347.2H214.44Q216.33 347.2 217.63 347.86Q218.94 348.51 219.59 349.66Q220.24 350.81 220.24 352.29Q220.24 353.66 219.61 354.8Q218.98 355.94 217.68 356.63Q216.37 357.33 214.44 357.33ZM216.33 352.29Q216.33 351.35 215.79 350.83Q215.25 350.31 214.14 350.31H212.05V354.27H214.14Q215.25 354.27 215.79 353.75Q216.33 353.24 216.33 352.29Z" />
+    <path fill="#14215b" d="M226.76 350.26Q228.09 350.26 229.09 350.81Q230.09 351.35 230.63 352.22V350.44H234.48V363H230.63V361.22Q230.07 362.1 229.07 362.64Q228.07 363.18 226.74 363.18Q225.21 363.18 223.95 362.38Q222.69 361.58 221.96 360.11Q221.23 358.63 221.23 356.7Q221.23 354.76 221.96 353.3Q222.69 351.84 223.95 351.05Q225.21 350.26 226.76 350.26ZM227.89 353.62Q226.74 353.62 225.94 354.44Q225.14 355.26 225.14 356.7Q225.14 358.14 225.94 358.98Q226.74 359.83 227.89 359.83Q229.04 359.83 229.83 359Q230.63 358.16 230.63 356.72Q230.63 355.28 229.83 354.45Q229.04 353.62 227.89 353.62Z" />
+    <path fill="#14215b" d="M236.35 358.88H240.15Q240.22 359.54 240.76 359.94Q241.3 360.35 242.08 360.35Q242.8 360.35 243.2 360.06Q243.59 359.78 243.59 359.33Q243.59 358.79 243.03 358.53Q242.47 358.27 241.21 357.96Q239.86 357.64 238.96 357.3Q238.06 356.95 237.4 356.19Q236.75 355.44 236.75 354.16Q236.75 353.08 237.35 352.19Q237.94 351.3 239.1 350.78Q240.26 350.26 241.86 350.26Q244.22 350.26 245.58 351.44Q246.94 352.61 247.15 354.54H243.59Q243.5 353.89 243.02 353.5Q242.53 353.12 241.75 353.12Q241.07 353.12 240.71 353.38Q240.35 353.64 240.35 354.09Q240.35 354.63 240.93 354.9Q241.5 355.17 242.71 355.44Q244.11 355.8 244.99 356.15Q245.86 356.5 246.53 357.27Q247.19 358.05 247.21 359.36Q247.21 360.46 246.59 361.32Q245.98 362.19 244.82 362.69Q243.66 363.18 242.13 363.18Q240.49 363.18 239.2 362.62Q237.92 362.06 237.18 361.08Q236.44 360.1 236.35 358.88Z" />
+    <path fill="#14215b" d="M248.97 347.07Q248.97 346.17 249.61 345.57Q250.25 344.98 251.26 344.98Q252.25 344.98 252.89 345.57Q253.53 346.17 253.53 347.07Q253.53 347.95 252.89 348.54Q252.25 349.14 251.26 349.14Q250.25 349.14 249.61 348.54Q248.97 347.95 248.97 347.07ZM253.17 350.44V363H249.33V350.44Z" />
+    <path fill="#14215b" d="M264.35 352.22V350.44H268.2V362.98Q268.2 364.71 267.51 366.12Q266.83 367.52 265.42 368.36Q264.02 369.19 261.92 369.19Q259.13 369.19 257.4 367.87Q255.67 366.56 255.42 364.31H259.22Q259.4 365.02 260.08 365.44Q260.75 365.86 261.74 365.86Q262.94 365.86 263.65 365.17Q264.35 364.49 264.35 362.98V361.2Q263.79 362.08 262.8 362.63Q261.81 363.18 260.48 363.18Q258.93 363.18 257.67 362.38Q256.41 361.58 255.68 360.11Q254.95 358.63 254.95 356.7Q254.95 354.76 255.68 353.3Q256.41 351.84 257.67 351.05Q258.93 350.26 260.48 350.26Q261.81 350.26 262.81 350.81Q263.81 351.35 264.35 352.22ZM261.61 353.62Q260.46 353.62 259.66 354.44Q258.86 355.26 258.86 356.7Q258.86 358.14 259.66 358.98Q260.46 359.83 261.61 359.83Q262.76 359.83 263.56 359Q264.35 358.16 264.35 356.72Q264.35 355.28 263.56 354.45Q262.76 353.62 261.61 353.62Z" />
+
+    <!-- Two low grass tufts hugging the signpost base while letting the wooden posts read clearly -->
+    <path fill="#94b64a" d="M138 408C131 400 137 392 146 397C144 385 158 383 163 396C169 390 179 393 176 402C182 399 187 403 183 408Z" />
+    <path fill="#72973f" d="M142 408C142 402 151 401 155 404C159 399 167 399 170 404C175 401 180 403 183 408Z" />
+
+    <path fill="#94b64a" d="M238 408C232 401 238 394 246 398C245 388 258 385 263 397C269 391 278 394 275 402C281 399 286 403 282 408Z" />
+    <path fill="#72973f" d="M242 408C242 403 250 401 254 404C258 400 266 400 269 404C274 401 279 403 282 408Z" />
+  </g>
+
+  <g id="birds">
+    <g id="bird-1" transform="translate(524 134)">
+      <g id="bird-1-wing-l" transform="translate(0 0)">
+        <path fill="#14215b" d="M0 1C-4 -5 -11 -7 -16 -2C-11 -3 -5 -1 -1 3Z" />
+      </g>
+      <g id="bird-1-wing-r" transform="translate(0 0)">
+        <path fill="#14215b" d="M0 1C4 -5 11 -7 16 -2C11 -3 5 -1 1 3Z" />
+      </g>
+      <circle cx="0" cy="2" r="2" fill="#14215b" />
+    </g>
+    <g id="bird-2" transform="translate(562 148)">
+      <g id="bird-2-wing-l" transform="translate(0 0)">
+        <path fill="#2e478b" d="M0 1C-3 -4 -8 -5 -12 -1.5C-8 -2 -4 -0.5 -0.8 2.4Z" />
+      </g>
+      <g id="bird-2-wing-r" transform="translate(0 0)">
+        <path fill="#2e478b" d="M0 1C3 -4 8 -5 12 -1.5C8 -2 4 -0.5 0.8 2.4Z" />
+      </g>
+      <circle cx="0" cy="1.6" r="1.6" fill="#2e478b" />
+    </g>
+  </g>
+<g id="quay-bushes"><path fill="#94b64a" transform="translate(-275 0)" d="M42 408C34 398 41 388 52 394C49 379 65 375 72 390C80 382 92 387 89 399C96 394 103 399 98 408Z"/><path fill="#94b64a" transform="translate(-180 0)" d="M42 408C34 398 41 388 52 394C49 379 65 375 72 390C80 382 92 387 89 399C96 394 103 399 98 408Z"/><path fill="#94b64a" transform="translate(-95 0)" d="M42 408C34 398 41 388 52 394C49 379 65 375 72 390C80 382 92 387 89 399C96 394 103 399 98 408Z"/></g>
+</g>
+</svg>

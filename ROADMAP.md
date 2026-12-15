@@ -1,3 +1,8 @@
+# Landing page revamp (S7-UX-18)
+
+- [x] Show Pasig business registration steps, example previews, guest access and the animated town (D43, D44).
+- [ ] Confirm the Google round trip and test on a physical Android phone before demo sign-off.
+
 # My Business folder and greeting (follow-up to AB#97)
 
 - [x] Use a responsive folder, category emblem and edit link. Keep the category fallback for unnamed businesses.

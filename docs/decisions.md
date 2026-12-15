@@ -158,6 +158,14 @@ Owners without a logo can pick one of 12 preset logos, 4 per category, in the op
 
 The opened card tilts toward the mouse, or follows a finger drag on phones, and springs back flat on release. Reduced motion keeps it flat. The card's shine is white, not gold, so gold stays on the emblem and folder.
 
+### D43. Freeze moves to December 18-20 (December 15, 2026)
+
+The code freeze starts December 18 instead of December 15. December 15-17 is open for UI/UX polish, merged with green CI and one review as usual. From December 18 to 20 the Sprint 7 freeze rules apply: only fixes on the demo path, and the rehearsal on the live URL. The demo stays on December 21. Why: the team lead wants to land more UI/UX changes before the demo, and three freeze days still leave room for the rehearsal.
+
+### D44. Landing page direct SVG animations instead of Rive runtime (December 15, 2026)
+
+The redesigned landing page uses the authored Rive illustrations (`docs/design/landing/rive/` and `docs/design/landing/rive-river/`) as direct inline SVGs animated with GPU-composited CSS keyframes, React pointer tracking, and `motion/react` — with no `@rive-app/canvas-lite` runtime or `.riv` binaries shipped to the browser. Publishing both `.riv` files locally on the Student workspace still embeds Rive's ~6-second opaque black splash screen on every canvas (~17 canvases on the page). Keeping all motion in SVG + DOM (matching D33's zero-runtime approach for in-app Piko) eliminates the splash watermark, drops ~630 kB of WASM and `.riv` payload, preserves the hero river drift/ferry/birds, Piko's pointer-tracking eyes, idle glances/blinks/ear twitches, click expressions (`laugh`, `wink` with paw wave, `surprise`), wheel spin, and town ambient loops, pauses off-screen loops via `IntersectionObserver`, and freezes cleanly under `prefers-reduced-motion`.
+
 ## Doc drift to fix
 
 Backlog v1.1 moved US-002 (Preview) to Should Have and US-014 (Offices) to
