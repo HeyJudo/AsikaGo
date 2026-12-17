@@ -4,6 +4,7 @@
 - [x] Complete answers have browser-based Read aloud with Filipino voice selection and default-voice fallback. Playback and dictation follow D45.
 - [x] Verified both features in Chromium on the roadmap at 360 px with a guest session fixture and 1280 px with a Google session fixture. Checks used synthetic microphone input, fake HTTP and fake speech synthesis. They covered edited sends, late mic permission, cancellation during recording and transcription, playback failure and retry, and exclusion of cut-off answers. Frontend tests passed (234).
 - [x] Reproduced and fixed playback restarting when Enter followed Escape during the sheet’s close animation. Both session fixtures passed the regression check, preserved the draft after a daily-limit response, and showed the transcription placeholder while the upload was pending.
+- [x] PR #121 review fixes passed 239 frontend tests and the production build. A guest Ask chat fixture verified synthetic dictation, simulated late Filipino voice selection and cancellation on close.
 - [ ] Physical Android/iOS audio, live account and provider checks, and review. Parent US-016 (AB#110) remains open.
 
 # Landing page revamp (S7-UX-18)
