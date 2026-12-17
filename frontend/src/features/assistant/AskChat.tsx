@@ -1,12 +1,15 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router'
 import { Dialog } from 'radix-ui'
-import { ArrowUp, CloudOff, Clock, MessageCircleQuestion, RotateCw, Scissors, X } from 'lucide-react'
+import { ArrowUp, CloudOff, Clock, LoaderCircle, MessageCircleQuestion, Mic, RotateCw, Scissors, Square, Volume2, X } from 'lucide-react'
 import { useAuth } from '@/app/AuthProvider'
 import { Button } from '@/components/ui/button'
 import { GoogleButton } from '@/components/GoogleButton'
 import { Piko } from '@/components/piko/Piko'
 import { useLinkGoogle } from '@/features/auth/useLinkGoogle'
+import { formatClock } from '@/features/assessment/descriptionAudio'
+import { useDescriptionMic } from '@/features/assessment/useDescriptionMic'
+import { useReadAloud } from './useReadAloud'
 import { ApiError } from '@/lib/api'
 import { CONTENT_FADE } from '@/lib/motion'
 import { supabase } from '@/lib/supabase'
@@ -63,6 +66,22 @@ export function AskChat({ children, className, stepNumber = null, inlineTrigger 
   const follow = useRef(true)
   const counterId = useId()
   const busy = turns.at(-1)?.status === 'streaming'
+  const mic = useDescriptionMic(open ? user?.id ?? null : null)
+  const playback = useReadAloud()
+  const wasRecordingOrWriting = useRef(false)
+
+  useLayoutEffect(() => {
+    const input = inputRef.current
+    if (open && input && !mic.busy) {
+      input.style.height = 'auto'
+      input.style.height = `${Math.min(input.scrollHeight, 120)}px`
+      if (wasRecordingOrWriting.current) {
+        input.focus()
+        input.setSelectionRange(input.value.length, input.value.length)
+      }
+    }
+    wasRecordingOrWriting.current = mic.busy
+  }, [draft, open, mic.busy])
 
   useEffect(() => () => { request.current?.abort() }, [])
   useEffect(() => {
@@ -110,6 +129,8 @@ export function AskChat({ children, className, stepNumber = null, inlineTrigger 
 
   function changeOpen(value: boolean) {
     if (!value) {
+      mic.cancel()
+      playback.stop()
       request.current?.abort()
       request.current = null
     } else {
@@ -125,7 +146,9 @@ export function AskChat({ children, className, stepNumber = null, inlineTrigger 
   async function send(question: string, retryIndex?: number) {
     question = question.trim()
     // The form stays on screen while the sheet slides away, so Enter could still reach here.
-    if (!open || request.current || !question || question.length > 1000) return
+    if (!open || request.current || mic.busy || !question || question.length > 1000) return
+    mic.cancel()
+    playback.stop()
     const controller = new AbortController()
     request.current = controller
     const index = retryIndex ?? turns.length
@@ -210,6 +233,13 @@ export function AskChat({ children, className, stepNumber = null, inlineTrigger 
         <Dialog.Content aria-modal={desktop ? undefined : true}
           onOpenAutoFocus={(event) => { event.preventDefault(); inputRef.current?.focus() }}
           onInteractOutside={(event) => { if (desktop) event.preventDefault() }}
+          onEscapeKeyDown={event => {
+            if (mic.phase !== 'idle') {
+              event.preventDefault()
+              mic.cancel()
+              inputRef.current?.focus()
+            }
+          }}
           onKeyDownCapture={(event) => {
             // Radix loops Tab even for non-modal dialogs; let desktop Tab reach the page.
             if (desktop && event.key === 'Tab') event.stopPropagation()
@@ -245,7 +275,7 @@ export function AskChat({ children, className, stepNumber = null, inlineTrigger 
                 <p className="mt-3 text-xs font-semibold uppercase tracking-wide">Try asking</p>
                 {examples.map((example) => (
                   <Button key={example} variant="outline" className="h-auto min-h-11 justify-start rounded-xl bg-white px-4 py-3 text-left whitespace-normal"
-                    onClick={() => void send(example)}>{example}</Button>
+                    disabled={mic.busy} onClick={() => void send(example)}>{example}</Button>
                 ))}
               </div>
             )}
@@ -279,12 +309,27 @@ export function AskChat({ children, className, stepNumber = null, inlineTrigger 
                             The answer was cut short. Try asking a shorter question.
                           </p>
                         )}
+                        {turn.status === 'complete' && playback.supported && (
+                          <>
+                            <Button type="button" variant="ghost" className="min-h-11 text-brand" disabled={!open || mic.phase !== 'idle'}
+                              aria-pressed={playback.reading === index} onClick={() => playback.toggle(index, turn.answer)}>
+                              {playback.reading === index ? (
+                                <><Square />Stop reading
+                                  <span aria-hidden="true" className="flex items-center gap-0.5 motion-safe:animate-pulse [&>span]:w-1 [&>span]:rounded-full [&>span]:bg-gold">
+                                    <span className="h-2" /><span className="h-4" /><span className="h-3" />
+                                  </span>
+                                </>
+                              ) : <><Volume2 />Read aloud</>}
+                            </Button>
+                            {playback.failed === index && <p role="status" className="text-xs text-muted-foreground">Couldn’t read this answer aloud. Try again.</p>}
+                          </>
+                        )}
                         {error && (
                           <div className="rounded-2xl border bg-white p-4 text-navy">
                             <p className="flex items-start gap-2 font-bold"><ErrorIcon className="size-5 shrink-0" aria-hidden="true" />{error.title}</p>
                             <p className="mt-2">{error.message}</p>
                             {index === turns.length - 1 && error.action && (
-                              <Button variant="outline" className="mt-3 min-h-11 rounded-full border-navy px-4" onClick={() => {
+                              <Button variant="outline" disabled={mic.busy} className="mt-3 min-h-11 rounded-full border-navy px-4" onClick={() => {
                                 if (error.action === 'refresh') window.location.reload()
                                 else void send(turn.question, index)
                               }}>{error.action === 'refresh' ? 'Refresh the page' : 'Try again'}</Button>
@@ -300,27 +345,54 @@ export function AskChat({ children, className, stepNumber = null, inlineTrigger 
           </div>
           <form className="shrink-0 border-t bg-white p-4" onSubmit={(event) => { event.preventDefault(); void send(draft) }}>
             <div className="flex items-end gap-2">
-              <label className="sr-only" htmlFor={`${counterId}-question`}>Your question</label>
-              <textarea ref={inputRef} id={`${counterId}-question`} rows={1} maxLength={1000}
-                aria-describedby={counterId} readOnly={busy} aria-disabled={busy}
-                placeholder={busy ? 'Wait for the answer to finish…' : 'Type your question…'}
-                className="h-12 max-h-30 min-h-12 min-w-0 flex-1 resize-none rounded-2xl border-2 border-cream-deep bg-cream px-3 py-3 text-base text-navy outline-none focus:border-navy focus:bg-white focus:ring-3 focus:ring-gold/50 aria-disabled:opacity-60"
-                value={draft} onChange={(event) => {
-                  setDraft(event.target.value)
-                  event.target.style.height = 'auto'
-                  event.target.style.height = `${Math.min(event.target.scrollHeight, 120)}px`
-                }} onKeyDown={(event) => {
-                  if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
-                    event.preventDefault()
-                    void send(draft)
-                  }
-                }} />
-              <Button type="submit" aria-label="Send question" disabled={busy || !draft.trim()} className="size-12 shrink-0 rounded-full bg-navy text-white hover:bg-navy/90">
-                <ArrowUp className="size-5" aria-hidden="true" />
-              </Button>
+              {mic.phase === 'recording' ? (
+                <>
+                  <Button type="button" variant="outline" className="size-12 shrink-0 rounded-full" aria-label="Cancel recording" onClick={mic.cancel}><X /></Button>
+                  <div className="flex min-h-12 min-w-0 flex-1 flex-wrap items-center justify-center gap-x-2 rounded-3xl bg-navy px-2 text-sm font-semibold text-white">
+                    <span aria-hidden="true" className="size-2 rounded-full bg-red-400 motion-safe:animate-pulse" />
+                    Recording… <span className="text-xs tabular-nums">{formatClock(mic.seconds)} of 1:00</span>
+                  </div>
+                  <Button autoFocus type="button" className="size-12 shrink-0 rounded-full bg-red-700 text-white" aria-label="Stop recording" onClick={mic.stop}><Square /></Button>
+                </>
+              ) : (
+                <>
+                  <label className="sr-only" htmlFor={`${counterId}-question`}>Your question</label>
+                  <textarea ref={inputRef} id={`${counterId}-question`} rows={1} maxLength={1000}
+                    aria-describedby={`${counterId} ${counterId}-hint`} readOnly={busy || mic.busy} aria-disabled={busy || mic.busy}
+                    placeholder={mic.phase === 'writing' ? 'Writing down what you said…' : busy ? 'Wait for the answer to finish…' : 'Type your question…'}
+                    className="h-12 max-h-30 min-h-12 min-w-0 flex-1 resize-none rounded-2xl border-2 border-cream-deep bg-cream px-3 py-3 text-base text-navy outline-none focus:border-navy focus:bg-white focus:ring-3 focus:ring-gold/50 aria-disabled:opacity-60"
+                    value={draft} onChange={(event) => {
+                      mic.cancel()
+                      setDraft(event.target.value)
+                    }} onKeyDown={(event) => {
+                      if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+                        event.preventDefault()
+                        void send(draft)
+                      }
+                    }} />
+                  {mic.supported && (mic.phase === 'writing' ? (
+                    <Button autoFocus type="button" variant="outline" className="relative size-12 shrink-0 rounded-full" aria-label="Cancel transcription" onClick={mic.cancel}>
+                      <LoaderCircle aria-hidden="true" className="absolute size-8 text-brand motion-safe:animate-spin" /><X />
+                    </Button>
+                  ) : (
+                    <Button type="button" variant="outline" aria-label="Speak your question" className="size-12 shrink-0 rounded-full border-2 bg-white"
+                      disabled={busy || mic.phase === 'permission' || draft.length >= 1000}
+                      onClick={() => {
+                        playback.stop()
+                        void mic.start(draft, setDraft, 'Check the text, then send.')
+                      }}><Mic /></Button>
+                  ))}
+                  <Button type="submit" aria-label="Send question" disabled={busy || mic.busy || !draft.trim()} className="size-12 shrink-0 rounded-full bg-navy text-white hover:bg-navy/90">
+                    <ArrowUp className="size-5" aria-hidden="true" />
+                  </Button>
+                </>
+              )}
             </div>
             <div className="mt-2 flex justify-between gap-2 text-xs text-muted-foreground">
-              <p>Check with the office if you’re unsure.</p><p id={counterId}>{draft.length} / 1000</p>
+              <p id={`${counterId}-hint`} role="status">
+                {mic.phase === 'writing' ? 'Writing down what you said…'
+                  : mic.phase === 'permission' ? 'Waiting for mic permission…' : mic.notice || 'Check with the office if you’re unsure.'}
+              </p><p id={counterId} className="shrink-0">{draft.length} / 1000</p>
             </div>
           </form>
         </Dialog.Content>

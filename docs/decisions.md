@@ -172,6 +172,12 @@ The code freeze starts December 18 instead of December 15. December 15-17 is ope
 
 The redesigned landing page uses the authored Rive illustrations (`docs/design/landing/rive/` and `docs/design/landing/rive-river/`) as direct inline SVGs animated with GPU-composited CSS keyframes, React pointer tracking, and `motion/react` — with no `@rive-app/canvas-lite` runtime or `.riv` binaries shipped to the browser. Publishing both `.riv` files locally on the Student workspace still embeds Rive's ~6-second opaque black splash screen on every canvas (~17 canvases on the page). Keeping all motion in SVG + DOM (matching D33's zero-runtime approach for in-app Piko) eliminates the splash watermark, drops ~630 kB of WASM and `.riv` payload, preserves the hero river drift/ferry/birds, Piko's pointer-tracking eyes, idle glances/blinks/ear twitches, click expressions (`laugh`, `wink` with paw wave, `surprise`), wheel spin, and town ambient loops, pauses off-screen loops via `IntersectionObserver`, and freezes cleanly under `prefers-reduced-motion`.
 
+### D45. Dictating chat questions and reading answers aloud (AB#144)
+
+Guests and Google users share the same controls. Dictation appends to the editable draft. Typing or sending while microphone permission is pending cancels the attempt. During recording and transcription, Cancel or Escape restores the draft and its focus. Closing the sheet discards pending audio work.
+
+Read aloud plays one complete answer at a time. It speaks phone numbers and email addresses in full and shortens web links to their domain. Starting the mic, sending a question, retrying, or closing the sheet stops playback. Typing can continue during playback. A playback failure leaves the answer available to retry. Speech uses the browser's Filipino voice when available and its default otherwise.
+
 ## Doc drift to fix
 
 Backlog v1.1 moved US-002 (Preview) to Should Have and US-014 (Offices) to

@@ -146,3 +146,10 @@ export function answerParts(answer: string): AnswerPart[] {
   if (last < text.length) parts.push({ text: text.slice(last) })
   return parts
 }
+
+export function spokenAnswer(answer: string) {
+  return answerParts(answer).map(({ text, href }) => {
+    if (!href?.startsWith('https:')) return text
+    try { return new URL(href).hostname } catch { return text }
+  }).join('')
+}

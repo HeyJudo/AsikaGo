@@ -1,6 +1,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { chatError, chatHistory, readAssistantStream, type ChatTurn } from '../src/features/assistant/chat.ts'
+import { chatError, chatHistory, readAssistantStream, spokenAnswer, type ChatTurn } from '../src/features/assistant/chat.ts'
+
+test('read aloud keeps contact details, speaks web domains, and tolerates a malformed link', () => {
+  assert.equal(spokenAnswer('**Call** (02) 8643-1111, email help@pasig.gov.ph or visit https://pasig.gov.ph/business/steps.'),
+    'Call (02) 8643-1111, email help@pasig.gov.ph or visit pasig.gov.ph.')
+  assert.equal(spokenAnswer('Try https://[oops'), 'Try https://[oops')
+})
 
 const delta = (text: string) => `event: delta\ndata: ${JSON.stringify({ text })}\n\n`
 const done = (incomplete = false) => `event: done\ndata: ${JSON.stringify({ incomplete })}\n\n`
