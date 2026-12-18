@@ -75,6 +75,38 @@ export function NoProfileState() {
 
 type RoadmapStep = RoadmapResponse['steps'][number]
 
+function parseCount(value: unknown): number | null {
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? value : null
+  }
+  if (typeof value === 'string') {
+    const trimmed = value.trim()
+    if (trimmed === '') return null
+    const parsed = Number(trimmed)
+    return Number.isFinite(parsed) ? parsed : null
+  }
+  return null
+}
+
+function formatNextStepItemsLeft(
+  roadmap: Pick<RoadmapResponse, 'nextStepNumber' | 'steps'>,
+): string | null {
+  const nextNum = parseCount(roadmap.nextStepNumber)
+  if (nextNum === null || !Array.isArray(roadmap.steps)) return null
+
+  const nextStep = roadmap.steps.find((step) => parseCount(step.number) === nextNum)
+  if (!nextStep) return null
+
+  const requirementCount = parseCount(nextStep.requirementCount)
+  const preparedCount = parseCount(nextStep.preparedCount)
+  if (requirementCount === null || preparedCount === null) return null
+  if (requirementCount <= 0 || preparedCount < 0) return null
+
+  const remaining = Math.max(0, requirementCount - preparedCount)
+  if (remaining === 0) return 'No items left for this step'
+  return remaining === 1 ? '1 item left for this step' : `${remaining} items left for this step`
+}
+
 function RoadmapStepItem({
   step,
   num,
@@ -211,6 +243,8 @@ export function RoadmapPage() {
     })
   }
 
+  const nextStepItemsLabel = formatNextStepItemsLeft(roadmap)
+
   return (
     <AskChat className="bg-cream min-h-[calc(100svh-4rem)] px-6 py-8 md:px-8 md:py-12">
       <div className="mx-auto flex max-w-3xl flex-col gap-6">
@@ -261,7 +295,7 @@ export function RoadmapPage() {
         </section>
 
         {/* Main action row */}
-        <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-6">
+        <div className="flex flex-col items-start gap-2">
           {roadmap.nextStepNumber != null ? (
             <RoadmapNextStepAction
               steps={roadmap.steps}
@@ -283,19 +317,18 @@ export function RoadmapPage() {
               </div>
             </div>
           )}
-          <Link
-            to="/roadmap/documents"
-            className="text-brand inline-flex min-h-11 items-center gap-2 font-semibold hover:underline"
-          >
-            <ClipboardList className="size-4.5 shrink-0" aria-hidden="true" />
-            <span>
-              See all documents to bring{' '}
-              <span className="text-muted-foreground text-sm font-medium">
-                ({roadmap.steps.reduce((n, s) => n + Number(s.preparedCount), 0)} of{' '}
-                {roadmap.steps.reduce((n, s) => n + Number(s.requirementCount), 0)} ready)
-              </span>
-            </span>
-          </Link>
+          <div className="flex flex-col items-start">
+            {nextStepItemsLabel && (
+              <p className="text-muted-foreground text-sm">{nextStepItemsLabel}</p>
+            )}
+            <Link
+              to="/roadmap/documents"
+              className="text-brand inline-flex min-h-11 items-center gap-2 font-semibold hover:underline"
+            >
+              <ClipboardList className="size-4.5 shrink-0" aria-hidden="true" />
+              <span>View all documents</span>
+            </Link>
+          </div>
         </div>
 
         {/* Route illustration below the next action, so the Next button is in the first phone screen (S7-UX-14). */}

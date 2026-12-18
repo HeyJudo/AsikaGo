@@ -414,21 +414,156 @@ test('loading and error use the shared page states', () => {
   assert.match(renderPage(new Error('offline')), /Something went wrong\./)
 })
 
-test('the roadmap links to All documents with the summed ready count', async () => {
-  const Roadmap = (await server.ssrLoadModule('/src/features/roadmap/RoadmapPage.tsx')).RoadmapPage
+async function loadRoadmapModule() {
+  return server.ssrLoadModule('/src/features/roadmap/RoadmapPage.tsx') as Promise<
+    typeof import('../src/features/roadmap/RoadmapPage.tsx')
+  >
+}
+
+async function renderRoadmap(overrides: Record<string, unknown> = {}) {
+  const { RoadmapPage } = await loadRoadmapModule()
   const client = new QueryClient()
   client.setQueryData(['roadmap'], {
-    roadmapId: 'r-1', createdAt: '2026-10-28T00:00:00Z', businessType: 'Sole Proprietorship',
-    categoryName: 'Retail', cityName: 'Pasig', registrationStatus: 'Planning',
-    completedSteps: 0, progressPercent: 0, nextStepNumber: 1,
-    steps: [[1, 2], ['0', '1'], [2, '3']].map(([preparedCount, requirementCount], i) => ({
-      number: i + 1, stepId: `step-${i + 1}`, name: `Step name ${i + 1}`, agency: 'Agency', conditionNote: null,
-      requirementCount, preparedCount, status: 'NotStarted',
-    })),
+    roadmapId: 'r-1',
+    createdAt: '2026-10-28T00:00:00Z',
+    businessType: 'Sole Proprietorship',
+    categoryName: 'Retail',
+    cityName: 'Pasig',
+    registrationStatus: 'Planning',
+    completedSteps: 1,
+    progressPercent: 33,
+    nextStepNumber: 2,
+    steps: [
+      { number: 1, stepId: 'step-1', name: 'DTI Business Name', agency: 'DTI', conditionNote: null, requirementCount: 2, preparedCount: 1, status: 'Completed' },
+      { number: 2, stepId: 'step-2', name: 'Barangay Clearance', agency: 'Barangay', conditionNote: null, requirementCount: 3, preparedCount: 1, status: 'InProgress' },
+      { number: 3, stepId: 'step-3', name: 'Mayor Permit', agency: 'Pasig City', conditionNote: null, requirementCount: 4, preparedCount: 0, status: 'NotStarted' },
+    ],
+    ...overrides,
   })
-  const html = renderToStaticMarkup(createElement(QueryClientProvider, { client },
-    createElement(Auth, null, createElement(MemoryRouter, null, createElement(Roadmap)))))
-  assert.match(html, /href="\/roadmap\/documents"[^>]*>[\s\S]*See all documents to bring[\s\S]*\(3 of 6 ready\)/)
+  return renderToStaticMarkup(createElement(QueryClientProvider, { client },
+    createElement(Auth, null, createElement(MemoryRouter, null, createElement(RoadmapPage)))))
+}
+
+test('the roadmap shows remaining items for only the next step below the button, followed by a separate View all documents link', async () => {
+  const html = await renderRoadmap()
+
+  // Derived only from Step 2 (3 - 1 = 2), not summed across all 3 steps (2 of 9)
+  assert.match(
+    html,
+    /href="\/roadmap\/steps\/2"[\s\S]*?<p[^>]*>2 items left for this step<\/p><a[^>]*href="\/roadmap\/documents"[^>]*>[\s\S]*?View all documents[\s\S]*?<\/a>/,
+  )
+  // Only the action row needs to stay stacked across breakpoints.
+  const row = html.slice(html.indexOf('role="progressbar"')).split('</section>')[1]
+  const classes = row.match(/^<div class="([^"]+)"/)?.[1] ?? ''
+  assert.match(classes, /\bflex-col\b/)
+  assert.doesNotMatch(classes, /\bflex-row\b/)
+  // Old summed copy and approval-implying wording are gone
+  assert.doesNotMatch(html, /See all documents to bring/)
+  assert.doesNotMatch(html, /2 of 9 ready/)
+  assert.doesNotMatch(html, /approved/i)
+})
+
+test('roadmap step item count handles numeric strings, singular, and zero remaining', async () => {
+  const singularHtml = await renderRoadmap({
+    nextStepNumber: '2',
+    steps: [
+      { number: '1', stepId: 'step-1', name: 'Step 1', agency: 'Agency', conditionNote: null, requirementCount: '5', preparedCount: '0', status: 'Completed' },
+      { number: '2', stepId: 'step-2', name: 'Step 2', agency: 'Agency', conditionNote: null, requirementCount: '3', preparedCount: '2', status: 'InProgress' },
+    ],
+  })
+  assert.match(singularHtml, /<p[^>]*>1 item left for this step<\/p>/)
+  assert.match(singularHtml, /href="\/roadmap\/documents"[^>]*>[\s\S]*?View all documents/)
+
+  const pluralStringsHtml = await renderRoadmap({
+    nextStepNumber: '2',
+    steps: [
+      { number: '2', stepId: 'step-2', name: 'Step 2', agency: 'Agency', conditionNote: null, requirementCount: '4', preparedCount: '2', status: 'InProgress' },
+    ],
+  })
+  assert.match(pluralStringsHtml, /<p[^>]*>2 items left for this step<\/p>/)
+
+  const zeroLeftHtml = await renderRoadmap({
+    nextStepNumber: 1,
+    steps: [
+      { number: 1, stepId: 'step-1', name: 'Step 1', agency: 'Agency', conditionNote: null, requirementCount: '2', preparedCount: '2', status: 'InProgress' },
+    ],
+  })
+  assert.match(zeroLeftHtml, /<p[^>]*>No items left for this step<\/p>/)
+  assert.match(zeroLeftHtml, /href="\/roadmap\/documents"[^>]*>[\s\S]*?View all documents/)
+
+  // Regression: preparedCount exceeding requirementCount clamps to zero, never negative
+  const overPreparedHtml = await renderRoadmap({
+    nextStepNumber: 1,
+    steps: [
+      { number: 1, stepId: 'step-1', name: 'Step 1', agency: 'Agency', conditionNote: null, requirementCount: 2, preparedCount: 3, status: 'InProgress' },
+    ],
+  })
+  assert.match(overPreparedHtml, /<p[^>]*>No items left for this step<\/p>/)
+})
+
+test('roadmap omits step item count and keeps View all documents link when step has no requirements, no next step, or missing data', async () => {
+  const noRequirementsHtml = await renderRoadmap({
+    nextStepNumber: 1,
+    steps: [
+      { number: 1, stepId: 'step-1', name: 'Step 1', agency: 'Agency', conditionNote: null, requirementCount: 0, preparedCount: 0, status: 'NotStarted' },
+    ],
+  })
+  assert.doesNotMatch(noRequirementsHtml, /items? left for this step/i)
+  assert.match(noRequirementsHtml, /href="\/roadmap\/documents"[^>]*>[\s\S]*?View all documents/)
+
+  const allDoneHtml = await renderRoadmap({
+    completedSteps: 1,
+    progressPercent: 100,
+    nextStepNumber: null,
+    steps: [
+      { number: 1, stepId: 'step-1', name: 'Step 1', agency: 'Agency', conditionNote: null, requirementCount: 2, preparedCount: 1, status: 'Completed' },
+    ],
+  })
+  assert.doesNotMatch(allDoneHtml, /items? left for this step/i)
+  assert.match(allDoneHtml, /href="\/roadmap\/documents"[^>]*>[\s\S]*?View all documents/)
+
+  const unmatchedNextHtml = await renderRoadmap({
+    nextStepNumber: 9,
+    steps: [
+      { number: 1, stepId: 'step-1', name: 'Step 1', agency: 'Agency', conditionNote: null, requirementCount: 2, preparedCount: 0, status: 'NotStarted' },
+    ],
+  })
+  assert.doesNotMatch(unmatchedNextHtml, /items? left for this step/i)
+  assert.match(unmatchedNextHtml, /href="\/roadmap\/documents"[^>]*>[\s\S]*?View all documents/)
+
+  const missingCountsHtml = await renderRoadmap({
+    nextStepNumber: 1,
+    steps: [
+      { number: 1, stepId: 'step-1', name: 'Step 1', agency: 'Agency', conditionNote: null, requirementCount: '', preparedCount: undefined, status: 'NotStarted' },
+    ],
+  })
+  assert.doesNotMatch(missingCountsHtml, /items? left for this step/i)
+  assert.match(missingCountsHtml, /href="\/roadmap\/documents"[^>]*>[\s\S]*?View all documents/)
+
+  const blankNextHtml = await renderRoadmap({
+    nextStepNumber: '   ',
+    steps: [],
+  })
+  assert.doesNotMatch(blankNextHtml, /items? left for this step/i)
+  assert.match(blankNextHtml, /href="\/roadmap\/documents"[^>]*>[\s\S]*?View all documents/)
+
+  const nonNumericRequirementHtml = await renderRoadmap({
+    nextStepNumber: 1,
+    steps: [
+      { number: 1, stepId: 'step-1', name: 'Step 1', agency: 'Agency', conditionNote: null, requirementCount: 'abc', preparedCount: 0, status: 'NotStarted' },
+    ],
+  })
+  assert.doesNotMatch(nonNumericRequirementHtml, /items? left for this step/i)
+  assert.match(nonNumericRequirementHtml, /href="\/roadmap\/documents"[^>]*>[\s\S]*?View all documents/)
+
+  const negativePreparedHtml = await renderRoadmap({
+    nextStepNumber: 1,
+    steps: [
+      { number: 1, stepId: 'step-1', name: 'Step 1', agency: 'Agency', conditionNote: null, requirementCount: 2, preparedCount: -1, status: 'NotStarted' },
+    ],
+  })
+  assert.doesNotMatch(negativePreparedHtml, /items? left for this step/i)
+  assert.match(negativePreparedHtml, /href="\/roadmap\/documents"[^>]*>[\s\S]*?View all documents/)
 })
 
 test('quick ticks refetch only after the last save, so the box does not flicker back', async () => {
