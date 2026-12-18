@@ -21,6 +21,12 @@
 - [x] Show Pasig business registration steps, example previews, guest access and the animated town (D43, D44).
 - [ ] Confirm the Google round trip and test on a physical Android phone before demo sign-off.
 
+# Roadmap step document summary (follow-up to AB#153)
+
+- [x] Replace the summed roadmap document count with a plain remaining count for the matching `nextStepNumber` (`N items left for this step`, singular `1 item left for this step`, `No items left for this step` when requirements are all prepared, omitted when there are no requirements, no next step, or missing/invalid counts) stacked below the next-step button on all widths, followed by a separate `View all documents` link to `/roadmap/documents`.
+- [x] Keep the All documents screen and totals unchanged, and expand `frontend/tests/documents.test.ts` with regression coverage for numeric strings, singular/plural/zero, clamping, zero requirements, completion, and missing data.
+- [x] Checked the combined roadmap at 360 and 1280 px in Chromium with sample data. Parent story remains open.
+
 # AB#143: mic on the assessment description step (US-017-FE-01)
 
 - [x] Record up to 60 seconds, submit one authenticated WebM or MP4 file, and append the editable transcript to the existing draft. Skip cancels. Typing or submitting during the permission prompt discards a late grant (D42).
