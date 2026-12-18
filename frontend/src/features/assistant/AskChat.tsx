@@ -10,7 +10,7 @@ import { useLinkGoogle } from '@/features/auth/useLinkGoogle'
 import { formatClock } from '@/features/assessment/descriptionAudio'
 import { useDescriptionMic } from '@/features/assessment/useDescriptionMic'
 import { useReadAloud } from './useReadAloud'
-import { TalkView } from './TalkMode'
+import { TalkAnnouncement, TalkView } from './TalkMode'
 import { useTalkMode } from './useTalkMode'
 import { ApiError } from '@/lib/api'
 import { CONTENT_FADE } from '@/lib/motion'
@@ -285,7 +285,7 @@ export function AskChat({ children, className, stepNumber = null, inlineTrigger 
               variant="outline" className={cn('min-h-11 shrink-0 rounded-full px-3', talking && 'bg-navy text-white')}
               onClick={() => {
                 if (talking) talk.stop()
-                else { playback.stop(); mic.cancel(); setTalkAt(turns.length); talk.start() }
+                else { playback.stop(); mic.cancel(); setTalkAt(turns.length); setAnnouncement(''); talk.start() }
               }}>
               <AudioLines aria-hidden="true" />Talk
               <span aria-hidden="true" className={cn('flex h-4 w-6 rounded-full bg-navy/20 p-0.5', talking && 'justify-end bg-gold')}>
@@ -295,7 +295,9 @@ export function AskChat({ children, className, stepNumber = null, inlineTrigger 
             <Dialog.Close asChild><Button variant="ghost" aria-label="Close chat" className="size-11 shrink-0 rounded-full"><X aria-hidden="true" /></Button></Dialog.Close>
           </div>
           {user?.is_anonymous && <ChatGuestSave />}
-          <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}</p>
+          <p className="sr-only" role="status" aria-live="polite" aria-atomic={!talking}>
+            {talking && talk.state ? <TalkAnnouncement state={talk.state} /> : announcement}
+          </p>
           {talking && talk.state ? <TalkView state={talk.state} confirm={talk.confirm} stop={talk.stop} /> : <>
           <div ref={listRef} role="region" aria-label="Conversation" tabIndex={0}
             className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-cream p-4 outline-navy focus-visible:outline-2 focus-visible:-outline-offset-2"

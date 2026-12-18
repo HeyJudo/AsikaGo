@@ -20,6 +20,13 @@ export type TalkState = {
   ended: string
 }
 
+// ponytail: Steady noise above this threshold still counts as speech. Tune in AB#147 live QA.
+const audioThreshold = 0.025
+
+function isDailyLimit(body: string) {
+  try { return JSON.parse(body)?.type === 'voice-daily-limit' } catch { return false }
+}
+
 const lost = 'Talk couldn’t connect. You can type your question instead.'
 const cap = 'Talk mode ended at 3 minutes.'
 
@@ -40,6 +47,7 @@ export function createTalkSession(api: TalkServices, changed: (state: TalkState)
   let lastSpeech = 0
   let lastOutput = -Infinity
   let sampling = false
+  let previousInput = false
 
   function update(patch: Partial<TalkState>) {
     state = { ...state, ...patch }
@@ -91,12 +99,14 @@ export function createTalkSession(api: TalkServices, changed: (state: TalkState)
       let input = false
       let output = false
       stats.forEach(stat => {
-        if (stat.kind !== 'audio' || !(stat.audioLevel > 0.025)) return
+        if (stat.kind !== 'audio' || !(stat.audioLevel > audioThreshold)) return
         if (stat.type === 'media-source') input = true
         if (stat.type === 'inbound-rtp') output = true
       })
-      if (input || output) activity(!input)
-    } catch { /* Transcript events also track speech when audio stats are unavailable. */ }
+      const speaking = input && previousInput
+      previousInput = input
+      if (speaking || output) activity(!speaking)
+    } catch { previousInput = false }
     finally { sampling = false }
   }
 
@@ -270,7 +280,7 @@ export function createTalkSession(api: TalkServices, changed: (state: TalkState)
       if (status === 403 || status === 404) api.refreshEligibility()
       const denied = error instanceof Error && ['NotAllowedError', 'SecurityError'].includes(error.name)
       const dailyLimit = status === 429 && error && typeof error === 'object' && 'body' in error &&
-        typeof error.body === 'string' && error.body.includes('3 talk sessions each day')
+        typeof error.body === 'string' && isDailyLimit(error.body)
       const message = denied ? 'Your mic is blocked. You can type your question instead.'
         : dailyLimit ? 'You’ve used your 3 Talk starts today. You can still type your question.'
         : status === 429 ? 'Talk has reached its limit. You can type your question instead.'

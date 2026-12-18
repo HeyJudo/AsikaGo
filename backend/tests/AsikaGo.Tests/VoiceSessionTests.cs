@@ -218,9 +218,13 @@ public class VoiceSessionTests
         factory.OpenAI.Respond = Session;
         var (user, _) = await Seed(factory);
         using var client = Client(factory, user);
-        for (var i = 0; i < 4; i++)
-            Assert.Equal(i < 3 ? HttpStatusCode.OK : HttpStatusCode.TooManyRequests,
+        for (var i = 0; i < 3; i++)
+            Assert.Equal(HttpStatusCode.OK,
                 (await client.PostAsJsonAsync("/api/assistant/voice-session", new { sdp = Offer })).StatusCode);
+        using var fourth = await client.PostAsJsonAsync("/api/assistant/voice-session", new { sdp = Offer });
+        Assert.Equal(HttpStatusCode.TooManyRequests, fourth.StatusCode);
+        var problem = await fourth.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("voice-daily-limit", problem.GetProperty("type").GetString());
         Assert.Equal(3, factory.OpenAI.Requests.Count);
     }
 

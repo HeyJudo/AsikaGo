@@ -18,13 +18,14 @@ function fixture(t: TestContext, options: Partial<Parameters<typeof createTalkSe
     send: (data: string) => sent.push(JSON.parse(data)) }
   const peerClosed = t.mock.fn()
   const remote = t.mock.fn()
+  const stats = new Map<string, { kind: string; type: string; audioLevel: number }>()
   class Peer {
     iceGatheringState = 'complete'
     localDescription = { sdp: 'offer' }
     close = peerClosed
     addTrack() {}
     createDataChannel() { return channel }
-    async getStats() { return new Map() }
+    async getStats() { return stats }
     async createOffer() { return this.localDescription }
     async setLocalDescription() {}
     setRemoteDescription = remote
@@ -52,7 +53,7 @@ function fixture(t: TestContext, options: Partial<Parameters<typeof createTalkSe
     } } })
     await Promise.resolve()
   }
-  return { talk, state: () => state, call, event, doc, sent, channel, req, prepare, refreshEligibility, permission, stream,
+  return { stats, talk, state: () => state, call, event, doc, sent, channel, req, prepare, refreshEligibility, permission, stream,
     connect, track, peerClosed, remote, live: async () => { await talk.start(); channel.onopen() } }
 }
 
@@ -266,3 +267,31 @@ test('a checklist acknowledgement during silence keeps the original warning and 
   assert.match(f.state().ended, /15 seconds/)
   assert.deepEqual(f.state().checked, ['Lease'])
 })
+
+for (const sustained of [false, true]) {
+  test(`only consecutive loud mic samples reset silence (sustained: ${sustained})`, async t => {
+    const f = fixture(t)
+    await f.live()
+    for (let ms = 250; ms <= 15_000; ms += 250) {
+      const loud = ms === 9000 || (sustained && ms === 9250)
+      f.stats.set('mic', { kind: 'audio', type: 'media-source', audioLevel: loud ? 0.1 : 0 })
+      t.mock.timers.tick(250)
+      await Promise.resolve()
+      if (ms === 10_000) assert.equal(f.state().phase, sustained ? 'listening' : 'quiet')
+    }
+    assert.equal(f.state().phase, sustained ? 'listening' : 'ended')
+  })
+}
+
+const genericLimit = 'Talk has reached its limit. You can type your question instead.'
+for (const [body, expected] of [
+  ['{"type":"voice-daily-limit"}', 'You’ve used your 3 Talk starts today. You can still type your question.'],
+  ['{"type":"other","detail":"3 talk sessions each day"}', genericLimit],
+  ['Too many requests', genericLimit],
+]) {
+  test(`HTTP 429 selects the message by problem type for ${body}`, async t => {
+    const f = fixture(t, { connect: async () => { throw Object.assign(Error(), { status: 429, body }) } })
+    await f.talk.start()
+    assert.equal(f.state().notice, expected)
+  })
+}
