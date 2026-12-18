@@ -186,6 +186,10 @@ During conversation, ten seconds of silence shows a warning and fifteen ends the
 
 A document check requires an on-screen choice naming the current roadmap document. An already-prepared document needs no write. An approved write can finish after audio ends. If its response is lost, read the checklist again and show the verified state. Only acknowledged new checks count toward the session total. The Sprint 7 demo keeps the existing mic and read-aloud fallback.
 
+### D47. Talk mode merges during the freeze (December 18, 2026)
+
+AB#146 merges on December 18, during the D43 freeze and after the December 12 hard stop in the Sprint 7 final plan. The team lead approved the exception. Merging does not turn on `OpenAI:VoiceEnabled`, which stays off until the AB#147 live QA passes.
+
 ## Doc drift to fix
 
 Backlog v1.1 moved US-002 (Preview) to Should Have and US-014 (Offices) to
