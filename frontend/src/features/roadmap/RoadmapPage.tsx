@@ -8,6 +8,7 @@ import { StatusIcon } from '@/components/StatusIcon'
 import { GuestBanner } from '@/features/auth/GuestBanner'
 import { Centered, FullPageError, FullPageLoader } from '@/components/PageStates'
 import { type RoadmapResponse, useRoadmap } from '@/lib/queries'
+import { RoadmapNextStepAction } from '@/features/roadmap/RoadmapNextStepAction'
 import { RoadmapVisualizer } from '@/features/roadmap/RoadmapVisualizer'
 import { StartedChecklist } from '@/features/roadmap/StartedChecklist'
 import {
@@ -262,15 +263,10 @@ export function RoadmapPage() {
         {/* Main action row */}
         <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-6">
           {roadmap.nextStepNumber != null ? (
-            <Button
-              asChild
-              className="bg-brand hover:bg-brand-dark h-11 w-full rounded-full px-6 font-semibold text-white sm:w-auto"
-            >
-              <Link to={`/roadmap/steps/${roadmap.nextStepNumber}`}>
-                Next: Step {roadmap.nextStepNumber}
-                <StatusIcon kind="next" className="size-4" />
-              </Link>
-            </Button>
+            <RoadmapNextStepAction
+              steps={roadmap.steps}
+              nextStepNumber={roadmap.nextStepNumber}
+            />
           ) : (
             <div
               role="status"

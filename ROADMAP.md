@@ -152,3 +152,9 @@ The working system diagram is `graphify-out/krystelle-backend.mmd`, ignored by G
 - [x] Online steps (#27): "Mark it as done when you have your certificate or confirmation." Unit test for `isOnlineOnly`.
 - [x] Checked in a browser at 360 and 1280 px.
 - [ ] Review.
+
+## AB#168 follow-up: action-led roadmap next-step button
+
+- [x] Show a small visible `Step {number}` label above the primary `/roadmap/steps/{number}` action button (`Register your business name` for DTI) using stable `stepId` action labels across all 12 Pasig steps (including SEC, conditional steps, and both BIR variants).
+- [x] Handle string step numbers, unknown steps, 360 px wrapping for long labels, and accessible label association (`aria-describedby`), verified with dedicated frontend tests and production build.
+- [x] Checked the combined roadmap at 360 and 1280 px in Chromium with sample data. Parent story remains open.
