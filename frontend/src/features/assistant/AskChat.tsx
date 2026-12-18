@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router'
 import { Dialog } from 'radix-ui'
 import { ArrowUp, AudioLines, CloudOff, Clock, LoaderCircle, MessageCircleQuestion, Mic, RotateCw, Scissors, Square, Volume2, X } from 'lucide-react'
@@ -72,8 +72,17 @@ export function AskChat({ children, className, stepNumber = null, inlineTrigger 
   const playback = useReadAloud()
   const talk = useTalkMode(open, stepNumber)
   const talking = !!talk.state && talk.state.phase !== 'ended'
+  // The "Talk ended" card sits after the last turn that existed when Talk started, so later turns land below it.
+  const [talkAt, setTalkAt] = useState(0)
   const wasTalking = useRef(false)
   const wasRecordingOrWriting = useRef(false)
+  const endedCard = talk.state?.ended ? (
+    <li key="talk-ended"><div role="status" className="space-y-1 rounded-xl border bg-white p-3 text-sm text-navy">
+      <p className="font-semibold">{talk.state.ended}</p>
+      <p>You checked off {talk.state.checked.length} {talk.state.checked.length === 1 ? 'document' : 'documents'}.</p>
+      {talk.state.saving ? <p>Saving your document…</p> : talk.state.notice && <p>{talk.state.notice}</p>}
+    </div></li>
+  ) : null
 
   useLayoutEffect(() => {
     const input = inputRef.current
@@ -155,6 +164,8 @@ export function AskChat({ children, className, stepNumber = null, inlineTrigger 
     // The form stays on screen while the sheet slides away, so Enter could still reach here.
     if (!open || talking || request.current || mic.busy || !question || question.length > 1000) return
     talk.clearNotice()
+    // A retry replaces its turn in place, so the card moves above it to stay in time order.
+    if (retryIndex !== undefined) setTalkAt((at) => Math.min(at, retryIndex))
     mic.cancel()
     playback.stop()
     const controller = new AbortController()
@@ -274,7 +285,7 @@ export function AskChat({ children, className, stepNumber = null, inlineTrigger 
               variant="outline" className={cn('min-h-11 shrink-0 rounded-full px-3', talking && 'bg-navy text-white')}
               onClick={() => {
                 if (talking) talk.stop()
-                else { playback.stop(); mic.cancel(); talk.start() }
+                else { playback.stop(); mic.cancel(); setTalkAt(turns.length); talk.start() }
               }}>
               <AudioLines aria-hidden="true" />Talk
               <span aria-hidden="true" className={cn('flex h-4 w-6 rounded-full bg-navy/20 p-0.5', talking && 'justify-end bg-gold')}>
@@ -308,7 +319,9 @@ export function AskChat({ children, className, stepNumber = null, inlineTrigger 
                 const error = turn.error
                 const ErrorIcon = error?.action === 'refresh' ? RotateCw : error?.action === 'retry' ? CloudOff : Clock
                 return (
-                  <li key={index} className="flex min-w-0 flex-col gap-3 text-sm">
+                  <Fragment key={index}>
+                  {index === talkAt && endedCard}
+                  <li className="flex min-w-0 flex-col gap-3 text-sm">
                     <p className="max-w-[85%] self-end rounded-2xl rounded-br-md bg-navy px-4 py-3 whitespace-pre-wrap break-words text-white">
                       <span className="sr-only">You: </span>{turn.question}
                     </p>
@@ -363,14 +376,11 @@ export function AskChat({ children, className, stepNumber = null, inlineTrigger 
                       </div>
                     </div>
                   </li>
+                  </Fragment>
                 )
               })}
+              {talkAt >= turns.length && endedCard}
             </ol>
-            {talk.state?.ended && <div role="status" className="mt-4 space-y-1 rounded-xl border bg-white p-3 text-sm text-navy">
-              <p className="font-semibold">{talk.state.ended}</p>
-              <p>You checked off {talk.state.checked.length} {talk.state.checked.length === 1 ? 'document' : 'documents'}.</p>
-              {talk.state.saving ? <p>Saving your document…</p> : talk.state.notice && <p>{talk.state.notice}</p>}
-            </div>}
           </div>
           <form className="shrink-0 border-t bg-white p-4" onSubmit={(event) => { event.preventDefault(); void send(draft) }}>
             <div className="flex items-end gap-2">
