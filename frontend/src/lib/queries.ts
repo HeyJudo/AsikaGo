@@ -102,15 +102,18 @@ export function useRoadmapStep(number: number) {
   }
 }
 
+export function saveRequirementPrepared(requirementId: string, isPrepared: boolean, options?: Pick<RequestInit, 'headers' | 'signal'>) {
+  return apiFetch<void>(`/api/roadmap/requirements/${encodeURIComponent(requirementId)}`, {
+    method: 'PUT', body: JSON.stringify({ isPrepared }), ...options,
+  })
+}
+
 export function useUpdateRequirement(stepNumber: number) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationKey: ['prepare-requirement', stepNumber],
     mutationFn: ({ requirementId, isPrepared }: RequirementUpdate) =>
-      apiFetch<void>(`/api/roadmap/requirements/${requirementId}`, {
-        method: 'PUT',
-        body: JSON.stringify({ isPrepared }),
-      }),
+      saveRequirementPrepared(requirementId, isPrepared),
     onSuccess: async (_, { requirementId, isPrepared }) => {
       await queryClient.cancelQueries({ queryKey: ['roadmap-step', stepNumber] })
       // Retain a confirmed save even if the following refresh fails.
@@ -285,10 +288,7 @@ export function useSetRequirementPrepared(requirementId: string) {
   return useMutation({
     mutationKey: ['set-requirement-prepared'],
     mutationFn: (isPrepared: boolean) =>
-      apiFetch<void>(`/api/roadmap/requirements/${requirementId}`, {
-        method: 'PUT',
-        body: JSON.stringify({ isPrepared }),
-      }),
+      saveRequirementPrepared(requirementId, isPrepared),
     onMutate: async (isPrepared) => {
       await queryClient.cancelQueries({ queryKey: ['roadmap-documents'] })
       update(isPrepared)

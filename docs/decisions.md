@@ -178,6 +178,18 @@ Guests and Google users share the same controls. Dictation appends to the editab
 
 Read aloud plays one complete answer at a time. It speaks phone numbers and email addresses in full and shortens web links to their domain. Starting the mic, sending a question, retrying, or closing the sheet stops playback. Typing can continue during playback. A playback failure leaves the answer available to retry. Speech uses the browser's Filipino voice when available and its default otherwise.
 
+### D46. Talk mode in Ask (AB#146, post-demo)
+
+Ask starts Talk for an eligible Google account using D31. Starting Talk stops read-aloud and waits for dictation or a streaming text answer to finish. The text draft and conversation return when Talk ends. A voice-session 404 refreshes account eligibility because the current step or roadmap can also cause it.
+
+During conversation, ten seconds of silence shows a warning and fifteen ends the session. Reading a document confirmation pauses the silence timer. The three-minute deadline always runs. Leaving the page, hiding it, or locking the phone releases the microphone and peer connection.
+
+A document check requires an on-screen choice naming the current roadmap document. An already-prepared document needs no write. An approved write can finish after audio ends. If its response is lost, read the checklist again and show the verified state. Only acknowledged new checks count toward the session total. The Sprint 7 demo keeps the existing mic and read-aloud fallback.
+
+### D47. Talk mode merges during the freeze (December 18, 2026)
+
+AB#146 merges on December 18, during the D43 freeze and after the December 12 hard stop in the Sprint 7 final plan. The team lead approved the exception. Merging does not turn on `OpenAI:VoiceEnabled`, which stays off until the AB#147 live QA passes.
+
 ## Doc drift to fix
 
 Backlog v1.1 moved US-002 (Preview) to Should Have and US-014 (Offices) to

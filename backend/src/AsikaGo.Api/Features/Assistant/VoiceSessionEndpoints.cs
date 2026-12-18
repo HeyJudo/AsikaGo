@@ -46,7 +46,7 @@ public static class VoiceSessionEndpoints
         if (string.IsNullOrWhiteSpace(config["OpenAI:ApiKey"]))
             return Results.Problem(statusCode: 503, detail: "Talk mode is not configured yet.");
         if (!budget.TryReserve(userId))
-            return Results.Problem(statusCode: 429, detail: "You can start up to 3 talk sessions each day. Please try again tomorrow.");
+            return Results.Problem(statusCode: 429, type: "voice-daily-limit", detail: "You can start up to 3 talk sessions each day. Please try again tomorrow.");
 
         http.Response.Headers.CacheControl = "no-store";
         try { return Results.Ok(await openAI.CreateVoiceSessionAsync(request.Sdp, context, documents, ct)); }

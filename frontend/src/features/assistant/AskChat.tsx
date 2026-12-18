@@ -1,7 +1,7 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router'
 import { Dialog } from 'radix-ui'
-import { ArrowUp, CloudOff, Clock, LoaderCircle, MessageCircleQuestion, Mic, RotateCw, Scissors, Square, Volume2, X } from 'lucide-react'
+import { ArrowUp, AudioLines, CloudOff, Clock, LoaderCircle, MessageCircleQuestion, Mic, RotateCw, Scissors, Square, Volume2, X } from 'lucide-react'
 import { useAuth } from '@/app/AuthProvider'
 import { Button } from '@/components/ui/button'
 import { GoogleButton } from '@/components/GoogleButton'
@@ -10,6 +10,8 @@ import { useLinkGoogle } from '@/features/auth/useLinkGoogle'
 import { formatClock } from '@/features/assessment/descriptionAudio'
 import { useDescriptionMic } from '@/features/assessment/useDescriptionMic'
 import { useReadAloud } from './useReadAloud'
+import { TalkAnnouncement, TalkView } from './TalkMode'
+import { useTalkMode } from './useTalkMode'
 import { ApiError } from '@/lib/api'
 import { CONTENT_FADE } from '@/lib/motion'
 import { supabase } from '@/lib/supabase'
@@ -68,20 +70,33 @@ export function AskChat({ children, className, stepNumber = null, inlineTrigger 
   const busy = turns.at(-1)?.status === 'streaming'
   const mic = useDescriptionMic(open ? user?.id ?? null : null)
   const playback = useReadAloud()
+  const talk = useTalkMode(open, stepNumber)
+  const talking = !!talk.state && talk.state.phase !== 'ended'
+  // The "Talk ended" card sits after the last turn that existed when Talk started, so later turns land below it.
+  const [talkAt, setTalkAt] = useState(0)
+  const wasTalking = useRef(false)
   const wasRecordingOrWriting = useRef(false)
+  const endedCard = talk.state?.ended ? (
+    <li key="talk-ended"><div role="status" className="space-y-1 rounded-xl border bg-white p-3 text-sm text-navy">
+      <p className="font-semibold">{talk.state.ended}</p>
+      <p>You checked off {talk.state.checked.length} {talk.state.checked.length === 1 ? 'document' : 'documents'}.</p>
+      {talk.state.saving ? <p>Saving your document…</p> : talk.state.notice && <p>{talk.state.notice}</p>}
+    </div></li>
+  ) : null
 
   useLayoutEffect(() => {
     const input = inputRef.current
     if (open && input && !mic.busy) {
       input.style.height = 'auto'
       input.style.height = `${Math.min(input.scrollHeight, 120)}px`
-      if (wasRecordingOrWriting.current) {
+      if (wasRecordingOrWriting.current || wasTalking.current) {
         input.focus()
         input.setSelectionRange(input.value.length, input.value.length)
       }
     }
     wasRecordingOrWriting.current = mic.busy
-  }, [draft, open, mic.busy])
+    wasTalking.current = talking
+  }, [draft, open, mic.busy, talking])
 
   useEffect(() => () => { request.current?.abort() }, [])
   useEffect(() => {
@@ -125,10 +140,11 @@ export function AskChat({ children, className, stepNumber = null, inlineTrigger 
   }, [inlineTrigger])
   useLayoutEffect(() => {
     if (follow.current && listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight
-  }, [turns, open, desktop])
+  }, [turns, open, desktop, talk.state?.ended, talk.state?.saving])
 
   function changeOpen(value: boolean) {
     if (!value) {
+      talk.stop()
       mic.cancel()
       playback.stop()
       request.current?.abort()
@@ -146,7 +162,10 @@ export function AskChat({ children, className, stepNumber = null, inlineTrigger 
   async function send(question: string, retryIndex?: number) {
     question = question.trim()
     // The form stays on screen while the sheet slides away, so Enter could still reach here.
-    if (!open || request.current || mic.busy || !question || question.length > 1000) return
+    if (!open || talking || request.current || mic.busy || !question || question.length > 1000) return
+    talk.clearNotice()
+    // A retry replaces its turn in place, so the card moves above it to stay in time order.
+    if (retryIndex !== undefined) setTalkAt((at) => Math.min(at, retryIndex))
     mic.cancel()
     playback.stop()
     const controller = new AbortController()
@@ -234,7 +253,10 @@ export function AskChat({ children, className, stepNumber = null, inlineTrigger 
           onOpenAutoFocus={(event) => { event.preventDefault(); inputRef.current?.focus() }}
           onInteractOutside={(event) => { if (desktop) event.preventDefault() }}
           onEscapeKeyDown={event => {
-            if (mic.phase !== 'idle') {
+            if (talking) {
+              event.preventDefault()
+              talk.stop()
+            } else if (mic.phase !== 'idle') {
               event.preventDefault()
               mic.cancel()
               inputRef.current?.focus()
@@ -252,16 +274,31 @@ export function AskChat({ children, className, stepNumber = null, inlineTrigger 
           )}>
           <div className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-cream-deep lg:hidden" aria-hidden="true" />
           <div className="flex shrink-0 items-start gap-3 border-b p-4 text-navy">
-            <ChatPiko className="size-10 rounded-xl" />
+            <ChatPiko className={cn('size-10 rounded-xl', talk.eligible && 'hidden lg:block')} />
             <div className="min-w-0 flex-1">
               <Dialog.Title className="font-bold">Ask about your roadmap</Dialog.Title>
               <Dialog.Description className="mt-1 text-xs text-muted-foreground">Answers come only from your roadmap.</Dialog.Description>
               {stepNumber !== null && <p className="mt-2 inline-block rounded-full bg-brand/8 px-3 py-1 text-xs text-brand">Asking about <b>Step {stepNumber}</b></p>}
             </div>
+            {talk.eligible && <Button role="switch" aria-label="Talk mode" aria-checked={talking}
+              disabled={!open || busy || mic.phase !== 'idle' || (!talking && talk.state?.saving)}
+              variant="outline" className={cn('min-h-11 shrink-0 rounded-full px-3', talking && 'bg-navy text-white')}
+              onClick={() => {
+                if (talking) talk.stop()
+                else { playback.stop(); mic.cancel(); setTalkAt(turns.length); setAnnouncement(''); talk.start() }
+              }}>
+              <AudioLines aria-hidden="true" />Talk
+              <span aria-hidden="true" className={cn('flex h-4 w-6 rounded-full bg-navy/20 p-0.5', talking && 'justify-end bg-gold')}>
+                <span className="size-3 rounded-full bg-white" />
+              </span>
+            </Button>}
             <Dialog.Close asChild><Button variant="ghost" aria-label="Close chat" className="size-11 shrink-0 rounded-full"><X aria-hidden="true" /></Button></Dialog.Close>
           </div>
           {user?.is_anonymous && <ChatGuestSave />}
-          <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}</p>
+          <p className="sr-only" role="status" aria-live="polite" aria-atomic={!talking}>
+            {talking && talk.state ? <TalkAnnouncement state={talk.state} /> : announcement}
+          </p>
+          {talking && talk.state ? <TalkView state={talk.state} confirm={talk.confirm} stop={talk.stop} /> : <>
           <div ref={listRef} role="region" aria-label="Conversation" tabIndex={0}
             className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-cream p-4 outline-navy focus-visible:outline-2 focus-visible:-outline-offset-2"
             onScroll={(event) => {
@@ -284,7 +321,9 @@ export function AskChat({ children, className, stepNumber = null, inlineTrigger 
                 const error = turn.error
                 const ErrorIcon = error?.action === 'refresh' ? RotateCw : error?.action === 'retry' ? CloudOff : Clock
                 return (
-                  <li key={index} className="flex min-w-0 flex-col gap-3 text-sm">
+                  <Fragment key={index}>
+                  {index === talkAt && endedCard}
+                  <li className="flex min-w-0 flex-col gap-3 text-sm">
                     <p className="max-w-[85%] self-end rounded-2xl rounded-br-md bg-navy px-4 py-3 whitespace-pre-wrap break-words text-white">
                       <span className="sr-only">You: </span>{turn.question}
                     </p>
@@ -339,8 +378,10 @@ export function AskChat({ children, className, stepNumber = null, inlineTrigger 
                       </div>
                     </div>
                   </li>
+                  </Fragment>
                 )
               })}
+              {talkAt >= turns.length && endedCard}
             </ol>
           </div>
           <form className="shrink-0 border-t bg-white p-4" onSubmit={(event) => { event.preventDefault(); void send(draft) }}>
@@ -363,6 +404,7 @@ export function AskChat({ children, className, stepNumber = null, inlineTrigger 
                     className="h-12 max-h-30 min-h-12 min-w-0 flex-1 resize-none rounded-2xl border-2 border-cream-deep bg-cream px-3 py-3 text-base text-navy outline-none focus:border-navy focus:bg-white focus:ring-3 focus:ring-gold/50 aria-disabled:opacity-60"
                     value={draft} onChange={(event) => {
                       mic.cancel()
+                      talk.clearNotice()
                       setDraft(event.target.value)
                     }} onKeyDown={(event) => {
                       if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
@@ -379,6 +421,7 @@ export function AskChat({ children, className, stepNumber = null, inlineTrigger 
                       disabled={busy || mic.phase === 'permission' || draft.length >= 1000}
                       onClick={() => {
                         playback.stop()
+                        talk.clearNotice()
                         void mic.start(draft, setDraft, 'Check the text, then send.')
                       }}><Mic /></Button>
                   ))}
@@ -391,10 +434,11 @@ export function AskChat({ children, className, stepNumber = null, inlineTrigger 
             <div className="mt-2 flex justify-between gap-2 text-xs text-muted-foreground">
               <p id={`${counterId}-hint`} role="status">
                 {mic.phase === 'writing' ? 'Writing down what you said…'
-                  : mic.phase === 'permission' ? 'Waiting for mic permission…' : mic.notice || 'Check with the office if you’re unsure.'}
+                  : mic.phase === 'permission' ? 'Waiting for mic permission…' : (!talk.state?.ended && talk.state?.notice) || mic.notice || 'Check with the office if you’re unsure.'}
               </p><p id={counterId} className="shrink-0">{draft.length} / 1000</p>
             </div>
           </form>
+          </>}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
