@@ -77,6 +77,32 @@ test('connects once, listens during playback, resets the silence warning and rel
   assert.equal(f.channel.close.mock.callCount(), 1)
 })
 
+test('an error event from the model keeps Talk running, a tool result error included', async t => {
+  const f = fixture(t)
+  await f.live()
+  await f.call()
+  await f.talk.confirm(true)
+  f.event({ type: 'error', error: { code: 'conversation_already_has_active_response', call_id: 'call_1' } })
+  f.event({ type: 'error', error: { message: 'bad event' } })
+  assert.equal(f.state().phase, 'listening')
+  assert.equal(f.state().ended, '')
+  assert.deepEqual(f.state().checked, ['Lease'])
+  assert.equal(f.track.stop.mock.callCount(), 0)
+  t.mock.timers.tick(15_000)
+  assert.match(f.state().ended, /15 seconds/)
+})
+
+for (const end of ['session.closed event', 'data channel close']) {
+  test(`a ${end} still ends Talk and releases the mic`, async t => {
+    const f = fixture(t)
+    await f.live()
+    if (end === 'data channel close') (f.channel as unknown as { onclose: () => void }).onclose()
+    else f.event({ type: 'session.closed' })
+    assert.match(f.state().ended, /connection dropped/)
+    assert.equal(f.track.stop.mock.callCount(), 1)
+  })
+}
+
 test('late microphone permission after cancellation never spends a start attempt', async t => {
   const f = fixture(t, {}, true)
   const starting = f.talk.start()

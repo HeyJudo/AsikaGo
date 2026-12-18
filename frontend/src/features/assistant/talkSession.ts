@@ -206,8 +206,10 @@ export function createTalkSession(api: TalkServices, changed: (state: TalkState)
         if (event.event?.type === 'response.output_item.done' && event.event.item?.type === 'function_call'
           && (event.event.item.status === undefined || event.event.item.status === 'completed')) void tool(event.event.item)
         break
-      case 'session.closed':
-      case 'error': failed(); break
+      case 'session.closed': failed(); break
+      // `error` events are not fatal: Live keeps the session open and reports the rejected event
+      // (for example a tool result sent while a response is active). Real ends arrive as
+      // `session.closed`, a channel close or a peer state change. Silence closes a stalled call.
     }
   }
 
