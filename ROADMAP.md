@@ -1,3 +1,11 @@
+# AB#146 Talk mode in Ask (US-016-FE-02)
+
+- [x] Implemented the Google-account and feature-flag gate, D31 WebRTC connection, interruption, countdown, silence warning, and text-chat fallback on the existing ticket branch. D46 records the approved interaction decisions.
+- [x] Confirm document checks against the current roadmap, update the checklist through US-009, and return the result to Live. A confirmed write can finish after the microphone stops. An uncertain write is verified against the checklist before showing its outcome.
+- [x] All 255 frontend tests and the production build passed. Sixteen Talk tests use fake service and media handlers. The acceptance recheck caught a save acknowledgement delaying the silence timeout. The regression test confirms a save at nine seconds preserves the ten-second warning and fifteen-second close. Lost-response tests also verify that the visible checklist refresh follows the verification read. Lint passed for the changed frontend files.
+- [x] Checked the roadmap Ask sheet at 360 px and 1280 px in Chromium with synthetic audio, fake HTTP and a local WebRTC peer. Verified one PUT for a duplicated tool call, the refreshed roadmap count, Escape, microphone release, draft and focus restoration, 404 and 429 recovery, sending a typed question, and gating during streaming and dictation. Guest and flag-off fixtures hid Talk. The local peer check used host ICE candidates with mDNS disabled in the test browser.
+- [ ] AB#147 live QA on physical devices with a Google account and the provider. Verify audible interruption, tool delivery and resume, silence and three-minute cutoffs, backgrounding, and microphone release. Talk remains a post-demo follow-up. Parent US-016 (AB#110) remains open.
+
 # AB#144: mic and read aloud in chat (US-016-FE-01)
 
 - [x] The chat mic sends an authenticated recording to `/api/assistant/transcribe`. Its transcript appends to the editable question. Sending requires an explicit user action.
