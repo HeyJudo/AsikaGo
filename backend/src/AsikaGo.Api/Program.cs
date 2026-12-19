@@ -49,7 +49,7 @@ if (app.Environment.IsProduction() && Assembly.GetEntryAssembly()?.GetName().Nam
     && string.IsNullOrWhiteSpace(app.Configuration["OpenAI:ApiKey"]))
     throw new InvalidOperationException("OpenAI:ApiKey is required in Production. Set OpenAI__ApiKey before starting the API.");
 
-if (OpenAIClient.UsesFakeMode(app.Environment, app.Configuration))
+if (PikoAssistant.UsesFakeMode(app.Environment, app.Configuration))
     app.Logger.LogInformation("OpenAI fake mode is on.");
 
 app.UseForwardedHeaders();

@@ -33,7 +33,14 @@ public static partial class AssistantEndpoints
 
     public static IServiceCollection AddAssistant(this IServiceCollection services)
     {
+        // Endpoints ask for PikoAssistant and get one of its subclasses, chosen per request.
+        // OpenAIClient stays the typed client name, so tests can swap its HTTP handler.
         services.AddHttpClient<OpenAIClient>((sp, http) => OpenAIClient.Configure(http, sp.GetRequiredService<IConfiguration>()));
+        services.AddSingleton<FakePikoAssistant>();
+        services.AddTransient<PikoAssistant>(sp =>
+            PikoAssistant.UsesFakeMode(sp.GetRequiredService<IWebHostEnvironment>(), sp.GetRequiredService<IConfiguration>())
+                ? sp.GetRequiredService<FakePikoAssistant>()
+                : sp.GetRequiredService<OpenAIClient>());
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<AudioUsageBudget>();
         services.AddSingleton<VoiceSessionBudget>();
@@ -115,7 +122,7 @@ public static partial class AssistantEndpoints
     }
 
     private static async Task<Results<Ok<ExtractResponse>, ValidationProblem, ProblemHttpResult>> Extract(
-        ExtractRequest request, OpenAIClient openAI, AppDbContext db, CancellationToken ct)
+        ExtractRequest request, PikoAssistant piko, AppDbContext db, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(request.Description))
             return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["description"] = ["Please describe your business."] });
@@ -125,7 +132,7 @@ public static partial class AssistantEndpoints
         Extraction answer;
         try
         {
-            answer = await openAI.ExtractAsync(request.Description, ct);
+            answer = await piko.ExtractAsync(request.Description, ct);
         }
         catch (OpenAIException)
         {
@@ -135,18 +142,17 @@ public static partial class AssistantEndpoints
                 title: "Assistant unavailable");
         }
 
-        // Model output is untrusted: keep only values the knowledge base knows.
-        var businessType = OpenAIClient.BusinessTypes.Contains(answer.BusinessType) ? answer.BusinessType : null;
+        // ExtractAsync already dropped values the knowledge base does not know.
         var categoryId = answer.Category is null ? null : await db.BusinessCategories
             .Where(c => c.Name == answer.Category)
             .Select(c => (Guid?)c.Id)
             .FirstOrDefaultAsync(ct);
 
-        return TypedResults.Ok(new ExtractResponse(businessType, categoryId));
+        return TypedResults.Ok(new ExtractResponse(answer.BusinessType, categoryId));
     }
 
     private static async Task<IResult> Ask(
-        AskRequest request, HttpContext httpContext, OpenAIClient openAI, AppDbContext db, CancellationToken ct)
+        AskRequest request, HttpContext httpContext, PikoAssistant piko, AppDbContext db, CancellationToken ct)
     {
         var errors = new Dictionary<string, List<string>>();
 
@@ -234,7 +240,7 @@ public static partial class AssistantEndpoints
         bool flagged;
         try
         {
-            flagged = await openAI.IsFlaggedAsync(request.Question!, ct);
+            flagged = await piko.IsFlaggedAsync(request.Question!, ct);
         }
         catch (OpenAIException)
         {
@@ -248,7 +254,7 @@ public static partial class AssistantEndpoints
         // A flagged question never reaches the model: it gets the refusal as a normal answer (Sprint 5 §4).
         var chunks = flagged
             ? new AskChunk[] { new(FlaggedRefusal), new(null) }.ToAsyncEnumerable()
-            : openAI.AskAsync(request.Question!, request.History ?? [], context.Text, userId.ToString(), ct);
+            : piko.AskAsync(request.Question!, request.History ?? [], context.Text, userId.ToString(), ct);
         var enumerator = chunks.GetAsyncEnumerator(ct);
         bool hasFirst;
         var streamStarted = false;

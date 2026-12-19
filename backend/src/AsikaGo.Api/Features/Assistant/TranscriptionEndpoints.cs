@@ -10,7 +10,7 @@ public static partial class AssistantEndpoints
     private const int MaxAudioRequestBytes = MaxAudioBytes + 64 * 1024;
 
     private static async Task<IResult> Transcribe(
-        HttpRequest request, OpenAIClient openAI, AudioUsageBudget budget, CancellationToken ct)
+        HttpRequest request, PikoAssistant piko, AudioUsageBudget budget, CancellationToken ct)
     {
         if (!Guid.TryParse(request.HttpContext.User.FindFirst("sub")?.Value, out var userId))
             return TypedResults.Unauthorized();
@@ -58,7 +58,7 @@ public static partial class AssistantEndpoints
             if (!budget.TryReserve(userId, seconds))
                 return TypedResults.Problem("You've used today's 10 minutes of audio. Please try again tomorrow.",
                     statusCode: StatusCodes.Status429TooManyRequests, title: "Daily audio limit reached");
-            var text = await openAI.TranscribeAsync(audio, contentType, ct);
+            var text = await piko.TranscribeAsync(audio, contentType, ct);
             if (text.Length > 1000)
                 text = text[..(char.IsHighSurrogate(text[999]) ? 999 : 1000)];
             return TypedResults.Ok(new TranscribeResponse(text));

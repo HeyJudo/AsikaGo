@@ -10,12 +10,9 @@ public sealed record Extraction(string? BusinessType, string? Category);
 
 public sealed record AskChunk(string? Text, bool Incomplete = false);
 
-// Calls the OpenAI Responses API (D21). Any failure surfaces as OpenAIException; the endpoint turns it into a 503.
-public sealed class OpenAIClient(HttpClient http, IConfiguration config, IWebHostEnvironment environment, ILogger<OpenAIClient> logger)
+// The real Piko: calls the OpenAI Responses API (D21). Any failure surfaces as OpenAIException; the endpoint turns it into a 503.
+public sealed class OpenAIClient(HttpClient http, IConfiguration config, ILogger<OpenAIClient> logger) : PikoAssistant
 {
-    public static readonly string[] BusinessTypes = ["Sole Proprietorship", "Partnership", "Corporation", "One Person Corporation"];
-    public static readonly string[] Categories = ["Retail", "Food and Beverage", "Services"];
-
     // Revised instructions from docs/qa/ai-extraction-cases.md (US-012-AI-02).
     private const string ExtractInstructions = """
         You help a business owner in Pasig City who is starting to register a business. Read their description and pick two things.
@@ -86,9 +83,6 @@ public sealed class OpenAIClient(HttpClient http, IConfiguration config, IWebHos
         - Plain words. Name the step and the office when it helps.
         """;
 
-    public static bool UsesFakeMode(IWebHostEnvironment environment, IConfiguration config) =>
-        environment.IsDevelopment() && string.IsNullOrWhiteSpace(config["OpenAI:ApiKey"]);
-
     public static void Configure(HttpClient http, IConfiguration config)
     {
         http.BaseAddress = new Uri("https://api.openai.com/v1/");
@@ -98,7 +92,7 @@ public sealed class OpenAIClient(HttpClient http, IConfiguration config, IWebHos
             http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
     }
 
-    public async Task<VoiceSessionResponse> CreateVoiceSessionAsync(
+    public override async Task<VoiceSessionResponse> CreateVoiceSessionAsync(
         string sdp, RoadmapPromptContext context, IReadOnlyList<VoiceDocument> documents, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(config["OpenAI:ApiKey"]))
@@ -164,11 +158,8 @@ public sealed class OpenAIClient(HttpClient http, IConfiguration config, IWebHos
         }
     }
 
-    public async Task<Extraction> ExtractAsync(string description, CancellationToken ct)
+    protected override async Task<Extraction> ReadBusinessAsync(string description, CancellationToken ct)
     {
-        if (UsesFakeMode(environment, config))
-            return new Extraction("Sole Proprietorship", "Retail");
-
         var body = new
         {
             model = config["OpenAI:Model"],
@@ -213,11 +204,8 @@ public sealed class OpenAIClient(HttpClient http, IConfiguration config, IWebHos
         }
     }
 
-    public async Task<string> TranscribeAsync(Stream audio, string contentType, CancellationToken ct)
+    public override async Task<string> TranscribeAsync(Stream audio, string contentType, CancellationToken ct)
     {
-        if (UsesFakeMode(environment, config))
-            return "May sarili akong tindahan ng damit, ako lang ang may-ari.";
-
         var started = Stopwatch.GetTimestamp();
         try
         {
@@ -248,11 +236,8 @@ public sealed class OpenAIClient(HttpClient http, IConfiguration config, IWebHos
         }
     }
 
-    public async Task<bool> IsFlaggedAsync(string question, CancellationToken ct)
+    public override async Task<bool> IsFlaggedAsync(string question, CancellationToken ct)
     {
-        if (UsesFakeMode(environment, config))
-            return false;
-
         var started = Stopwatch.GetTimestamp();
         try
         {
@@ -273,18 +258,9 @@ public sealed class OpenAIClient(HttpClient http, IConfiguration config, IWebHos
         }
     }
 
-    public async IAsyncEnumerable<AskChunk> AskAsync(
+    public override async IAsyncEnumerable<AskChunk> AskAsync(
         string question, IReadOnlyList<ChatMessageDto> history, string context, string userId, [EnumeratorCancellation] CancellationToken ct)
     {
-        if (UsesFakeMode(environment, config))
-        {
-            yield return new AskChunk("Placeholder ");
-            yield return new AskChunk("answer ");
-            yield return new AskChunk("stream.");
-            yield return new AskChunk(null, Incomplete: false);
-            yield break;
-        }
-
         var input = new List<object>(history.Count + 3)
         {
             new { role = "developer", content = AskInstructions },

@@ -190,6 +190,10 @@ A document check requires an on-screen choice naming the current roadmap documen
 
 AB#146 merges on December 18, during the D43 freeze and after the December 12 hard stop in the Sprint 7 final plan. The team lead approved the exception. Merging does not turn on `OpenAI:VoiceEnabled`, which stays off until the AB#147 live QA passes.
 
+### D48. Object-oriented backend for the course rubric (December 20, 2026)
+
+The course requires visible OOP principles. Progress entities (`RoadmapProgress`, `RequirementProgress`) change only through their own methods, with private setters, so rules such as D35 live on the entity. Endpoints depend on the abstract `PikoAssistant`. `OpenAIClient` and `FakePikoAssistant` inherit from it, and the app picks one per request instead of checking fake mode inside each OpenAI call. `OpenAIClient` keeps its name because tests replace its HTTP handler by that name. No schema or API change.
+
 ## Doc drift to fix
 
 Backlog v1.1 moved US-002 (Preview) to Should Have and US-014 (Offices) to
