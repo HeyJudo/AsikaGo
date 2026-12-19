@@ -194,6 +194,18 @@ AB#146 merges on December 18, during the D43 freeze and after the December 12 ha
 
 The course requires visible OOP principles. Progress entities (`RoadmapProgress`, `RequirementProgress`) change only through their own methods, with private setters, so rules such as D35 live on the entity. Endpoints depend on the abstract `PikoAssistant`. `OpenAIClient` and `FakePikoAssistant` inherit from it, and the app picks one per request instead of checking fake mode inside each OpenAI call. `OpenAIClient` keeps its name because tests replace its HTTP handler by that name. No schema or API change.
 
+### D49. Release 1 builds during the freeze (December 20, 2026)
+
+Release 1 ("Kaya ko pala ito") merges on December 20 and 21, during the D43 freeze. The team lead approved the exception. It adds:
+
+- An English and Filipino switch in the signed-in top bar, remembered on the device. "Filipino" means everyday Taglish per `docs/translation-guide.md`. The landing page and the Piko assistant stay English.
+- A roadmap Journey Card that replaces the separate progress card, next-step row and items-left line. It shows the same information. The planned Today screen was dropped because it duplicated the roadmap.
+- Shop tiles on the onboarding intro. A tile fills type, category and logo, then jumps to Review. "My business is different" keeps the describe path.
+- Smart document reuse. A static map in the backend links requirements that are the same physical document, so marking one ready marks it ready in every step. It needs no migration.
+- Annotated samples for the valid ID, DTI certificate and cedula, from `docs/research/document-samples.md`. The barangay clearance and proof of address get checklists instead, because no reliable template exists.
+
+The work has no Azure Boards tickets. The team lead chose not to create them.
+
 ## Doc drift to fix
 
 Backlog v1.1 moved US-002 (Preview) to Should Have and US-014 (Offices) to

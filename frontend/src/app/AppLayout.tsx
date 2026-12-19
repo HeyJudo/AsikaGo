@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { GoogleButton } from '@/components/GoogleButton'
 import { useLinkGoogle } from '@/features/auth/useLinkGoogle'
+import { LanguageSwitch } from '@/lib/language'
 import { PAGE_FADE } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import { supabase } from '@/lib/supabase'
@@ -64,57 +65,60 @@ function SiteHeader() {
 
       {!loading &&
         (user ? (
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              aria-label="Account menu"
-              className="flex min-h-11 min-w-0 items-center gap-2 rounded-full p-0.5 text-white outline-none hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white data-[state=open]:bg-white/15 sm:pr-3"
-            >
-              <span className="bg-gold text-navy flex size-10 shrink-0 items-center justify-center rounded-full">
-                <UserRound className="size-5" aria-hidden="true" />
-              </span>
-              <span className={cn('min-w-0 max-w-48 truncate text-sm font-semibold', !onBusiness && 'hidden sm:block')}>
-                {onBusiness ? 'Account' : name}
-              </span>
-              <ChevronDown className="size-4 shrink-0 mr-1 sm:mr-0" aria-hidden="true" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-60 rounded-xl p-1.5">
-              <DropdownMenuLabel className="text-xs text-muted-foreground wrap-anywhere">
-                {name}
-                {onBusiness && user.created_at && (
-                  <span className="mt-1 block">
-                    Account created {new Date(user.created_at).toLocaleDateString('en-PH', { dateStyle: 'long' })}
-                  </span>
-                )}
-              </DropdownMenuLabel>
-              {MENU_LINKS.map(({ to, label, Icon }) => {
-                const current = pathname === to
-                return (
-                  <DropdownMenuItem
-                    key={to}
-                    asChild
-                    className={cn(
-                      'min-h-11 rounded-lg px-3 text-sm',
-                      current && 'bg-brand/10 font-semibold text-brand',
-                    )}
-                  >
-                    <Link to={to} aria-current={current ? 'page' : undefined}>
-                      <Icon aria-hidden="true" />
-                      {label}
-                    </Link>
-                  </DropdownMenuItem>
-                )
-              })}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                variant="destructive"
-                className="min-h-11 rounded-lg px-3 text-sm"
-                onSelect={() => (user.is_anonymous ? setConfirmGuestSignOut(true) : void signOut())}
+          <div className="flex min-w-0 items-center gap-2 sm:gap-4">
+            <LanguageSwitch />
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                aria-label="Account menu"
+                className="flex min-h-11 min-w-0 items-center gap-2 rounded-full p-0.5 text-white outline-none hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white data-[state=open]:bg-white/15 sm:pr-3"
               >
-                <LogOut aria-hidden="true" />
-                Sign Out
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+                <span className="bg-gold text-navy flex size-10 shrink-0 items-center justify-center rounded-full">
+                  <UserRound className="size-5" aria-hidden="true" />
+                </span>
+                <span className={cn('min-w-0 max-w-48 truncate text-sm font-semibold', !onBusiness && 'hidden sm:block')}>
+                  {onBusiness ? 'Account' : name}
+                </span>
+                <ChevronDown className="size-4 shrink-0 mr-1 sm:mr-0" aria-hidden="true" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-60 rounded-xl p-1.5">
+                <DropdownMenuLabel className="text-xs text-muted-foreground wrap-anywhere">
+                  {name}
+                  {onBusiness && user.created_at && (
+                    <span className="mt-1 block">
+                      Account created {new Date(user.created_at).toLocaleDateString('en-PH', { dateStyle: 'long' })}
+                    </span>
+                  )}
+                </DropdownMenuLabel>
+                {MENU_LINKS.map(({ to, label, Icon }) => {
+                  const current = pathname === to
+                  return (
+                    <DropdownMenuItem
+                      key={to}
+                      asChild
+                      className={cn(
+                        'min-h-11 rounded-lg px-3 text-sm',
+                        current && 'bg-brand/10 font-semibold text-brand',
+                      )}
+                    >
+                      <Link to={to} aria-current={current ? 'page' : undefined}>
+                        <Icon aria-hidden="true" />
+                        {label}
+                      </Link>
+                    </DropdownMenuItem>
+                  )
+                })}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  variant="destructive"
+                  className="min-h-11 rounded-lg px-3 text-sm"
+                  onSelect={() => (user.is_anonymous ? setConfirmGuestSignOut(true) : void signOut())}
+                >
+                  <LogOut aria-hidden="true" />
+                  Sign Out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         ) : (
           <nav className="flex items-center gap-6">
             <Link to="/#how-it-works" className={NAV_LINK}>
