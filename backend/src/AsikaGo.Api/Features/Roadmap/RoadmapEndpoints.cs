@@ -148,20 +148,8 @@ public static class RoadmapEndpoints
 
         var progress = await db.RoadmapProgress.SingleAsync(p => p.Id == roadmap.Steps[number - 1].Progress.Id, ct);
 
-        if (request.Completed.Value)
-        {
-            // Marking a done step done again keeps the first completion time.
-            if (progress.Status != RoadmapStepStatus.Completed)
-            {
-                progress.Status = RoadmapStepStatus.Completed;
-                progress.CompletedAt = DateTimeOffset.UtcNow;
-            }
-        }
-        else
-        {
-            progress.Status = RoadmapStepStatus.NotStarted;
-            progress.CompletedAt = null;
-        }
+        if (request.Completed.Value) progress.Complete(DateTimeOffset.UtcNow);
+        else progress.Reopen();
 
         await db.SaveChangesAsync(ct);
         return TypedResults.NoContent();
@@ -186,11 +174,8 @@ public static class RoadmapEndpoints
         if (!exists)
             return TypedResults.Problem(statusCode: StatusCodes.Status404NotFound, detail: $"Requirement {requirementId} is not in your roadmap.");
 
-        await SaveRequirementProgress(db, roadmap.Id, requirementId, rp =>
-        {
-            rp.IsPrepared = request.IsPrepared.Value;
-            if (rp.IsPrepared) rp.NotApplicableReason = null; // D35: a checked document applies.
-        }, ct);
+        await SaveRequirementProgress(db, roadmap.Id, requirementId,
+            rp => rp.SetPrepared(request.IsPrepared.Value, DateTimeOffset.UtcNow), ct);
         return TypedResults.NoContent();
     }
 
@@ -217,11 +202,8 @@ public static class RoadmapEndpoints
         if (!requirement.MayNotApply)
             return Invalid("requirementId", "This document always applies, so it can't be marked as not applying.");
 
-        await SaveRequirementProgress(db, roadmap.Id, requirementId, rp =>
-        {
-            rp.NotApplicableReason = reason;
-            if (reason is not null) rp.IsPrepared = false;
-        }, ct);
+        await SaveRequirementProgress(db, roadmap.Id, requirementId,
+            rp => rp.SetNotApplicable(reason, DateTimeOffset.UtcNow), ct);
         return TypedResults.NoContent();
     }
 
@@ -236,9 +218,8 @@ public static class RoadmapEndpoints
 
         if (reqProgress is null)
         {
-            var created = new RequirementProgress { RoadmapId = roadmapId, RequirementId = requirementId };
+            var created = new RequirementProgress(roadmapId, requirementId);
             apply(created);
-            created.UpdatedAt = DateTimeOffset.UtcNow;
             db.RequirementProgress.Add(created);
 
             try
@@ -257,7 +238,6 @@ public static class RoadmapEndpoints
         }
 
         apply(reqProgress);
-        reqProgress.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(ct);
     }
 
