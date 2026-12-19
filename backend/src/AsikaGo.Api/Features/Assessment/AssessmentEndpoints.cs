@@ -138,15 +138,8 @@ public static class AssessmentEndpoints
                     foreach (var step in generated.Steps)
                     {
                         var row = rows.FirstOrDefault(p => p.StepId == step.Step.Id);
-                        if (row is not null) row.SortOrder = step.SortOrder;
-                        else db.RoadmapProgress.Add(new RoadmapProgress
-                        {
-                            Id = Guid.NewGuid(),
-                            RoadmapId = roadmap.Id,
-                            StepId = step.Step.Id,
-                            SortOrder = step.SortOrder,
-                            Status = RoadmapStepStatus.NotStarted,
-                        });
+                        if (row is not null) row.MoveTo(step.SortOrder);
+                        else db.RoadmapProgress.Add(new RoadmapProgress(roadmap.Id, step.Step.Id, step.SortOrder));
                     }
                 }
             }

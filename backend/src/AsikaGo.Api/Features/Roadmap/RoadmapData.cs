@@ -95,14 +95,7 @@ internal static class RoadmapData
     {
         var roadmap = new UserRoadmap { Id = Guid.NewGuid(), BusinessId = businessId, CreatedAt = DateTimeOffset.UtcNow };
         db.UserRoadmaps.Add(roadmap);
-        db.RoadmapProgress.AddRange(engine.Steps.Select(s => new RoadmapProgress
-        {
-            Id = Guid.NewGuid(),
-            RoadmapId = roadmap.Id,
-            StepId = s.Step.Id,
-            SortOrder = s.SortOrder,
-            Status = RoadmapStepStatus.NotStarted,
-        }));
+        db.RoadmapProgress.AddRange(engine.Steps.Select(s => new RoadmapProgress(roadmap.Id, s.Step.Id, s.SortOrder)));
 
         try
         {

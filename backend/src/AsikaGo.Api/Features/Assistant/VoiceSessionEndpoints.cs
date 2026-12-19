@@ -19,7 +19,7 @@ public static class VoiceSessionEndpoints
     }
 
     private static async Task<IResult> Create(HttpContext http, AppDbContext db, IConfiguration config,
-        OpenAIClient openAI, VoiceSessionBudget budget, VoiceSessionRequest request, CancellationToken ct)
+        PikoAssistant piko, VoiceSessionBudget budget, VoiceSessionRequest request, CancellationToken ct)
     {
         if (!config.GetValue<bool>("OpenAI:VoiceEnabled")) return Results.NotFound();
         if (!http.User.IsGoogleUser())
@@ -49,7 +49,7 @@ public static class VoiceSessionEndpoints
             return Results.Problem(statusCode: 429, type: "voice-daily-limit", detail: "You can start up to 3 talk sessions each day. Please try again tomorrow.");
 
         http.Response.Headers.CacheControl = "no-store";
-        try { return Results.Ok(await openAI.CreateVoiceSessionAsync(request.Sdp, context, documents, ct)); }
+        try { return Results.Ok(await piko.CreateVoiceSessionAsync(request.Sdp, context, documents, ct)); }
         catch (OpenAIException)
         {
             return Results.Problem(statusCode: 503, detail: "Talk mode could not connect. Please try again later.");

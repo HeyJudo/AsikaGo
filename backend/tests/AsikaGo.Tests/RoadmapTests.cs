@@ -242,11 +242,12 @@ public class RoadmapTests : IClassFixture<CustomWebApplicationFactory>
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
             var rows = db.RoadmapProgress.Where(p => p.RoadmapId == first.RoadmapId).ToList();
             var barangay = rows.Single(p => p.StepId == BarangayId);
-            barangay.Status = RoadmapStepStatus.Completed;
-            barangay.CompletedAt = doneAt;
-            barangay.SortOrder = 99;
-            rows.Single(p => p.StepId == RetailStepId).Status = RoadmapStepStatus.Completed;
-            db.RequirementProgress.Add(new RequirementProgress { RoadmapId = first.RoadmapId, RequirementId = RetailReq, IsPrepared = true, UpdatedAt = doneAt });
+            barangay.Complete(doneAt);
+            barangay.MoveTo(99);
+            rows.Single(p => p.StepId == RetailStepId).Complete(doneAt);
+            var retailDoc = new RequirementProgress(first.RoadmapId, RetailReq);
+            retailDoc.SetPrepared(true, doneAt);
+            db.RequirementProgress.Add(retailDoc);
             db.SaveChanges();
         }
 
@@ -350,8 +351,8 @@ public class RoadmapTests : IClassFixture<CustomWebApplicationFactory>
                 Description = "Apply for your business permit.", Actions = "Submit the form."
             });
             db.RoadmapProgress.AddRange(
-                new RoadmapProgress { RoadmapId = roadmap.RoadmapId, StepId = RetailStepId, SortOrder = 4 },
-                new RoadmapProgress { RoadmapId = roadmap.RoadmapId, StepId = bpldStepId, SortOrder = 5 });
+                new RoadmapProgress(roadmap.RoadmapId, RetailStepId, 4),
+                new RoadmapProgress(roadmap.RoadmapId, bpldStepId, 5));
 
             for (var i = branches.Length - 1; i >= 0; i--)
             {
