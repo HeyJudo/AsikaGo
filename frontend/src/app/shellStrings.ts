@@ -3,7 +3,7 @@ import type { Lang } from '@/lib/language'
 const en = {
   myBusiness: 'My Business',
   myRoadmap: 'My Roadmap',
-  accountMenu: 'Account menu',
+  accountMenu: (label: string) => (label === 'Account' ? 'Account menu' : `${label}, account menu`),
   account: 'Account',
   guest: 'Guest',
   accountCreated: (date: string) => `Account created ${date}`,
@@ -23,7 +23,7 @@ export const shellStrings: Record<Lang, typeof en> = {
   fil: {
     myBusiness: 'Negosyo Ko',
     myRoadmap: 'Roadmap Ko',
-    accountMenu: 'Menu ng account',
+    accountMenu: (label) => `${label}, menu ng account`,
     account: 'Account',
     guest: 'Guest',
     accountCreated: (date) => `Ginawa ang account noong ${date}`,

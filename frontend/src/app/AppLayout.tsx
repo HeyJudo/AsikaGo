@@ -46,6 +46,7 @@ function SiteHeader() {
   const onSignIn = pathname === '/sign-in'
   const name = user?.email || s.guest
   const onBusiness = pathname === '/my-business'
+  const accountLabel = onBusiness ? s.account : name
   // A guest's progress is tied to this browser session, so signing out loses it for good (S7-UX-07).
   const [confirmGuestSignOut, setConfirmGuestSignOut] = useState(false)
   const { link, pending, error } = useLinkGoogle(pathname)
@@ -71,14 +72,14 @@ function SiteHeader() {
             <LanguageSwitch />
             <DropdownMenu>
               <DropdownMenuTrigger
-                aria-label={s.accountMenu}
+                aria-label={s.accountMenu(accountLabel)}
                 className="flex min-h-11 min-w-0 max-sm:shrink-0 items-center gap-2 rounded-full p-0.5 text-white outline-none hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white data-[state=open]:bg-white/15 sm:pr-3"
               >
                 <span className="bg-gold text-navy flex size-10 shrink-0 items-center justify-center rounded-full">
                   <UserRound className="size-5" aria-hidden="true" />
                 </span>
                 <span className={'hidden min-w-0 max-w-48 truncate text-sm font-semibold sm:block'}>
-                  {onBusiness ? s.account : name}
+                  {accountLabel}
                 </span>
                 <ChevronDown className="size-4 shrink-0 max-sm:hidden" aria-hidden="true" />
               </DropdownMenuTrigger>
