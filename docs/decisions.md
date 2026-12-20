@@ -206,6 +206,10 @@ Release 1 ("Kaya ko pala ito") merges on December 20 and 21, during the D43 free
 
 The work has no Azure Boards tickets. The team lead chose not to create them.
 
+### D50. Release 1 demo fixes merge during the freeze (December 20, 2026)
+
+Five demo-path fixes for Release 1 merge on December 20 during the D43 freeze; the team lead approved the exception. They count pre-Release-1 shared documents as ready in every sharing step at read time without a migration, raise the inactive English/Filipino switch label contrast to WCAG AA, align the Account menu button's accessible name with its visible label in both languages, translate the guest "Sign in to add photo" button, and localize `formatCheckedDate` to `fil-PH` / `en-PH`.
+
 ## Doc drift to fix
 
 Backlog v1.1 moved US-002 (Preview) to Should Have and US-014 (Offices) to
