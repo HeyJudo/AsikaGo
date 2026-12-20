@@ -159,4 +159,47 @@ public class SharedDocumentTests : IClassFixture<SharedDocumentTests.Factory>
         Assert.True(Find(docs, IdInC).IsPrepared);
         Assert.Null(Find(docs, IdInA).NotApplicableReason);
     }
+
+    [Fact]
+    public async Task PreRelease1SharedDocumentReadyInOneStep_ShowsReadyInEverySharingStep()
+    {
+        using var client = await SignedIn("Sole Proprietorship");
+        var initialRoadmap = JsonSerializer.Deserialize<RoadmapResponse>(await client.GetStringAsync("/api/roadmap"), JsonOptions)!;
+        var (a, b, c) = (NumberOf(initialRoadmap, StepA), NumberOf(initialRoadmap, StepB), NumberOf(initialRoadmap, StepC));
+
+        // Simulate pre-Release-1 progress: only Step A's copy is marked prepared, Step B has an unchecked row, Step C has no row.
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var now = DateTimeOffset.UtcNow;
+            var preparedInA = new RequirementProgress(initialRoadmap.RoadmapId, IdInA);
+            preparedInA.SetPrepared(true, now);
+            var uncheckedInB = new RequirementProgress(initialRoadmap.RoadmapId, IdInB);
+            uncheckedInB.SetPrepared(false, now);
+            db.RequirementProgress.AddRange(preparedInA, uncheckedInB);
+            await db.SaveChangesAsync();
+        }
+
+        var docs = await Documents(client);
+        Assert.All(new[] { IdInA, IdInB, IdInC }, id => Assert.True(Find(docs, id).IsPrepared));
+        Assert.False(Find(docs, UnmappedInB).IsPrepared);
+        Assert.False(Find(docs, OwnersIdsInC).IsPrepared);
+
+        var roadmap = JsonSerializer.Deserialize<RoadmapResponse>(await client.GetStringAsync("/api/roadmap"), JsonOptions)!;
+        foreach (var stepNumber in new[] { a, b, c })
+        {
+            var step = roadmap.Steps.Single(s => s.Number == stepNumber);
+            Assert.Equal(1, step.PreparedCount);
+            Assert.Equal(RoadmapStepStatus.InProgress, step.Status);
+
+            var detail = JsonSerializer.Deserialize<StepDetailResponse>(await client.GetStringAsync($"/api/roadmap/steps/{stepNumber}"), JsonOptions)!;
+            Assert.Equal(RoadmapStepStatus.InProgress, detail.Status);
+            Assert.Single(detail.Requirements, r => r.SharedDocumentKey == SharedDocuments.ValidGovernmentId && r.IsPrepared);
+        }
+
+        // Unchecking from another sharing step still clears every copy.
+        Assert.Equal(HttpStatusCode.NoContent, (await Prepare(client, IdInB, false)).StatusCode);
+        var clearedDocs = await Documents(client);
+        Assert.All(new[] { IdInA, IdInB, IdInC }, id => Assert.False(Find(clearedDocs, id).IsPrepared));
+    }
 }

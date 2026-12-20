@@ -1,8 +1,9 @@
+import { getCurrentLanguage, type Lang } from '@/lib/language'
 import type { Requirement } from '@/lib/queries'
 
-export function formatCheckedDate(iso: string): string {
+export function formatCheckedDate(iso: string, lang: Lang = getCurrentLanguage()): string {
   const dateStr = iso.includes('T') ? iso : `${iso}T00:00:00`
-  return new Date(dateStr).toLocaleDateString('en-US', {
+  return new Date(dateStr).toLocaleDateString(lang === 'fil' ? 'fil-PH' : 'en-PH', {
     month: 'short',
     day: 'numeric',
     year: 'numeric',

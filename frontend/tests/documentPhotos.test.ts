@@ -12,7 +12,15 @@ let server: ViteDevServer
 let photosMod: typeof import('../src/features/progress/photos.ts')
 let DocumentPhotos: typeof import('../src/features/progress/DocumentPhotos.tsx').DocumentPhotos
 let AuthContext: typeof import('../src/app/AuthProvider.tsx').AuthContext
+let LanguageProvider: typeof import('../src/lib/language.tsx').LanguageProvider
 let ApiError: typeof import('../src/lib/api.ts').ApiError
+
+const localStore = new Map<string, string>()
+globalThis.localStorage = {
+  getItem: (k: string) => localStore.get(k) ?? null,
+  setItem: (k: string, v: string) => void localStore.set(k, v),
+  removeItem: (k: string) => void localStore.delete(k),
+} as Storage
 
 before(async () => {
   process.env.VITE_SUPABASE_URL ??= 'http://localhost'
@@ -21,6 +29,7 @@ before(async () => {
   photosMod = await server.ssrLoadModule('/src/features/progress/photos.ts')
   DocumentPhotos = (await server.ssrLoadModule('/src/features/progress/DocumentPhotos.tsx')).DocumentPhotos
   AuthContext = (await server.ssrLoadModule('/src/app/AuthProvider.tsx')).AuthContext
+  LanguageProvider = (await server.ssrLoadModule('/src/lib/language.tsx')).LanguageProvider
   ApiError = (await server.ssrLoadModule('/src/lib/api.ts')).ApiError
 })
 after(async () => { await server?.close() })
@@ -40,13 +49,15 @@ const lease = (count: number): Requirement => ({
   photos: Array.from({ length: count }, (_, i) => photo(i + 1)),
 })
 
-function render(requirement: Requirement, user: Partial<User> | null = null) {
+function render(requirement: Requirement, user: Partial<User> | null = null, lang: 'en' | 'fil' = 'en') {
+  localStore.set('asikago.lang', lang)
   const client = new QueryClient()
   return renderToStaticMarkup(
     createElement(QueryClientProvider, { client },
-      createElement(AuthContext.Provider, { value: { session: null, user: user as User | null, loading: false } },
-        createElement(MemoryRouter, null,
-          createElement(DocumentPhotos, { requirement, queryKey: ['roadmap-documents'] })))),
+      createElement(LanguageProvider, null,
+        createElement(AuthContext.Provider, { value: { session: null, user: user as User | null, loading: false } },
+          createElement(MemoryRouter, null,
+            createElement(DocumentPhotos, { requirement, queryKey: ['roadmap-documents'] }))))),
   )
 }
 
@@ -107,4 +118,8 @@ test('guests see Sign in to add photo with a lock icon; Google users see Add pho
   assert.doesNotMatch(googleHtml, /Sign in to add photo/)
   assert.match(googleHtml, /lucide-camera/)
   assert.doesNotMatch(googleHtml, /lucide-lock/)
+
+  const filGuestHtml = render(lease(0), { is_anonymous: true }, 'fil')
+  assert.match(filGuestHtml, /Mag-sign in para magdagdag ng picture/)
+  assert.doesNotMatch(filGuestHtml, /Sign in to add photo/)
 })
