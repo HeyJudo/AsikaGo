@@ -9,6 +9,7 @@ import { createServer, type ViteDevServer } from 'vite'
 let server: ViteDevServer
 let AssessmentPage: typeof import('../src/features/assessment/AssessmentPage.tsx').AssessmentPage
 let AuthContext: typeof import('../src/app/AuthProvider.tsx').AuthContext
+let LanguageProvider: typeof import('../src/lib/language.tsx').LanguageProvider
 
 // The page keeps an onboarding draft in sessionStorage (S7-UX-07); Node has none, so a Map stands in.
 const store = new Map<string, string>()
@@ -18,12 +19,20 @@ globalThis.sessionStorage = {
   removeItem: (k: string) => void store.delete(k),
 } as Storage
 
+const localStore = new Map<string, string>()
+globalThis.localStorage = {
+  getItem: (k: string) => localStore.get(k) ?? null,
+  setItem: (k: string, v: string) => void localStore.set(k, v),
+  removeItem: (k: string) => void localStore.delete(k),
+} as Storage
+
 before(async () => {
   process.env.VITE_SUPABASE_URL ??= 'http://localhost'
   process.env.VITE_SUPABASE_ANON_KEY ??= 'test-anon-key'
   server = await createServer({ server: { middlewareMode: true, watch: null, ws: false } })
   AssessmentPage = (await server.ssrLoadModule('/src/features/assessment/AssessmentPage.tsx')).AssessmentPage
   AuthContext = (await server.ssrLoadModule('/src/app/AuthProvider.tsx')).AuthContext
+  LanguageProvider = (await server.ssrLoadModule('/src/lib/language.tsx')).LanguageProvider
 })
 
 after(async () => { await server?.close() })
@@ -32,7 +41,8 @@ const profile = {
   businessName: 'My shop', businessType: 'Sole Proprietorship', categoryId: 'retail', registrationStatus: 'Planning',
 }
 
-function render(step: string, saved = false) {
+function render(step: string, saved = false, lang: 'en' | 'fil' = 'en') {
+  localStore.set('asikago.lang', lang)
   const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } })
   client.setQueryData(['assessment', 'options'], {
     businessTypes: ['Sole Proprietorship', 'Partnership'],
@@ -42,8 +52,9 @@ function render(step: string, saved = false) {
   client.setQueryData(['business-profile'], saved ? profile : null)
   const auth = { session: null, user: { id: 'guest-1' } as never, loading: false }
   const html = renderToStaticMarkup(createElement(QueryClientProvider, { client },
-    createElement(AuthContext.Provider, { value: auth },
-      createElement(MemoryRouter, { initialEntries: [`/assessment?step=${step}`] }, createElement(AssessmentPage)))))
+    createElement(LanguageProvider, null,
+      createElement(AuthContext.Provider, { value: auth },
+        createElement(MemoryRouter, { initialEntries: [`/assessment?step=${step}`] }, createElement(AssessmentPage))))))
   client.clear()
   return html
 }
@@ -75,11 +86,25 @@ test('Name keeps the existing four-question progress and direct links still clam
   assert.doesNotMatch(html, /Suggested from your description|We couldn&#x27;t tell/)
 })
 
-test('Intro greets with Piko above the heading, replacing the map pins', () => {
+test('Intro shows the 6 shop tiles with Piko face and the fallback pill', () => {
   const html = render('intro')
-  assert.match(html, /<svg[^>]*data-mood="0"[\s\S]*Hi, I&#x27;m Piko\.[\s\S]*<h1[^>]*>Let&#x27;s map your route\.<\/h1>/)
-  assert.doesNotMatch(html, /lucide-map-pin[ "]/)
-  assert.match(html, /Answer 4 quick questions/)
+  assert.match(html, /<svg[^>]*data-mood="0"[\s\S]*<h1[^>]*>What&#x27;s your business\?<\/h1>/)
+  assert.match(html, /Pick the closest one\. You can change it later\./)
+  for (const label of ['Sari-sari store', 'Carinderia', 'Milk tea &amp; coffee', 'Online seller', 'Barbershop', 'Laundry']) {
+    assert.match(html, new RegExp(label))
+  }
+  assert.equal(html.match(/aria-pressed="false"/g)?.length, 6)
+  assert.match(html, />Food</)
+  assert.match(html, /My business is different/)
+  assert.match(html, /About 1 minute · Pasig City only/)
+})
+
+test('Intro renders Filipino strings when language is set to fil', () => {
+  const html = render('intro', false, 'fil')
+  assert.match(html, /Ano&#x27;ng negosyo mo\?/)
+  assert.match(html, /Pumili ng pinakamalapit\. Puwede mo itong baguhin mamaya\./)
+  assert.match(html, /Iba ang negosyo ko/)
+  assert.match(html, /Mga 1 minuto · Pasig City lang/)
 })
 
 for (const [step, title] of [
@@ -97,7 +122,7 @@ for (const [step, title] of [
 }
 
 test('speech bubbles hug their text instead of stretching across wide screens', () => {
-  for (const html of [render('intro'), render('type')]) {
+  for (const html of [render('describe'), render('type')]) {
     const bubble = html.match(/<div data-piko-bubble="true" class="([^"]+)"/)?.[1]
     assert.ok(bubble, 'bubble rendered')
     assert.doesNotMatch(bubble, /(^| )flex-1( |$)/)

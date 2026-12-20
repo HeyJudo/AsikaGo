@@ -1,21 +1,24 @@
 import { Check, MapPin } from 'lucide-react'
 import { motion } from 'motion/react'
 import { cn } from 'cn'
+import { useStrings } from '@/lib/language'
+import { assessmentStrings } from './assessmentStrings'
 
 type Props = {
-  labels: string[]
+  labels: readonly string[]
   current: number // 0-based; the last label is the review stop
 }
 
 // Horizontal take on the landing route: dashed gold track, gold pins.
 export function RouteProgress({ labels, current }: Props) {
+  const s = useStrings(assessmentStrings)
   const last = labels.length - 1
-  const heading = current === last ? 'Review' : `Step ${current + 1} of ${last}`
+  const heading = current === last ? s.progressReview : s.progressStepOf(current + 1, last)
 
   return (
     <div
       role="progressbar"
-      aria-label="Progress"
+      aria-label={s.progressAriaLabel}
       aria-valuemin={1}
       aria-valuemax={labels.length}
       aria-valuenow={current + 1}
