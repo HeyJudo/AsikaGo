@@ -1,4 +1,5 @@
 import type { AssessmentOptions, BusinessProfile } from '@/lib/queries'
+import { assessmentStrings, type AssessmentStrings } from './assessmentStrings'
 
 export interface RoadmapChangeNotice {
   title: string
@@ -10,6 +11,7 @@ export function describeRoadmapChange(
   profile: Pick<BusinessProfile, 'businessType' | 'categoryId' | 'categoryName'> | null | undefined,
   next: { businessType: string; categoryId: string },
   categories: AssessmentOptions['categories'],
+  s: AssessmentStrings = assessmentStrings.en,
 ): RoadmapChangeNotice | null {
   if (!profile) return null
 
@@ -17,24 +19,20 @@ export function describeRoadmapChange(
   const categoryChanged = profile.categoryId !== next.categoryId
   if (!typeChanged && !categoryChanged) return null
 
-  const nextCategoryName = categories.find((c) => c.id === next.categoryId)?.name ?? 'your new category'
+  const nextCategoryName = categories.find((c) => c.id === next.categoryId)?.name ?? s.roadmapChangeFallbackCategory
 
   let summary: string
   if (typeChanged && categoryChanged) {
-    summary = `Changing your business type and category will update your roadmap for a ${next.businessType} (${nextCategoryName}) business.`
+    summary = s.roadmapChangeBoth(next.businessType, nextCategoryName)
   } else if (typeChanged) {
-    summary = `Changing your business type from ${profile.businessType} to ${next.businessType} will update your roadmap.`
+    summary = s.roadmapChangeType(profile.businessType, next.businessType)
   } else {
-    summary = `Changing your category from ${profile.categoryName} to ${nextCategoryName} will update your roadmap.`
+    summary = s.roadmapChangeCategory(profile.categoryName, nextCategoryName)
   }
 
   return {
-    title: 'Update your roadmap?',
+    title: s.roadmapChangeTitle,
     summary,
-    points: [
-      'Steps in both roadmaps keep their done status.',
-      'Document checks on removed steps are hidden.',
-      'Any new steps start as not started.',
-    ],
+    points: s.roadmapChangePoints,
   }
 }

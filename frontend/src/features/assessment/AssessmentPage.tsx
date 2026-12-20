@@ -6,7 +6,6 @@ import {
   ArrowRight,
   Building2,
   CircleHelp,
-  ClipboardList,
   Compass,
   FileCheck2,
   Loader2,
@@ -14,8 +13,6 @@ import {
   Lock,
   Mic,
   MicOff,
-  MapPinned,
-  Route,
   ShoppingBag,
   Sparkles,
   Store,
@@ -29,7 +26,8 @@ import {
 import { AnimatePresence, motion } from 'motion/react'
 import { useAuth } from '@/app/AuthProvider'
 import { ApiError, apiFetch } from '@/lib/api'
-import { useAssessmentOptions, useBusinessProfile, type BusinessProfile } from '@/lib/queries'
+import { useStrings } from '@/lib/language'
+import { useAssessmentOptions, useBusinessProfile, useSaveLogo, type BusinessProfile } from '@/lib/queries'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import {
   AlertDialog,
@@ -46,9 +44,12 @@ import { RadioGroup } from '@/components/ui/radio-group'
 import { ChoiceCard } from './ChoiceCard'
 import { NOT_SURE, NotSureHelper, answerOwner, helperAfterPick, type HelperAnswer } from './NotSureHelper'
 import { RouteProgress } from './RouteProgress'
+import { ShopTilesIntro } from './ShopTilesIntro'
+import { assessmentStrings } from './assessmentStrings'
 import { draftKey, parseDraft } from './draft'
 import { applySuggestions, EMPTY_SUGGESTIONS, extractionNextAction, readSuggestions, suggestionNotice, type SuggestedField, type Suggestions } from './extraction'
 import { describeRoadmapChange } from './roadmapChange'
+import { firstMissingStep, resolveShopTile, type ShopTile } from './shopTiles'
 import { DESCRIPTION_LIMIT, formatClock, RECORD_SECONDS } from './descriptionAudio'
 import { useDescriptionMic } from './useDescriptionMic'
 
@@ -58,16 +59,6 @@ type Values = Record<Field, string>
 const STEPS = ['intro', 'describe', 'name', 'type', 'category', 'status', 'review'] as const
 type Step = (typeof STEPS)[number]
 
-const PROGRESS_LABELS = ['Name', 'Type', 'Category', 'Status', 'Review']
-
-// Exact wording must match US-001-BE-03 validation messages
-const ERROR_MESSAGES = {
-  businessType: 'Please choose a business type.',
-  categoryId: 'Please choose a business category.',
-  registrationStatus: 'Please tell us where you are in the process.',
-  businessName: 'Business name must be 100 characters or less.',
-} as const
-
 const FIELD_STEP: Record<Field, Step> = {
   businessName: 'name',
   businessType: 'type',
@@ -75,15 +66,6 @@ const FIELD_STEP: Record<Field, Step> = {
   registrationStatus: 'status',
 }
 const FIELD_ORDER: Field[] = ['businessName', 'businessType', 'categoryId', 'registrationStatus']
-
-// Wireframe copy, keyed by the exact API strings; unknown values fall back to the raw name
-const TYPE_DESCRIPTIONS: Record<string, string> = {
-  'Sole Proprietorship': 'You own the business alone. Most small businesses and sari-sari stores start here.',
-  Partnership: 'Two or more people run the business together and share profits and responsibilities.',
-  Corporation: 'A separate legal entity owned by shareholders. Common for larger or investor-backed businesses.',
-  'One Person Corporation':
-    'Like a corporation, but owned by a single person. Gives you limited liability without needing co-founders.',
-}
 
 const TYPE_ICONS: Record<string, LucideIcon> = {
   'Sole Proprietorship': User,
@@ -98,20 +80,10 @@ const CATEGORY_ICONS: Record<string, LucideIcon> = {
   Services: Wrench,
 }
 
-const STATUS_COPY: Record<string, { label: string; description: string; icon: LucideIcon }> = {
-  Planning: { label: "Planning — I haven't started yet", description: 'I want to know what I need before I begin.', icon: Compass },
-  Started: {
-    label: "Started — I've done some papers already",
-    description: "For example, I've registered my business name or got my barangay clearance.",
-    icon: FileCheck2,
-  },
+const STATUS_ICONS: Record<string, LucideIcon> = {
+  Planning: Compass,
+  Started: FileCheck2,
 }
-
-const INTRO_ROWS = [
-  { icon: ClipboardList, text: 'Tell us about your business' },
-  { icon: MapPinned, text: "We match Pasig City's permits" },
-  { icon: Route, text: 'Get your step-by-step roadmap' },
-]
 
 function FieldError({ id, message }: { id: string; message: string }) {
   return (
@@ -211,12 +183,14 @@ function Tap({ children }: { children: React.ReactNode }) {
 }
 
 export function AssessmentPage() {
+  const s = useStrings(assessmentStrings)
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
 
   const { data: options, isLoading: optionsLoading, isError: optionsError, refetch: refetchOptions } = useAssessmentOptions()
   const { data: profile, isLoading: profileLoading, isError: profileError, refetch: refetchProfile } = useBusinessProfile()
+  const saveLogoMutation = useSaveLogo()
 
   const { user } = useAuth()
   const key = draftKey(user?.id ?? 'none')
@@ -225,6 +199,7 @@ export function AssessmentPage() {
   const [values, setValues] = useState<Values>(
     restored?.values ?? { businessName: '', businessType: '', categoryId: '', registrationStatus: '' },
   )
+  const [logoPreset, setLogoPreset] = useState<string | null>(restored?.logoPreset ?? null)
 
   const [prefilled, setPrefilled] = useState(!!restored)
   const [description, setDescription] = useState(restored?.description ?? '')
@@ -255,9 +230,9 @@ export function AssessmentPage() {
   // Kept across a refresh only: leaving the page (or saving, which navigates away) drops the draft.
   useEffect(() => {
     if (profileLoading) return
-    sessionStorage.setItem(key, JSON.stringify({ values, description }))
+    sessionStorage.setItem(key, JSON.stringify(logoPreset ? { values, description, logoPreset } : { values, description }))
     return () => sessionStorage.removeItem(key)
-  }, [key, profileLoading, values, description])
+  }, [key, profileLoading, values, description, logoPreset])
 
   const isLoading = optionsLoading || profileLoading
   const isError = optionsError || profileError
@@ -268,7 +243,8 @@ export function AssessmentPage() {
   const requestedStep = STEPS.find((s) => s === requested)
   let step: Step = requestedStep ?? (profile ? 'review' : 'intro')
   if (profile && (step === 'intro' || step === 'describe')) step = 'review'
-  const missing = !values.businessType ? 'type' : !values.categoryId ? 'category' : !values.registrationStatus ? 'status' : null
+  const nextRequired = firstMissingStep(values)
+  const missing = nextRequired === 'review' ? null : nextRequired
   if (missing && STEPS.indexOf(step) > STEPS.indexOf(missing)) step = missing
   const stepIndex = STEPS.indexOf(step)
   const mic = useDescriptionMic(ready && step === 'describe' ? key : null)
@@ -338,7 +314,32 @@ export function AssessmentPage() {
 
   function setValue(field: Field, value: string) {
     if (field === 'businessType' || field === 'categoryId') manual.current[field] = true
+    if (field === 'categoryId' && value !== values.categoryId) setLogoPreset(null)
     setValues((prev) => ({ ...prev, [field]: value }))
+  }
+
+  function confirmShopTile(tile: ShopTile) {
+    if (!options) return
+    const resolved = resolveShopTile(tile, options.categories)
+    setValue('businessType', resolved.businessType)
+    setValue('categoryId', resolved.categoryId)
+    setLogoPreset(resolved.logoPreset)
+    setSuggestions(EMPTY_SUGGESTIONS)
+    setExtractionAttempted(false)
+    clearError('businessType')
+    clearError('categoryId')
+    returnToReview.current = false
+    const nextValues = {
+      ...values,
+      businessType: resolved.businessType,
+      categoryId: resolved.categoryId,
+    }
+    go(firstMissingStep(nextValues))
+  }
+
+  function chooseDifferentBusiness() {
+    setLogoPreset(null)
+    go('describe')
   }
 
   // Opening "Not sure" is not an answer, so a later extraction may still fill the type.
@@ -422,7 +423,7 @@ export function AssessmentPage() {
           <span className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-gold">
             <Sparkles className="size-4" aria-hidden="true" />
           </span>
-          <span><strong>Suggested from your description.</strong> You can change it.</span>
+          <span><strong>{s.suggestedBannerStrong}</strong> {s.suggestedBannerRest}</span>
         </p>
       )
     }
@@ -433,7 +434,7 @@ export function AssessmentPage() {
           <Info className="size-4" aria-hidden="true" />
         </span>
         <div>
-          <p>We couldn't tell from your description. Please choose below.</p>
+          <p>{s.suggestionFallback}</p>
           {field === 'businessType' && (
             <button
               type="button"
@@ -444,7 +445,7 @@ export function AssessmentPage() {
               }}
             >
               <CircleHelp className="size-4 shrink-0" aria-hidden="true" />
-              Not sure? Answer one question
+              {s.notSureAnswerOne}
             </button>
           )}
         </div>
@@ -452,9 +453,16 @@ export function AssessmentPage() {
     )
   }
 
+  const errorMessages: Record<Field, string> = {
+    businessType: s.errorBusinessType,
+    categoryId: s.errorCategoryId,
+    registrationStatus: s.errorRegistrationStatus,
+    businessName: s.errorBusinessName,
+  }
+
   function fieldError(field: Field, v: Values) {
-    if (field === 'businessName') return v.businessName.length > 100 ? ERROR_MESSAGES.businessName : undefined
-    return v[field] ? undefined : ERROR_MESSAGES[field]
+    if (field === 'businessName') return v.businessName.length > 100 ? errorMessages.businessName : undefined
+    return v[field] ? undefined : errorMessages[field]
   }
 
   // Show errors and send the user to the earliest step that has one
@@ -488,11 +496,19 @@ export function AssessmentPage() {
   }
 
   const saveMutation = useMutation({
-    mutationFn: (payload: Values) =>
-      apiFetch<BusinessProfile>('/api/business-profile', {
+    mutationFn: async (payload: { values: Values; logoPreset: string | null }) => {
+      const saved = await apiFetch<BusinessProfile>('/api/business-profile', {
         method: 'PUT',
-        body: JSON.stringify(payload),
-      }),
+        body: JSON.stringify(payload.values),
+      })
+      if (!payload.logoPreset) return saved
+      try {
+        return await saveLogoMutation.mutateAsync(payload.logoPreset)
+      } catch {
+        // Profile save already succeeded; don't block onboarding if the preset logo request fails.
+        return saved
+      }
+    },
     onSuccess: (saved) => {
       // Seed the cache so My Business doesn't see the stale null profile and bounce back
       queryClient.setQueryData(['business-profile'], saved)
@@ -513,7 +529,7 @@ export function AssessmentPage() {
     return !message
   }
 
-  const roadmapChange = options ? describeRoadmapChange(profile, values, options.categories) : null
+  const roadmapChange = options ? describeRoadmapChange(profile, values, options.categories, s) : null
 
   function save() {
     setSaveNetworkError(false)
@@ -527,13 +543,13 @@ export function AssessmentPage() {
       setConfirmingRoadmapChange(true)
       return
     }
-    saveMutation.mutate(values)
+    saveMutation.mutate({ values, logoPreset })
   }
 
   function confirmSave() {
     setSaveNetworkError(false)
     setConfirmingRoadmapChange(false)
-    saveMutation.mutate(values)
+    saveMutation.mutate({ values, logoPreset })
   }
 
   const submitStep = (field: Field) => (e: React.FormEvent) => {
@@ -575,97 +591,71 @@ export function AssessmentPage() {
   const nextButton = (
     <Tap>
       <Button type="submit" className={BUTTON_PRIMARY}>
-        Next
+        {s.next}
         <ArrowRight className="size-4" aria-hidden="true" />
       </Button>
     </Tap>
   )
 
+  const statusCopy: Record<string, { label: string; description: string; icon: LucideIcon }> = {
+    Planning: {
+      label: s.statusPlanningLabel,
+      description: s.statusPlanningDescription,
+      icon: STATUS_ICONS.Planning,
+    },
+    Started: {
+      label: s.statusStartedLabel,
+      description: s.statusStartedDescription,
+      icon: STATUS_ICONS.Started,
+    },
+  }
+
   function renderStep() {
     if (!options) return null
     const categoryName = options.categories.find((c) => c.id === values.categoryId)?.name
     const reviewRows: { label: string; value: string; to?: Step; muted?: boolean }[] = [
-      { label: 'Business name', value: values.businessName || 'Not set (optional)', to: 'name', muted: !values.businessName },
-      { label: 'Business type', value: values.businessType, to: 'type' },
-      { label: 'Category', value: categoryName ?? '', to: 'category' },
-      { label: 'City', value: 'Pasig City' },
-      { label: 'Status', value: STATUS_COPY[values.registrationStatus]?.label ?? values.registrationStatus, to: 'status' },
+      { label: s.reviewBusinessName, value: values.businessName || s.reviewNotSet, to: 'name', muted: !values.businessName },
+      { label: s.reviewBusinessType, value: values.businessType, to: 'type' },
+      { label: s.reviewCategory, value: categoryName ?? '', to: 'category' },
+      { label: s.reviewCity, value: s.reviewCityValue },
+      { label: s.reviewStatus, value: statusCopy[values.registrationStatus]?.label ?? values.registrationStatus, to: 'status' },
     ]
 
     switch (step) {
       case 'intro':
-        return (
-          <StepFrame
-            key={step} title="Let's map your route." dir={travel.dir} focusField={false}
-            lead={
-              <div className="mb-4 flex items-center gap-3">
-                <Piko className="h-32 w-auto shrink-0 sm:h-40" />
-                <Bubble><p className="text-base font-bold text-navy">Hi, I'm Piko.</p></Bubble>
-              </div>
-            }
-          >
-            <p className="mb-6 text-muted-foreground text-sm">
-              Answer 4 quick questions and we'll build your Pasig City registration roadmap.
-            </p>
-            <ul className="space-y-3">
-              {INTRO_ROWS.map(({ icon: Icon, text }, i) => (
-                <motion.li
-                  key={text}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: 0.15 + i * 0.08 }}
-                  className="flex items-center gap-3 rounded-2xl bg-cream p-3 text-sm font-medium text-navy"
-                >
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white text-brand">
-                    <Icon className="size-5" aria-hidden="true" />
-                  </span>
-                  {text}
-                </motion.li>
-              ))}
-            </ul>
-            <p className="mt-4 text-center text-xs text-muted-foreground">About 1 minute · Pasig City only</p>
-            <Actions>
-              <Tap>
-                <Button type="button" className={BUTTON_PRIMARY} onClick={() => go('describe')}>
-                  Let's go
-                  <ArrowRight className="size-4" aria-hidden="true" />
-                </Button>
-              </Tap>
-            </Actions>
-          </StepFrame>
-        )
+        return null
 
       case 'describe':
         return (
           <StepFrame
-            key={step} title="Tell us about your business." dir={travel.dir} focusField={false} piko={extracting ? 2 : 1}
+            key={step} title={s.describeTitle} dir={travel.dir} focusField={false} piko={extracting ? 2 : 1}
             lead={
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-block rounded-full bg-cream-deep px-2.5 py-1 text-xs font-semibold text-navy">Optional · saves you time</span>
+                <span className="inline-block rounded-full bg-cream-deep px-2.5 py-1 text-xs font-semibold text-navy">{s.describeOptionalBadge}</span>
                 <button
                   type="button"
                   onClick={skipDescription}
                   className="inline-flex min-h-11 items-center rounded-lg px-1 text-xs font-semibold text-brand underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-navy"
                 >
-                  Skip, I'll choose myself
+                  {s.describeSkip}
                 </button>
               </div>
             }
           >
             <form onSubmit={extractDescription} noValidate>
               <p id="describe-help" className="text-sm text-muted-foreground">
-                {mic.supported ? 'Write or say it' : 'Write it'} in your own words, in English, Tagalog, or Taglish. We'll use it to fill in your business type and category. You can change them after.
+                {mic.supported ? s.describeHelpWithMic : s.describeHelpNoMic}
               </p>
-              <p className="mt-4 text-sm font-semibold text-navy">A good description says:</p>
+              <p className="mt-4 text-sm font-semibold text-navy">{s.describeGoodLabel}</p>
               <ul className="mt-2 flex flex-wrap gap-2 text-[13px] font-semibold text-navy">
                 <li className="flex items-center gap-1.5 rounded-full border border-cream-deep bg-cream px-3 py-1.5">
-                  <ShoppingBag className="size-4 text-brand" aria-hidden="true" />What you sell or do
+                  <ShoppingBag className="size-4 text-brand" aria-hidden="true" />{s.describeGoodSell}
                 </li>
                 <li className="flex items-center gap-1.5 rounded-full border border-cream-deep bg-cream px-3 py-1.5">
-                  <Users className="size-4 text-brand" aria-hidden="true" />Who owns it
+                  <Users className="size-4 text-brand" aria-hidden="true" />{s.describeGoodOwner}
                 </li>
               </ul>
-              <label htmlFor="describe" className="mt-5 mb-2 block text-sm font-semibold text-navy">What does your business do, and who owns it?</label>
+              <label htmlFor="describe" className="mt-5 mb-2 block text-sm font-semibold text-navy">{s.describeFieldLabel}</label>
               {mic.supported && (
                 <div className="mb-3">
                   {mic.busy ? (
@@ -674,16 +664,16 @@ export function AssessmentPage() {
                         <>
                           <div className="flex items-center gap-2">
                             <span aria-hidden="true" className="size-2 rounded-full bg-red-400 motion-safe:animate-pulse" />
-                            <strong>Recording…</strong>
-                            <span className="text-xs tabular-nums">{formatClock(mic.seconds)} of 1:00</span>
-                            <Button autoFocus type="button" variant="secondary" className="ml-auto min-h-11 bg-white text-navy" onClick={mic.stop}>Stop</Button>
+                            <strong>{s.describeRecording}</strong>
+                            <span className="text-xs tabular-nums">{s.describeClockOf(formatClock(mic.seconds))}</span>
+                            <Button autoFocus type="button" variant="secondary" className="ml-auto min-h-11 bg-white text-navy" onClick={mic.stop}>{s.describeStop}</Button>
                           </div>
                           <div aria-hidden="true" className="mt-2 h-1 overflow-hidden rounded-full bg-white/25">
                             <div className="h-full bg-gold" style={{ width: `${100 * mic.seconds / RECORD_SECONDS}%` }} />
                           </div>
                         </>
                       ) : (
-                        <><strong>Writing down what you said…</strong><p className="text-sm">This takes a few seconds.</p></>
+                        <><strong>{s.describeWritingTitle}</strong><p className="text-sm">{s.describeTakesSeconds}</p></>
                       )}
                     </div>
                   ) : (
@@ -695,11 +685,11 @@ export function AssessmentPage() {
                         void mic.start(description, setDescription)
                       }}>
                       <span className="grid size-7 place-items-center rounded-full bg-gold"><Mic aria-hidden="true" /></span>
-                      {mic.phase === 'permission' ? 'Waiting for mic permission…' : mic.added ? 'Speak again' : 'Speak instead'}
+                      {mic.phase === 'permission' ? s.describeMicPermission : mic.added ? s.describeSpeakAgain : s.describeSpeakInstead}
                     </Button>
                   )}
                   <span role="status" className="sr-only">
-                    {mic.phase === 'recording' ? 'Recording. Tap Stop when you’re done.' : mic.phase === 'writing' ? 'Writing down what you said.' : mic.review ? 'Added what you said to the box.' : ''}
+                    {mic.phase === 'recording' ? s.describeSrRecording : mic.phase === 'writing' ? s.describeSrWriting : mic.review ? s.describeSrAdded : ''}
                   </span>
                 </div>
               )}
@@ -711,7 +701,7 @@ export function AssessmentPage() {
                   setDescriptionError(false)
                   setExtractionUnclear(false)
                 }}
-                placeholder="e.g. Nagtitinda ako ng lutong ulam sa harap ng bahay namin. Ako lang ang may-ari."
+                placeholder={s.describePlaceholder}
                 aria-invalid={descriptionError}
                 aria-describedby={`describe-help describe-count${mic.notice ? ' describe-mic-note' : ''}${descriptionError ? ' describe-error' : ''}${extractionUnclear ? ' describe-unclear' : ''}`}
                 className={`min-h-38 w-full resize-y rounded-2xl border-2 bg-cream px-3.5 py-3 text-base text-navy transition-colors focus-visible:bg-white focus-visible:outline-none focus-visible:ring-4 ${descriptionError ? 'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20' : 'border-cream-deep focus-visible:border-navy focus-visible:ring-gold/45'} ${extracting ? 'opacity-75' : ''}`}
@@ -727,7 +717,7 @@ export function AssessmentPage() {
               <div className="mt-2 flex flex-wrap items-start justify-between gap-2">
                 <p className="flex min-w-0 flex-1 items-start gap-1.5 rounded-lg bg-brand/6 px-2.5 py-1 text-xs text-navy">
                   <Lock className="mt-0.5 size-3.5 shrink-0 text-brand" aria-hidden="true" />
-                  AI uses your description to suggest answers. We don’t add it to your business profile or save your recording.
+                  {s.describePrivacy}
                 </p>
                 <span id="describe-count" className={`shrink-0 text-xs tabular-nums ${description.length === 1000 ? 'font-bold text-navy' : 'text-muted-foreground'}`}>
                   {description.length} / 1000
@@ -738,7 +728,7 @@ export function AssessmentPage() {
                   <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-destructive text-white">
                     <AlertCircle className="size-4" aria-hidden="true" />
                   </span>
-                  Write a few words about your business, or skip this.
+                  {s.describeEmptyError}
                 </p>
               )}
               {extractionUnclear && (
@@ -746,7 +736,7 @@ export function AssessmentPage() {
                   <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-white text-brand">
                     <Info className="size-4" aria-hidden="true" />
                   </span>
-                  We couldn't tell your business type or category from that. Add what you sell and who owns it, or skip.
+                  {s.describeUnclear}
                 </p>
               )}
               <div role="status">
@@ -756,8 +746,8 @@ export function AssessmentPage() {
                       <Piko board="face" mood={2} className="size-10" />
                     </span>
                     <p className="text-sm">
-                      <strong>Reading what you wrote…</strong>
-                      <span className="block text-[13px] text-muted-foreground">This takes a few seconds.</span>
+                      <strong>{s.describeReadingTitle}</strong>
+                      <span className="block text-[13px] text-muted-foreground">{s.describeTakesSeconds}</span>
                     </p>
                     <div className="absolute bottom-0 left-0 h-[3px] w-1/3 bg-gold motion-safe:animate-[reading-sweep_1.4s_linear_infinite]" aria-hidden="true" />
                   </div>
@@ -765,10 +755,10 @@ export function AssessmentPage() {
               </div>
               <Actions>
                 <Button type="button" variant="secondary" className="h-12 min-h-12 flex-1 rounded-xl text-[15px]" onClick={skipDescription}>
-                  Skip, I'll choose myself
+                  {s.describeSkip}
                 </Button>
                 <Button type="submit" disabled={extracting || mic.busy} className={`${BUTTON_PRIMARY} min-h-12 focus-visible:ring-navy/40`}>
-                  Fill in my answers<ArrowRight className="size-4" aria-hidden="true" />
+                  {s.describeSubmit}<ArrowRight className="size-4" aria-hidden="true" />
                 </Button>
               </Actions>
             </form>
@@ -777,16 +767,16 @@ export function AssessmentPage() {
 
       case 'name':
         return (
-          <StepFrame key={step} title="What's your business called?" dir={travel.dir} focusField={focusField} piko={1}>
+          <StepFrame key={step} title={s.nameTitle} dir={travel.dir} focusField={focusField} piko={1}>
             <form onSubmit={submitStep('businessName')} noValidate>
               <p id="businessName-help" className="text-sm text-muted-foreground">
-                You can use your own name if you haven't picked one yet. This won't be your official registered name.
+                {s.nameHelp}
               </p>
               <Input
                 id="businessName"
-                aria-label="Business name (optional)"
+                aria-label={s.nameAriaLabel}
                 className="mt-6 h-12 rounded-xl bg-white text-base"
-                placeholder="e.g. Maria's Karinderya, Juan's Bakery…"
+                placeholder={s.namePlaceholder}
                 autoComplete="organization"
                 value={values.businessName}
                 onChange={(e) => {
@@ -800,7 +790,7 @@ export function AssessmentPage() {
               <Actions>
                 <Tap>
                   <Button type="button" variant="secondary" className="h-12 flex-1 rounded-xl text-[15px]" onClick={next}>
-                    Skip for now
+                    {s.skipForNow}
                   </Button>
                 </Tap>
                 {nextButton}
@@ -811,13 +801,13 @@ export function AssessmentPage() {
 
       case 'type':
         return (
-          <StepFrame key={step} title="What type of business is it?" dir={travel.dir} focusField={focusField} piko={1}>
+          <StepFrame key={step} title={s.typeTitle} dir={travel.dir} focusField={focusField} piko={1}>
             <form onSubmit={submitStep('businessType')} noValidate>
-              <p className="text-sm text-muted-foreground">Choose the structure that best fits how you run your business.</p>
+              <p className="text-sm text-muted-foreground">{s.typeHelp}</p>
               {suggestionHint('businessType')}
               {choiceGroup(
                 'businessType',
-                'Business type',
+                s.typeGroupLabel,
                 <>
                   {options.businessTypes.map((type, i) => (
                     <ChoiceCard
@@ -826,8 +816,8 @@ export function AssessmentPage() {
                       id={`type-${type}`}
                       icon={TYPE_ICONS[type] ?? User}
                       title={type}
-                      description={TYPE_DESCRIPTIONS[type]}
-                      tag={suggestions.businessType === type ? 'Suggested' : undefined}
+                      description={s.typeDescriptions[type]}
+                      tag={suggestions.businessType === type ? s.suggestedTag : undefined}
                       selected={values.businessType === type}
                       index={i}
                       invalid={!!errors.businessType}
@@ -837,8 +827,8 @@ export function AssessmentPage() {
                     value={NOT_SURE}
                     id="type-not-sure"
                     icon={CircleHelp}
-                    title="Not sure"
-                    description="Answer one question and we'll help you pick."
+                    title={s.notSureTitle}
+                    description={s.notSureDescription}
                     selected={notSurePicked}
                     index={options.businessTypes.length}
                     invalid={!!errors.businessType}
@@ -863,15 +853,15 @@ export function AssessmentPage() {
 
       case 'category':
         return (
-          <StepFrame key={step} title="What does your business do?" dir={travel.dir} focusField={focusField} piko={1}>
+          <StepFrame key={step} title={s.categoryTitle} dir={travel.dir} focusField={focusField} piko={1}>
             <form onSubmit={submitStep('categoryId')} noValidate>
               <p className="text-sm text-muted-foreground">
-                Pick the category that best describes what your business does. This helps us find the right permits for you.
+                {s.categoryHelp}
               </p>
               {suggestionHint('categoryId')}
               {choiceGroup(
                 'categoryId',
-                'Business category',
+                s.categoryGroupLabel,
                 options.categories.map((cat, i) => (
                   <ChoiceCard
                     key={cat.id}
@@ -880,7 +870,7 @@ export function AssessmentPage() {
                     icon={CATEGORY_ICONS[cat.name] ?? Store}
                     title={cat.name}
                     description={cat.description ?? undefined}
-                    tag={suggestions.categoryId === cat.id ? 'Suggested' : undefined}
+                    tag={suggestions.categoryId === cat.id ? s.suggestedTag : undefined}
                     selected={values.categoryId === cat.id}
                     index={i}
                     invalid={!!errors.categoryId}
@@ -894,16 +884,16 @@ export function AssessmentPage() {
 
       case 'status':
         return (
-          <StepFrame key={step} title="Where are you in the process?" dir={travel.dir} focusField={focusField} piko={1}>
+          <StepFrame key={step} title={s.statusTitle} dir={travel.dir} focusField={focusField} piko={1}>
             <form onSubmit={submitStep('registrationStatus')} noValidate>
               <p className="text-sm text-muted-foreground">
-                Already done some steps? You can mark them as done on your roadmap.
+                {s.statusHelp}
               </p>
               {choiceGroup(
                 'registrationStatus',
-                'Registration status',
+                s.statusGroupLabel,
                 options.registrationStatuses.map((status, i) => {
-                  const copy = STATUS_COPY[status]
+                  const copy = statusCopy[status]
                   return (
                     <ChoiceCard
                       key={status}
@@ -927,20 +917,20 @@ export function AssessmentPage() {
 
       case 'review':
         return (
-          <StepFrame key={step} title="Here's your route." dir={travel.dir} focusField={false}>
+          <StepFrame key={step} title={s.reviewTitle} dir={travel.dir} focusField={false}>
             {saveNetworkError && (
               <Alert variant="destructive" className="mt-4">
                 <AlertCircle className="h-4 w-4" />
-                <AlertTitle>We couldn't save your answers.</AlertTitle>
+                <AlertTitle>{s.saveErrorTitle}</AlertTitle>
                 <AlertDescription className="mt-2 flex flex-col items-start gap-3">
-                  Something went wrong on our end. Your answers are still here — don't refresh the page.
+                  {s.saveErrorBody}
                   <Button variant="outline" className="h-11" onClick={confirmSave} disabled={saveMutation.isPending}>
-                    Try again
+                    {s.tryAgain}
                   </Button>
                 </AlertDescription>
               </Alert>
             )}
-            <p className="text-sm text-muted-foreground">Check your answers before we build your roadmap.</p>
+            <p className="text-sm text-muted-foreground">{s.reviewSubtitle}</p>
             <dl className="mt-4 divide-y divide-border rounded-2xl border bg-cream/50 px-4">
               {reviewRows.map((row, i) => (
                 <motion.div
@@ -961,10 +951,10 @@ export function AssessmentPage() {
                       type="button"
                       variant="ghost"
                       className="h-11 shrink-0 px-3 text-brand"
-                      aria-label={`Edit ${row.label.toLowerCase()}`}
+                      aria-label={s.editFieldAria(row.label)}
                       onClick={() => edit(row.to!)}
                     >
-                      Edit
+                      {s.edit}
                     </Button>
                   )}
                 </motion.div>
@@ -979,19 +969,19 @@ export function AssessmentPage() {
               >
                 {saveMutation.isPending ? (
                   <>
-                    Saving…
+                    {s.saving}
                     <Loader2 className="size-4 animate-spin" aria-hidden="true" />
                   </>
                 ) : (
                   <>
-                    Save and continue
+                    {s.saveAndContinue}
                     <ArrowRight className="size-4" aria-hidden="true" />
                   </>
                 )}
               </Button>
             </motion.div>
             <p className="mt-4 text-center text-sm text-muted-foreground">
-              <strong>Pasig City only</strong> for now. You can change your answers later.
+              <strong>{s.reviewPasigStrong}</strong>{s.reviewPasigRest}
             </p>
             <AlertDialog
               open={confirmingRoadmapChange && roadmapChange !== null}
@@ -1013,13 +1003,13 @@ export function AssessmentPage() {
                 </AlertDialogDescription>
                 <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                   <AlertDialogCancel className="border-border text-navy hover:bg-cream inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border bg-white px-5 text-sm font-semibold">
-                    Cancel
+                    {s.cancel}
                   </AlertDialogCancel>
                   <AlertDialogAction
                     onClick={confirmSave}
                     className="bg-navy hover:bg-navy/90 inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full px-5 text-sm font-semibold text-white"
                   >
-                    Update roadmap
+                    {s.updateRoadmap}
                   </AlertDialogAction>
                 </div>
               </AlertDialogContent>
@@ -1027,6 +1017,10 @@ export function AssessmentPage() {
           </StepFrame>
         )
     }
+  }
+
+  if (ready && step === 'intro') {
+    return <ShopTilesIntro onConfirm={confirmShopTile} onDifferent={chooseDifferentBusiness} />
   }
 
   return (
@@ -1040,19 +1034,19 @@ export function AssessmentPage() {
       >
         {isLoading && (
           <>
-            <h1 className="sr-only">Business assessment</h1>
-            <p className="animate-pulse py-10 text-center text-sm text-muted-foreground">Loading form…</p>
+            <h1 className="sr-only">{s.assessmentSrTitle}</h1>
+            <p className="animate-pulse py-10 text-center text-sm text-muted-foreground">{s.loadingForm}</p>
           </>
         )}
 
         {isError && (
           <>
-            <h1 className="sr-only">Business assessment</h1>
+            <h1 className="sr-only">{s.assessmentSrTitle}</h1>
             <Alert variant="destructive">
               <AlertCircle className="h-4 w-4" />
-              <AlertTitle>Couldn't load the form</AlertTitle>
+              <AlertTitle>{s.loadErrorTitle}</AlertTitle>
               <AlertDescription className="mt-2 flex flex-col items-start gap-3">
-                Something went wrong while fetching form data.
+                {s.loadErrorBody}
                 <Button
                   variant="outline"
                   className="h-11"
@@ -1061,7 +1055,7 @@ export function AssessmentPage() {
                     void refetchProfile()
                   }}
                 >
-                  Retry
+                  {s.retry}
                 </Button>
               </AlertDescription>
             </Alert>
@@ -1070,7 +1064,7 @@ export function AssessmentPage() {
 
         {ready && (
           <>
-            {step !== 'intro' && step !== 'describe' && <RouteProgress labels={PROGRESS_LABELS} current={stepIndex - 2} />}
+            {step !== 'describe' && <RouteProgress labels={s.progressLabels} current={stepIndex - 2} />}
             <div className="-mx-1 overflow-x-clip px-1 pb-1">
               <AnimatePresence mode="wait" custom={travel.dir}>
                 {renderStep()}

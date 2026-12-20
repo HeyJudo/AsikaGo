@@ -3,6 +3,7 @@
 export interface Draft {
   values: { businessName: string; businessType: string; categoryId: string; registrationStatus: string }
   description: string
+  logoPreset?: string
 }
 
 const FIELDS = ['businessName', 'businessType', 'categoryId', 'registrationStatus'] as const
@@ -14,7 +15,8 @@ export function parseDraft(raw: string | null): Draft | null {
     const draft = JSON.parse(raw ?? '')
     if (typeof draft?.description !== 'string' || !FIELDS.every((f) => typeof draft.values?.[f] === 'string')) return null
     const values = Object.fromEntries(FIELDS.map((f) => [f, draft.values[f]])) as Draft['values']
-    return { values, description: draft.description }
+    const logoPreset = typeof draft.logoPreset === 'string' && draft.logoPreset ? draft.logoPreset : undefined
+    return logoPreset ? { values, description: draft.description, logoPreset } : { values, description: draft.description }
   } catch {
     return null
   }
