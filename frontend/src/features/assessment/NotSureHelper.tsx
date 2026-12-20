@@ -2,6 +2,8 @@ import { Building2, CircleCheck, CircleHelp, User, Users } from 'lucide-react'
 import { motion } from 'motion/react'
 import { RadioGroup as RadioGroupPrimitive } from 'radix-ui'
 import { cn } from 'cn'
+import { useStrings } from '@/lib/language'
+import { assessmentStrings } from './assessmentStrings'
 
 // RadioGroup value of the "Not sure" card. Never stored in values.businessType.
 export const NOT_SURE = 'not-sure'
@@ -21,27 +23,16 @@ export function helperAfterPick(helper: HelperAnswer | null) {
   return helper === 'yes' ? null : helper
 }
 
-// Text from docs/qa/business-type-helper.md (US-012-AI-01). Copy exactly.
-const TEXT = {
-  yesTitle: 'Sole Proprietorship fits you',
-  yesReason:
-    'You own the business alone. You register your business name online with DTI (Department of Trade and Industry).',
-  opc: "A One Person Corporation (OPC) also has one owner and registers with SEC (Securities and Exchange Commission). It keeps your own money and property safe from the business's debts, as long as you keep the two separate.",
-  partnership:
-    'Two or more people put in money or property and share the profits. You register it with SEC (Securities and Exchange Commission).',
-  corporation:
-    'The business counts as its own "person" under the law, and its owners each hold shares (parts of the business). You also register it with SEC.',
-}
-
-const OPTIONS = [
-  { value: 'yes', label: 'Yes', icon: User },
-  { value: 'no', label: 'No', icon: Users },
-] as const
-
 const fadeIn = { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.2 } }
 
 // No auto-focus on open: Radix selects a card on arrow-key focus, so moving focus here would trap keyboard users.
 export function NotSureHelper({ answer, onAnswer }: { answer: HelperAnswer; onAnswer: (answer: 'yes' | 'no') => void }) {
+  const s = useStrings(assessmentStrings)
+  const options = [
+    { value: 'yes' as const, label: s.helperYes, icon: User },
+    { value: 'no' as const, label: s.helperNo, icon: Users },
+  ]
+
   return (
     <motion.section
       {...fadeIn}
@@ -53,8 +44,11 @@ export function NotSureHelper({ answer, onAnswer }: { answer: HelperAnswer; onAn
           <CircleHelp className="size-[22px]" aria-hidden="true" />
         </span>
         <p id="helper-q" tabIndex={-1} className="text-[17px] font-bold leading-snug text-navy">
-          Ikaw lang ba ang <span className="whitespace-nowrap">may-ari?</span>
-          <span className="block text-sm font-normal text-muted-foreground">Are you the only owner?</span>
+          {s.helperQuestionLead}
+          <span className="whitespace-nowrap">{s.helperQuestionEnd}</span>
+          {s.helperQuestionSub && (
+            <span className="block text-sm font-normal text-muted-foreground">{s.helperQuestionSub}</span>
+          )}
         </p>
       </div>
 
@@ -63,7 +57,7 @@ export function NotSureHelper({ answer, onAnswer }: { answer: HelperAnswer; onAn
         value={answer === 'ask' ? '' : answer}
         aria-labelledby="helper-q"
       >
-        {OPTIONS.map(({ value, label, icon: Icon }) => (
+        {options.map(({ value, label, icon: Icon }) => (
           <RadioGroupPrimitive.Item
             key={value}
             value={value}
@@ -90,12 +84,12 @@ export function NotSureHelper({ answer, onAnswer }: { answer: HelperAnswer; onAn
         >
           <h3 className="mb-1 flex items-center gap-2 text-[15px] font-bold">
             <CircleCheck className="size-[18px] text-brand" aria-hidden="true" />
-            {TEXT.yesTitle}
+            {s.helperYesTitle}
           </h3>
-          <p>{TEXT.yesReason}</p>
-          <p className="mt-2">We picked it for you above. You can still choose another type.</p>
+          <p>{s.helperYesReason}</p>
+          <p className="mt-2">{s.helperPickedNote}</p>
           <p className="mt-3 border-t border-border pt-3 text-muted-foreground">
-            <b className="text-navy">Also for one owner:</b> {TEXT.opc}
+            <b className="text-navy">{s.helperAlsoOneOwner}</b> {s.helperOpc}
           </p>
         </motion.div>
       )}
@@ -104,8 +98,8 @@ export function NotSureHelper({ answer, onAnswer }: { answer: HelperAnswer; onAn
         <motion.div {...fadeIn} key="no">
           <div className="mt-3 grid grid-cols-2 gap-3">
             {[
-              { title: 'Partnership', icon: Users, text: TEXT.partnership },
-              { title: 'Corporation', icon: Building2, text: TEXT.corporation },
+              { title: 'Partnership', icon: Users, text: s.helperPartnership },
+              { title: 'Corporation', icon: Building2, text: s.helperCorporation },
             ].map(({ title, icon: Icon, text }) => (
               <div key={title} className="min-w-0 rounded-xl bg-white p-3 text-sm leading-normal text-navy sm:px-4 sm:py-3.5">
                 <h3 className="mb-1 flex flex-col items-start gap-1 text-[15px] font-bold sm:flex-row sm:items-center sm:gap-1.5">
@@ -117,7 +111,7 @@ export function NotSureHelper({ answer, onAnswer }: { answer: HelperAnswer; onAn
             ))}
           </div>
           <p className="mt-3 text-sm leading-normal text-muted-foreground">
-            Choose one of them from the list above. You can still pick any type.
+            {s.helperChooseAbove}
           </p>
         </motion.div>
       )}
