@@ -49,7 +49,7 @@ const KNOB_SPRING = { type: 'spring', stiffness: 420, damping: 40 } as const
 export function LanguageSwitch({ className }: { className?: string }) {
   const { lang, setLang } = useLanguage()
   const fil = lang === 'fil'
-  const label = (on: boolean) => cn('text-xs transition-colors sm:text-sm', on ? 'font-semibold text-white' : 'font-medium text-white/65')
+  const label = (on: boolean) => cn('text-xs transition-colors sm:text-sm', on ? 'font-semibold text-white' : 'font-medium text-white/80')
 
   return (
     <button
