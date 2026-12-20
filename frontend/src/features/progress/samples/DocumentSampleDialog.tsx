@@ -19,11 +19,13 @@ export function DocumentSampleDialog({
   name,
   open,
   onOpenChange,
+  returnFocusTo,
 }: {
   kind: SampleKind
   name: string
   open: boolean
   onOpenChange: (open: boolean) => void
+  returnFocusTo?: React.RefObject<HTMLElement | null>
 }) {
   const s = useStrings(documentStrings)
   const content = s.samples[kind]
@@ -31,7 +33,12 @@ export function DocumentSampleDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="inset-0 flex flex-col bg-white text-navy md:inset-auto md:top-1/2 md:left-1/2 md:h-[min(90vh,820px)] md:w-[560px] md:max-w-[calc(100vw-2rem)] md:-translate-x-1/2 md:-translate-y-1/2 md:overflow-hidden md:rounded-[20px] md:shadow-2xl">
+      <DialogContent
+        onCloseAutoFocus={(event) => {
+          event.preventDefault()
+          returnFocusTo?.current?.focus()
+        }}
+        className="inset-0 flex flex-col bg-white text-navy md:inset-auto md:top-1/2 md:left-1/2 md:h-[min(90vh,820px)] md:w-[560px] md:max-w-[calc(100vw-2rem)] md:-translate-x-1/2 md:-translate-y-1/2 md:overflow-hidden md:rounded-[20px] md:shadow-2xl">
         <div className="border-border/70 flex shrink-0 items-start justify-between gap-3 border-b px-4 py-3 md:px-5">
           <div className="min-w-0">
             <DialogTitle className="text-navy text-lg leading-snug font-bold break-words">{name}</DialogTitle>
@@ -47,7 +54,7 @@ export function DocumentSampleDialog({
           </DialogClose>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 md:px-5">
+        <div tabIndex={0} className="focus-visible:ring-brand min-h-0 flex-1 overflow-y-auto px-4 py-4 focus-visible:ring-2 focus-visible:ring-inset focus-visible:outline-none md:px-5">
           {illustrated && (
             <div className="bg-cream rounded-2xl p-3">
               <Illustration kind={kind} label={content.imageLabel ?? name} />

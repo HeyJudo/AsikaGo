@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { AlertCircle, Check, ChevronDown, Download, ExternalLink, Eye, Info, Link2, ListChecks } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -42,11 +42,13 @@ function ReusePill({ steps }: { steps: readonly number[] }) {
 function SampleButton({ kind, name }: { kind: SampleKind; name: string }) {
   const s = useStrings(documentStrings)
   const [open, setOpen] = useState(false)
+  const buttonRef = useRef<HTMLButtonElement>(null)
   const checklist = sampleViewFor(kind) === 'checklist'
   const Icon = checklist ? ListChecks : Eye
   return (
     <>
       <button
+        ref={buttonRef}
         type="button"
         aria-label={checklist ? s.whatToCheckAria(name) : s.seeSampleAria(name)}
         onClick={() => setOpen(true)}
@@ -55,7 +57,7 @@ function SampleButton({ kind, name }: { kind: SampleKind; name: string }) {
         <Icon className="size-4 shrink-0" aria-hidden="true" />
         {checklist ? s.whatToCheck : s.seeSample}
       </button>
-      {open && <DocumentSampleDialog kind={kind} name={name} open={open} onOpenChange={setOpen} />}
+      <DocumentSampleDialog kind={kind} name={name} open={open} onOpenChange={setOpen} returnFocusTo={buttonRef} />
     </>
   )
 }
