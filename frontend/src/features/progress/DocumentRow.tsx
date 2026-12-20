@@ -85,7 +85,7 @@ export function DocumentRow({
   const checked = tapped ?? requirement.isPrepared
   const showSourceButton = requirement.source !== null && !hideSource
   const notApplicableReason = requirement.notApplicableReason ?? null
-  const alsoNeeded = requirement.alsoNeededInSteps ?? []
+  const alsoNeeded = (requirement.alsoNeededInSteps ?? []).map(Number)
   const sampleKind = sampleKindFor(requirement.name)
 
   return (
