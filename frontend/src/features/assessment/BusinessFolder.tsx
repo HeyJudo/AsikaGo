@@ -5,6 +5,8 @@ import { Dialog } from 'radix-ui'
 import { Link } from 'react-router'
 import { type BusinessProfile, useSaveLogo } from '@/lib/queries'
 import { presetsFor } from './logoPresets'
+import { useStrings } from '@/lib/language'
+import { myBusinessStrings } from './myBusinessStrings'
 
 // Vite turns each preset SVG into a URL, keyed by file name (D41).
 const LOGO_URLS: Record<string, string> = Object.fromEntries(
@@ -69,12 +71,13 @@ function TiltCard({ still, children }: { still: boolean; children: ReactNode }) 
 
 function LogoPicker({ profile }: { profile: BusinessProfile }) {
   const save = useSaveLogo()
+  const s = useStrings(myBusinessStrings)
   const current = save.isPending ? save.variables : profile.logoPreset ?? null
-  const options = [{ id: null, label: 'Category art' }, ...presetsFor(profile.categoryName)]
+  const options = [{ id: null, label: s.categoryArt }, ...presetsFor(profile.categoryName)]
   return (
     <div className="bg-cream text-navy mt-4 rounded-2xl p-4">
-      <h3 className="font-bold">Choose a logo</h3>
-      <p className="text-muted-foreground text-sm">No logo yet? Pick one for your card. You can change it anytime.</p>
+      <h3 className="font-bold">{s.chooseLogo}</h3>
+      <p className="text-muted-foreground text-sm">{s.logoHint}</p>
       <div className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(4.75rem,1fr))] gap-2">
         {options.map(({ id, label }) => (
           <button
@@ -93,7 +96,7 @@ function LogoPicker({ profile }: { profile: BusinessProfile }) {
           </button>
         ))}
       </div>
-      {save.isError && <p role="alert" className="text-destructive mt-2 text-sm">Your logo wasn't saved. Please try again.</p>}
+      {save.isError && <p role="alert" className="text-destructive mt-2 text-sm">{s.logoError}</p>}
     </div>
   )
 }
@@ -109,6 +112,7 @@ function followPointer(e: PointerEvent<HTMLElement>) {
 
 function BusinessCard({ profile, owner, expanded = false }: { profile: BusinessProfile; owner?: string; expanded?: boolean }) {
   const { businessName, businessType, categoryName, cityName, createdAt } = profile
+  const s = useStrings(myBusinessStrings)
   const created = new Date(createdAt)
   const since = Number.isNaN(created.getTime()) ? null : created.toLocaleDateString('en-PH', { month: 'long', year: 'numeric' })
 
@@ -120,7 +124,7 @@ function BusinessCard({ profile, owner, expanded = false }: { profile: BusinessP
       <span aria-hidden="true" className="biz-layer biz-edge" />
       <div className="min-w-0 wrap-anywhere">
         <h2 className="text-[clamp(1.5rem,8.6cqw,3.25rem)] leading-[1.15] font-bold tracking-tight">
-          {businessName?.trim() || `Your ${categoryName.toLowerCase()} business`}
+          {businessName?.trim() || s.unnamed(categoryName)}
         </h2>
         <p className="mt-2 text-[clamp(0.8125rem,3.6cqw,1.25rem)] font-semibold">{categoryName}</p>
         <p className="mt-1 text-xs @md:text-base">{businessType}</p>
@@ -133,13 +137,13 @@ function BusinessCard({ profile, owner, expanded = false }: { profile: BusinessP
         <dl className="col-span-2 mt-[5%] flex flex-wrap gap-x-[8%] gap-y-2 border-t border-white/20 pt-[4%] text-sm @md:text-base">
           {owner && (
             <div>
-              <dt className="text-[0.6875rem] font-semibold tracking-[0.14em] text-white/60 uppercase">Owner</dt>
+              <dt className="text-[0.6875rem] font-semibold tracking-[0.14em] text-white/60 uppercase">{s.owner}</dt>
               <dd className="font-semibold">{owner}</dd>
             </div>
           )}
           {since && (
             <div>
-              <dt className="text-[0.6875rem] font-semibold tracking-[0.14em] text-white/60 uppercase">On AsikaGo since</dt>
+              <dt className="text-[0.6875rem] font-semibold tracking-[0.14em] text-white/60 uppercase">{s.since}</dt>
               <dd className="font-semibold">{since}</dd>
             </div>
           )}
@@ -152,6 +156,7 @@ function BusinessCard({ profile, owner, expanded = false }: { profile: BusinessP
 export function BusinessFolder({ profile, owner }: { profile: BusinessProfile; owner?: string }) {
   const reduced = useReducedMotion()
   const id = useId()
+  const s = useStrings(myBusinessStrings)
   const layoutId = reduced ? undefined : id
   // Controlled so the sleeve card re-renders on open and close. Motion needs that render to snapshot the shared card.
   const [open, setOpen] = useState(false)
@@ -167,11 +172,11 @@ export function BusinessFolder({ profile, owner }: { profile: BusinessProfile; o
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       {/* z-10 keeps the card above the progress panel while it flies back from the dialog. */}
-      <section aria-label="Business profile" onPointerMove={followPointer} className="@container relative isolate z-10 mx-auto w-full max-w-[38rem] pt-[clamp(1.375rem,4cqw,2rem)]">
+      <section aria-label={s.profileRegion} onPointerMove={followPointer} className="@container relative isolate z-10 mx-auto w-full max-w-[38rem] pt-[clamp(1.375rem,4cqw,2rem)]">
         <div aria-hidden="true" className="bg-gold absolute top-0 left-0 -z-10 h-16 w-2/5 rounded-tl-2xl rounded-tr-[2rem]" />
         <div aria-hidden="true" className="bg-gold absolute inset-x-0 top-7 bottom-0 -z-10 rounded-[1.4rem] rounded-tl-none shadow-[0_12px_24px_#75410020]" />
 
-        <Dialog.Trigger aria-label="View business card" className="peer absolute inset-0 z-10 cursor-zoom-in rounded-3xl focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-brand" />
+        <Dialog.Trigger aria-label={s.viewCardLabel} className="peer absolute inset-0 z-10 cursor-zoom-in rounded-3xl focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-brand" />
         <div className="relative mx-[6%] motion-safe:transition-transform motion-safe:duration-300 motion-safe:peer-hover:-translate-y-1.5 motion-safe:peer-focus-visible:-translate-y-1.5">
           <div aria-hidden="true" className="bg-cream absolute inset-x-0 top-2 bottom-0 rotate-2 rounded-2xl shadow-md" />
           <motion.div
@@ -190,10 +195,10 @@ export function BusinessFolder({ profile, owner }: { profile: BusinessProfile; o
         <div className="relative -mt-[max(9%,1.75rem)] flex min-h-20 items-center justify-between gap-2 px-[6%] pt-[6%] pb-[4%]">
           <div aria-hidden="true" className="from-cream via-gold to-gold absolute inset-0 rounded-b-[1.4rem] bg-linear-to-b from-[-80%] via-110% shadow-[0_-3px_6px_#14215b14] [clip-path:polygon(0_20%,44%_20%,54%_0,100%_0,100%_100%,0_100%)]" />
           <span aria-hidden="true" className="relative flex items-center gap-2 text-sm font-bold @md:text-xl">
-            <Expand className="size-4 shrink-0" /> View card
+            <Expand className="size-4 shrink-0" /> {s.viewCard}
           </span>
           <Link to="/assessment" className="bg-cream relative z-20 flex min-h-11 shrink-0 items-center gap-2 rounded-full px-3 text-xs font-semibold hover:bg-white @md:px-5 @md:text-sm">
-            <PenLine className="size-4" aria-hidden="true" /> Edit details
+            <PenLine className="size-4" aria-hidden="true" /> {s.edit}
           </Link>
         </div>
       </section>
@@ -201,7 +206,7 @@ export function BusinessFolder({ profile, owner }: { profile: BusinessProfile; o
       <Dialog.Portal>
         <Dialog.Overlay className="bg-navy/55 fixed inset-0 z-40 grid place-items-center overflow-y-auto p-4 backdrop-blur-sm motion-safe:animate-in motion-safe:fade-in">
           <Dialog.Content aria-describedby={undefined} className="@container w-full max-w-[44rem] outline-none">
-            <Dialog.Title className="sr-only">Business card</Dialog.Title>
+            <Dialog.Title className="sr-only">{s.card}</Dialog.Title>
             <motion.div layoutId={layoutId} transition={cardSpring}>
               <TiltCard still={!!reduced}>
                 <BusinessCard profile={profile} owner={owner} expanded />
@@ -214,10 +219,10 @@ export function BusinessFolder({ profile, owner }: { profile: BusinessProfile; o
                 onClick={() => setPicking(p => !p)}
                 className="bg-gold text-navy inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold hover:brightness-105"
               >
-                <Palette className="size-4" aria-hidden="true" /> {picking ? 'Done choosing' : 'Choose a logo'}
+                <Palette className="size-4" aria-hidden="true" /> {picking ? s.doneChoosing : s.chooseLogo}
               </button>
               <Dialog.Close className="bg-cream text-navy inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold hover:bg-white">
-                <FolderClosed className="size-4" aria-hidden="true" /> Return to folder
+                <FolderClosed className="size-4" aria-hidden="true" /> {s.returnFolder}
               </Dialog.Close>
             </div>
             {picking && <LogoPicker profile={profile} />}
