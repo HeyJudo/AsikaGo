@@ -39,6 +39,8 @@ import {
   type Photo,
   type PhotoMessage,
 } from '@/features/progress/photos'
+import { documentStrings } from '@/features/progress/strings'
+import { useStrings } from '@/lib/language'
 import type { Requirement } from '@/lib/queries'
 
 const FIX_LINES = {
@@ -49,6 +51,7 @@ const FIX_LINES = {
 // Photo strip under a document row (US-010-UI-01). Lives outside the row's <label>, so it never ticks the box (D17).
 export function DocumentPhotos({ requirement, queryKey }: { requirement: Requirement; queryKey: readonly unknown[] }) {
   const { user } = useAuth()
+  const s = useStrings(documentStrings)
   const queryClient = useQueryClient()
   const inputRef = useRef<HTMLInputElement>(null)
   const [upload, setUpload] = useState<{ preview: string; percent: number } | null>(null)
@@ -178,7 +181,7 @@ export function DocumentPhotos({ requirement, queryKey }: { requirement: Require
           ) : (
             <Camera className="size-4.5" aria-hidden="true" />
           )}
-          {isGuest ? 'Sign in to add photo' : upload ? 'Uploading…' : 'Add photo'}
+          {isGuest ? s.signInToAddPhoto : upload ? 'Uploading…' : 'Add photo'}
         </button>
       )}
       <input

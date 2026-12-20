@@ -29,6 +29,7 @@ const en = {
   sourceLine: (name: string) => `Source: ${name}`,
   checkedParen: (date: string) => `(checked ${date})`,
   alsoNeededIn: (steps: readonly number[]) => `Also needed in ${steps.length > 1 ? 'steps' : 'step'} ${listSteps(steps, 'and')}`,
+  signInToAddPhoto: 'Sign in to add photo',
 
   seeSample: 'See sample',
   whatToCheck: 'What to check',
@@ -145,6 +146,7 @@ export const documentStrings: Record<Lang, typeof en> = {
     sourceLine: (name) => `Source: ${name}`,
     checkedParen: (date) => `(na-check noong ${date})`,
     alsoNeededIn: (steps) => `Kailangan din sa step ${listSteps(steps, 'at')}`,
+    signInToAddPhoto: 'Mag-sign in para magdagdag ng picture',
 
     seeSample: 'Tingnan ang sample',
     whatToCheck: 'Ano ang titingnan',
