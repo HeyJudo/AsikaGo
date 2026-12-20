@@ -129,8 +129,42 @@ internal static class RoadmapData
         return offices.ToLookup(o => o.StepId, o => o.Office);
     }
 
-    internal static HashSet<Guid> GetPreparedRequirementIds(LoadedRoadmap roadmap) =>
-        roadmap.RequirementProgress.Where(rp => rp.IsPrepared).Select(rp => rp.RequirementId).ToHashSet();
+    internal static HashSet<Guid> GetPreparedRequirementIds(LoadedRoadmap roadmap)
+    {
+        var currentRequirements = roadmap.Steps.SelectMany(s => s.Requirements).Select(r => r.Requirement).ToList();
+        var currentIds = currentRequirements.Select(r => r.Id).ToHashSet();
+        var notApplicableIds = roadmap.RequirementProgress
+            .Where(rp => rp.NotApplicableReason != null)
+            .Select(rp => rp.RequirementId)
+            .ToHashSet();
+
+        var prepared = roadmap.RequirementProgress
+            .Where(rp => rp.IsPrepared && currentIds.Contains(rp.RequirementId))
+            .Select(rp => rp.RequirementId)
+            .ToHashSet();
+
+        // Release 1 (D49): pre-Release-1 accounts may have a shared document ready in only one step.
+        // Readiness in any step counts for every step that shares the document, unless that copy was marked not applicable (D35).
+        var preparedSharedKeys = prepared
+            .Select(SharedDocuments.KeyOf)
+            .OfType<string>()
+            .ToHashSet();
+
+        if (preparedSharedKeys.Count > 0)
+        {
+            foreach (var req in currentRequirements)
+            {
+                if (SharedDocuments.KeyOf(req.Id) is { } key &&
+                    preparedSharedKeys.Contains(key) &&
+                    !(req.MayNotApply && notApplicableIds.Contains(req.Id)))
+                {
+                    prepared.Add(req.Id);
+                }
+            }
+        }
+
+        return prepared;
+    }
 
     // D35. Whether the requirement may still be skipped is checked in ToRequirementResponse (D19: current rules win).
     internal static Dictionary<Guid, string> GetNotApplicableReasons(LoadedRoadmap roadmap) =>
