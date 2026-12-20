@@ -3,7 +3,9 @@ import { Building2, ChevronDown, Clock, ExternalLink, Globe, Mail, Map as MapIco
 import { Button } from '@/components/ui/button'
 import { FoldPanel } from '@/components/Motion'
 import type { StepDetail } from '@/lib/queries'
+import { useStrings } from '@/lib/language'
 import { cn } from '@/lib/utils'
+import { whereToGoStrings } from './whereToGoStrings'
 
 type Office = StepDetail['offices'][number]
 
@@ -22,9 +24,10 @@ export function mapEmbedUrl(address: string) {
 }
 
 export function MapFrame({ name, address, mapsUrl }: MapProps) {
+  const s = useStrings(whereToGoStrings)
   return (
     <>
-      <iframe title={`Map of ${name}`} src={mapEmbedUrl(address)} className="size-full border-0" />
+      <iframe title={s.mapOf(name)} src={mapEmbedUrl(address)} className="size-full border-0" />
       {/* Tapping the map opens the maps app. Hidden from screen readers: "Open in Google Maps" below does the same. */}
       <a href={mapsUrl} target="_blank" rel="noopener noreferrer" aria-hidden="true" tabIndex={-1} className="absolute inset-0" />
     </>
@@ -36,6 +39,7 @@ function OfficeMap(props: MapProps) {
   const [shown, setShown] = useState(false)
   const [loaded, setLoaded] = useState(false)
   const id = useId()
+  const s = useStrings(whereToGoStrings)
   return (
     <div className="py-1">
       <Button
@@ -50,7 +54,7 @@ function OfficeMap(props: MapProps) {
         }}
       >
         <MapIcon className="size-4" aria-hidden="true" />
-        {shown ? 'Hide map' : 'Show map'}
+        {shown ? s.hideMap : s.showMap}
       </Button>
       <FoldPanel id={id} open={shown}>
         <div className="bg-cream-deep relative mt-2 h-44 overflow-hidden rounded-xl">
@@ -74,6 +78,7 @@ function phoneHref(phone: string) {
 
 function OfficeContact({ office }: { office: Office }) {
   const [open, setOpen] = useState(false)
+  const s = useStrings(whereToGoStrings)
   const id = useId()
   return (
     <div>
@@ -85,7 +90,7 @@ function OfficeContact({ office }: { office: Office }) {
         className="text-brand hover:bg-brand/5 focus-visible:ring-brand/50 flex min-h-11 w-fit cursor-pointer items-center gap-1.5 rounded-full px-3 font-semibold outline-none focus-visible:ring-3"
       >
         <Phone className="size-4" aria-hidden="true" />
-        Contact
+        {s.contact}
         <ChevronDown className={cn('size-4 transition-transform duration-300 motion-reduce:transition-none', open && 'rotate-180')} aria-hidden="true" />
       </button>
       <FoldPanel id={id} open={open}>
@@ -108,18 +113,15 @@ function OfficeContact({ office }: { office: Office }) {
   )
 }
 
-function unverifiedNote(office: Office, hasVerifiedFallback: boolean) {
-  if (office.phone || office.email) {
-    return 'Confirm before you go. Check details using Contact below before visiting.'
-  }
-  if (hasVerifiedFallback) {
-    return 'Confirm before you go. Call or email a verified office listed here to check the address and hours.'
-  }
-  return 'Confirm before you go.'
+function unverifiedNote(office: Office, hasVerifiedFallback: boolean, s: (typeof whereToGoStrings)['en']) {
+  if (office.phone || office.email) return s.confirmContact
+  if (hasVerifiedFallback) return s.confirmFallback
+  return s.confirm
 }
 
 function OfficeCard({ office, hasVerifiedFallback = false, ref }: { office: Office; hasVerifiedFallback?: boolean; ref?: Ref<HTMLElement> }) {
   const headingId = useId()
+  const s = useStrings(whereToGoStrings)
   const online = office.access === 'Online'
   const Icon = online ? Globe : Building2
   return (
@@ -136,14 +138,14 @@ function OfficeCard({ office, hasVerifiedFallback = false, ref }: { office: Offi
         <div className="min-w-0">
           <h3 id={headingId} className="text-navy break-words font-bold leading-snug">{office.name}</h3>
           <span className="bg-cream-deep text-navy mt-1.5 inline-block rounded-full px-2.5 py-1 text-xs font-bold">
-            {online ? 'Online' : 'In person'}
+            {online ? s.online : s.inPerson}
           </span>
         </div>
       </div>
       {!office.isVerified && (
         <p role="note" className="border-gold/70 bg-gold/20 text-navy mt-3 flex gap-2 rounded-xl border p-2.5 text-sm font-medium">
           <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          <span>{unverifiedNote(office, hasVerifiedFallback)}</span>
+          <span>{unverifiedNote(office, hasVerifiedFallback, s)}</span>
         </p>
       )}
       <div className="text-navy mt-3 flex flex-col gap-1 text-sm">
@@ -166,8 +168,8 @@ function OfficeCard({ office, hasVerifiedFallback = false, ref }: { office: Offi
         <Button asChild variant={online ? 'default' : 'outline'} className={`mt-3 h-auto min-h-11 w-full rounded-full px-3 py-2 whitespace-normal ${online ? 'bg-brand text-white hover:bg-brand-dark' : 'border-brand text-brand hover:bg-brand/5'}`}>
           <a href={office.website} target="_blank" rel="noopener noreferrer">
             <Globe className="size-4" aria-hidden="true" />
-            Go to the website
-            <span className="sr-only"> (opens in a new tab)</span>
+            {s.website}
+            <span className="sr-only">{s.newTab}</span>
           </a>
         </Button>
       )}
@@ -175,8 +177,8 @@ function OfficeCard({ office, hasVerifiedFallback = false, ref }: { office: Offi
         <Button asChild variant="outline" className="border-brand text-brand hover:bg-brand/5 mt-3 h-auto min-h-11 w-full rounded-full px-3 py-2 whitespace-normal">
           <a href={office.mapsUrl} target="_blank" rel="noopener noreferrer">
             <ExternalLink className="size-4" aria-hidden="true" />
-            Open in Google Maps
-            <span className="sr-only"> (opens in a new tab)</span>
+            {s.openMaps}
+            <span className="sr-only">{s.newTab}</span>
           </a>
         </Button>
       )}
@@ -186,6 +188,7 @@ function OfficeCard({ office, hasVerifiedFallback = false, ref }: { office: Offi
 
 export function WhereToGo({ offices, agency }: Pick<StepDetail, 'offices' | 'agency'>) {
   const [showAll, setShowAll] = useState(false)
+  const s = useStrings(whereToGoStrings)
   const firstHidden = useRef<HTMLElement>(null)
   // The button folds away on click, so focus moves to the first card it revealed. No scroll: the fold is
   // still 0 px high here, and the card opens where the button was.
@@ -199,9 +202,9 @@ export function WhereToGo({ offices, agency }: Pick<StepDetail, 'offices' | 'age
     <section className="border-brand/40 rounded-2xl border bg-[#edf0fc] p-4 md:p-6">
       <h2 className="text-navy mb-3 flex items-center gap-2.5 text-lg font-bold">
         <MapPin className="text-brand size-5 shrink-0" aria-hidden="true" />
-        Where to go
+        {s.whereToGo}
         {offices.length > 1 && (
-          <span className="text-brand ml-auto text-sm font-medium">{offices.length} offices</span>
+          <span className="text-brand ml-auto text-sm font-medium">{s.officeCount(offices.length)}</span>
         )}
       </h2>
       {offices.length === 0 ? (
@@ -236,7 +239,7 @@ export function WhereToGo({ offices, agency }: Pick<StepDetail, 'offices' | 'age
                     className="border-brand text-brand hover:bg-brand/5 h-auto min-h-11 w-full rounded-full px-3 py-2 font-semibold"
                     onClick={() => setShowAll(true)}
                   >
-                    +{moreCount} more {moreCount === 1 ? 'office' : 'offices'}
+                    {s.moreOffices(moreCount)}
                   </Button>
                 </div>
               </FoldPanel>

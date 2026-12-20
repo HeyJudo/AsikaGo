@@ -59,11 +59,14 @@ export function LanguageSwitch({ className }: { className?: string }) {
       aria-label="Filipino"
       onClick={() => setLang(fil ? 'en' : 'fil')}
       className={cn(
-        'flex min-h-11 items-center gap-2 rounded-full px-1 outline-none focus-visible:ring-2 focus-visible:ring-white',
+        'flex min-h-11 items-center gap-1.5 rounded-full sm:gap-2 px-1 outline-none focus-visible:ring-2 focus-visible:ring-white',
         className,
       )}
     >
-      <span lang="en" className={label(!fil)}>English</span>
+      <span lang="en" className={label(!fil)}>
+        <span className="max-[359px]:hidden">English</span>
+        <span className="min-[360px]:hidden">EN</span>
+      </span>
       <span className="relative h-6.5 w-11 shrink-0 rounded-full bg-white/20">
         <motion.span
           aria-hidden="true"
@@ -73,7 +76,10 @@ export function LanguageSwitch({ className }: { className?: string }) {
           initial={false}
         />
       </span>
-      <span lang="fil" className={label(fil)}>Filipino</span>
+      <span lang="fil" className={label(fil)}>
+        <span className="max-[359px]:hidden">Filipino</span>
+        <span className="min-[360px]:hidden">FIL</span>
+      </span>
     </button>
   )
 }
