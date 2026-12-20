@@ -1,3 +1,4 @@
+import { roadmapStrings } from '../src/features/roadmap/roadmapStrings.ts'
 import { after, before, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createElement } from 'react'
@@ -107,6 +108,7 @@ const REAL_STEPS = [
 ] as const
 
 let server: ViteDevServer
+const badges: Record<string, string> = {}
 let helper: typeof import('../src/features/roadmap/nextStepAction.ts')
 let RoadmapPage: typeof import('../src/features/roadmap/RoadmapPage.tsx').RoadmapPage
 let AuthContext: typeof import('../src/app/AuthProvider.tsx').AuthContext
@@ -115,6 +117,11 @@ before(async () => {
   process.env.VITE_SUPABASE_URL ??= 'http://localhost'
   process.env.VITE_SUPABASE_ANON_KEY ??= 'test-anon-key'
   server = await createServer({ server: { middlewareMode: true, watch: null, ws: false } })
+  // Vite may inline the SVG as a data URI during server rendering.
+  for (const name of ['dti', 'barangay', 'bir', 'cityhall']) {
+    const { default: src } = await server.ssrLoadModule(`/src/features/auth/landing/art/stop-${name}.svg`)
+    badges[name] = renderToStaticMarkup(createElement('img', { src })).match(/src="[^"]+"/)![0]
+  }
   helper = await server.ssrLoadModule('/src/features/roadmap/nextStepAction.ts')
   RoadmapPage = (await server.ssrLoadModule('/src/features/roadmap/RoadmapPage.tsx')).RoadmapPage
   AuthContext = (await server.ssrLoadModule('/src/app/AuthProvider.tsx')).AuthContext
@@ -179,7 +186,7 @@ function renderRoadmap(roadmap: RoadmapResponse): string {
 }
 
 test('all 12 real seed steps map by stable stepId to concise, accurate action labels', () => {
-  assert.equal(Object.keys(helper.STEP_ACTION_LABELS).length, REAL_STEPS.length)
+  assert.equal(Object.keys(roadmapStrings.en.labels).length, REAL_STEPS.length)
 
   for (const step of REAL_STEPS) {
     assert.equal(
@@ -214,21 +221,24 @@ test('resolveNextStepAction handles numeric and string step numbers interchangea
   assert.deepEqual(helper.resolveNextStepAction(numericSteps, '2'), {
     stepNumber: 2,
     stepLabel: 'Step 2',
-    actionLabel: 'Get your barangay clearance',
+    title: 'Get your barangay clearance',
+    actionLabel: 'Start step 2',
     to: '/roadmap/steps/2',
   })
 
   assert.deepEqual(helper.resolveNextStepAction(stringSteps, 1), {
     stepNumber: 1,
     stepLabel: 'Step 1',
-    actionLabel: 'Register your company with SEC',
+    title: 'Register your company with SEC',
+    actionLabel: 'Start step 1',
     to: '/roadmap/steps/1',
   })
 
   assert.deepEqual(helper.resolveNextStepAction(stringSteps, ' 10 '), {
     stepNumber: 10,
     stepLabel: 'Step 10',
-    actionLabel: 'Register your company with BIR',
+    title: 'Register your company with BIR',
+    actionLabel: 'Start step 10',
     to: '/roadmap/steps/10',
   })
 })
@@ -242,7 +252,8 @@ test('unknown steps, prototype keys, unmatched step numbers, and invalid numbers
     {
       stepNumber: 5,
       stepLabel: 'Step 5',
-      actionLabel: 'FDA License to Operate',
+      title: 'FDA License to Operate',
+      actionLabel: 'Start step 5',
       to: '/roadmap/steps/5',
     },
   )
@@ -255,7 +266,8 @@ test('unknown steps, prototype keys, unmatched step numbers, and invalid numbers
     {
       stepNumber: 6,
       stepLabel: 'Step 6',
-      actionLabel: helper.FALLBACK_STEP_ACTION_LABEL,
+      title: roadmapStrings.en.fallback,
+      actionLabel: 'Start step 6',
       to: '/roadmap/steps/6',
     },
   )
@@ -268,7 +280,8 @@ test('unknown steps, prototype keys, unmatched step numbers, and invalid numbers
     {
       stepNumber: 7,
       stepLabel: 'Step 7',
-      actionLabel: helper.FALLBACK_STEP_ACTION_LABEL,
+      title: roadmapStrings.en.fallback,
+      actionLabel: 'Start step 7',
       to: '/roadmap/steps/7',
     },
   )
@@ -278,23 +291,23 @@ test('unknown steps, prototype keys, unmatched step numbers, and invalid numbers
   }
 })
 
-test('RoadmapPage shows small visible Step 1 label above Register your business name button for DTI', () => {
+test('Journey Card shows DTI, progress, remaining items and both links', () => {
   const html = renderRoadmap(buildRoadmap())
+  assert.match(html, /role="progressbar"[^>]*aria-valuetext="0 of 2 steps done"/)
+  assert.ok(html.includes(badges.dti))
+  assert.match(html, /Register your business name<\/h2>/)
+  assert.match(html, /Step 1 · 4 items left/)
+  assert.match(html, /href="\/roadmap\/steps\/1"[^>]*>Start step 1/)
+  assert.match(html, /href="\/roadmap\/documents"/)
+})
 
-  const labelMatch = html.match(/<span id="([^"]+)" class="text-muted-foreground text-xs leading-tight font-semibold">Step 1<\/span>/)
-  assert.ok(labelMatch, 'expected small visible Step 1 label above the primary button')
-  const labelId = labelMatch[1]
-
-  const escapedId = labelId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  assert.match(
-    html,
-    new RegExp(
-      `<span id="${escapedId}"[^>]*>Step 1<\\/span><a[^>]*aria-describedby="${escapedId}"[^>]*href="\\/roadmap\\/steps\\/1"[^>]*><span[^>]*>Register your business name<\\/span><svg[^>]*aria-hidden="true"`,
-    ),
-  )
-  assert.doesNotMatch(html, /Next: Step 1/)
-  // Document summary copy is covered independently in documents.test.ts.
-  assert.match(html, /<a[^>]*href="\/roadmap\/documents"/)
+test('in-progress actions resume the same guide in either language', () => {
+  const steps = [{ ...buildRoadmap().steps[0], status: 'InProgress' as const }]
+  assert.equal(helper.resolveNextStepAction(steps, 1)?.actionLabel, 'Continue step 1')
+  const fil = helper.resolveNextStepAction(steps, 1, roadmapStrings.fil)
+  assert.equal(fil?.actionLabel, 'Ituloy ang step 1')
+  assert.equal(fil?.title, 'I-register ang business name mo')
+  assert.equal(fil?.to, '/roadmap/steps/1')
 })
 
 test('RoadmapPage renders SEC, conditional steps, and both BIR variants with matching guide links', () => {
@@ -325,11 +338,10 @@ test('RoadmapPage renders SEC, conditional steps, and both BIR variants with mat
       }),
     )
 
-    assert.match(html, new RegExp(`>Step ${target.number}<\\/span>`))
-    assert.match(
-      html,
-      new RegExp(`href="\\/roadmap\\/steps\\/${target.number}"[^>]*><span[^>]*>${target.expectedLabel}<\\/span>`),
-    )
+    assert.ok(html.includes(`${target.expectedLabel}</h2>`))
+    assert.ok(html.includes(`Step ${target.number} · 2 items left`))
+    assert.match(html, new RegExp(`href="/roadmap/steps/${target.number}"[^>]*>Start step ${target.number}`))
+    assert.ok(html.includes(target.agency === 'BIR' ? badges.bir : badges.cityhall))
   }
 })
 
@@ -361,8 +373,9 @@ test('RoadmapPage handles string numbers, long unknown step text wrapping, and p
       ],
     }),
   )
-  assert.match(stringNumberHtml, />Step 2<\/span>/)
-  assert.match(stringNumberHtml, /href="\/roadmap\/steps\/2"[^>]*><span[^>]*>Get your barangay clearance<\/span>/)
+  assert.match(stringNumberHtml, /Step 2 · 2 items left/)
+  assert.match(stringNumberHtml, /Get your barangay clearance/)
+  assert.ok(stringNumberHtml.includes(badges.barangay))
 
   const longUnknownName = 'Apply for a Specialized Pasig Food Manufacturing and Cold-Storage Compliance Permit'
   const unknownHtml = renderRoadmap(
@@ -382,24 +395,11 @@ test('RoadmapPage handles string numbers, long unknown step text wrapping, and p
       ],
     }),
   )
-  const buttonLinkMatch = unknownHtml.match(/<a[^>]*aria-describedby="[^"]+"[^>]*class="([^"]+)"[^>]*>/)
-  assert.ok(buttonLinkMatch, 'expected primary action link with accessible description')
-  const classTokens = buttonLinkMatch[1].split(/\s+/)
-  assert.ok(classTokens.includes('whitespace-normal'))
-  assert.ok(classTokens.includes('h-auto'))
-  assert.ok(classTokens.includes('min-h-11'))
-  assert.ok(classTokens.includes('max-w-full'))
-  assert.ok(classTokens.includes('shrink'))
-  assert.ok(!classTokens.includes('whitespace-nowrap'))
-  assert.ok(!classTokens.includes('shrink-0'))
-  assert.match(unknownHtml, new RegExp(`<span class="min-w-0 wrap-anywhere">${longUnknownName}<\\/span>`))
-
+  assert.match(unknownHtml, new RegExp(`<h2[^>]*wrap-anywhere[^>]*>${longUnknownName}</h2>`))
+  assert.match(unknownHtml, /aria-describedby=/)
   const unmatchedHtml = renderRoadmap(buildRoadmap({ nextStepNumber: 7 }))
-  assert.match(unmatchedHtml, />Step 7<\/span>/)
-  assert.match(
-    unmatchedHtml,
-    /href="\/roadmap\/steps\/7"[^>]*><span[^>]*>Open step guide<\/span>/,
-  )
+  assert.match(unmatchedHtml, /Open step guide/)
+  assert.match(unmatchedHtml, /Step 7<\/p>/)
 
   const allDoneHtml = renderRoadmap(
     buildRoadmap({
