@@ -60,7 +60,7 @@ export function ValidIdSample({ label }: { label: string }) {
         </text>
         <SampleMark x={150} y={104} size={50} />
       </Card>
-      <Marker n={3} x={286} y={62} />
+      <Marker n={3} x={232} y={60} />
       <Marker n={1} x={176} y={88} />
       <Marker n={2} x={286} y={170} />
 

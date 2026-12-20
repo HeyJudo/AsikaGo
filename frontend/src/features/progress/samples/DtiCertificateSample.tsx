@@ -65,9 +65,9 @@ export function DtiCertificateSample({ label }: { label: string }) {
         and valid only at the scope indicated herein.
       </text>
       <SampleMark x={150} y={216} size={60} />
-      <Marker n={1} x={252} y={146} />
-      <Marker n={2} x={258} y={273} />
-      <Marker n={3} x={284} y={258} />
+      <Marker n={1} x={218} y={142} />
+      <Marker n={2} x={188} y={271} />
+      <Marker n={3} x={262} y={256} />
       <Marker n={4} x={274} y={346} />
     </SampleSvg>
   )

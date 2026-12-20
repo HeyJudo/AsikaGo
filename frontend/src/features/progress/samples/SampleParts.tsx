@@ -29,9 +29,9 @@ export function SampleMark({ x, y, size = 52 }: { x: number; y: number; size?: n
       fontWeight={800}
       letterSpacing={3}
       fill={NAVY}
-      fillOpacity={0.14}
+      fillOpacity={0.1}
       stroke={NAVY}
-      strokeOpacity={0.4}
+      strokeOpacity={0.3}
       strokeWidth={1.2}
       aria-hidden="true"
     >

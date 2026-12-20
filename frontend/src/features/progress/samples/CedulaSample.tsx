@@ -61,7 +61,7 @@ export function CedulaSample({ label }: { label: string }) {
       <text x={286} y={169} textAnchor="end" fontSize={8} fontWeight={800} fill={NAVY}>
         ₱0.00
       </text>
-      <Placeholder x={8} y={178} w={52} h={50} rx={2} label="RIGHT THUMB PRINT" />
+      <Placeholder x={8} y={178} w={52} h={50} rx={2} label="THUMB PRINT" />
       <line x1={88} y1={216} x2={188} y2={216} stroke="#aeb4d0" />
       <text x={138} y={226} textAnchor="middle" fontSize={5.2} fill="#5b638f">
         TAXPAYER'S SIGNATURE
@@ -71,10 +71,10 @@ export function CedulaSample({ label }: { label: string }) {
         Municipal / City Treasurer
       </text>
       <SampleMark x={150} y={120} size={52} />
-      <Marker n={1} x={226} y={24} />
-      <Marker n={2} x={30} y={40} />
-      <Marker n={3} x={140} y={44} />
-      <Marker n={4} x={68} y={204} />
+      <Marker n={1} x={188} y={27} />
+      <Marker n={2} x={46} y={44} />
+      <Marker n={3} x={146} y={44} />
+      <Marker n={4} x={118} y={200} />
     </SampleSvg>
   )
 }
