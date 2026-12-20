@@ -1,3 +1,4 @@
+import { formatCheckedDate } from '@/features/progress/documentHelpers'
 import type { Lang } from '@/lib/language'
 import type { SampleKind } from '@/features/progress/samples/documentSamples'
 
@@ -242,10 +243,5 @@ export const documentStrings: Record<Lang, typeof en> = {
 }
 
 export function formatDocDate(lang: Lang, iso: string): string {
-  const dateStr = iso.includes('T') ? iso : `${iso}T00:00:00`
-  return new Date(dateStr).toLocaleDateString(lang === 'fil' ? 'fil-PH' : 'en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  })
+  return formatCheckedDate(iso, lang)
 }

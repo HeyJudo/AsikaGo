@@ -6,12 +6,13 @@ import { cn } from '@/lib/utils'
 export type Lang = 'en' | 'fil'
 
 const STORAGE_KEY = 'asikago.lang'
+let fallbackLang: Lang = 'en'
 
-function readSaved(): Lang {
+export function getCurrentLanguage(): Lang {
   try {
     return localStorage.getItem(STORAGE_KEY) === 'fil' ? 'fil' : 'en'
   } catch {
-    return 'en'
+    return fallbackLang
   }
 }
 
@@ -21,10 +22,21 @@ const LanguageContext = createContext<{ lang: Lang; setLang: (lang: Lang) => voi
 })
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLang] = useState<Lang>(readSaved)
+  const [lang, setLangState] = useState<Lang>(getCurrentLanguage)
+
+  const setLang = (next: Lang) => {
+    fallbackLang = next
+    try {
+      localStorage.setItem(STORAGE_KEY, next)
+    } catch {
+      // ponytail: private mode, the choice just lasts for this visit
+    }
+    setLangState(next)
+  }
 
   useEffect(() => {
     document.documentElement.lang = lang
+    fallbackLang = lang
     try {
       localStorage.setItem(STORAGE_KEY, lang)
     } catch {

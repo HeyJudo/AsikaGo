@@ -373,3 +373,31 @@ test('Add photo shows only on documents that allow photos, on step detail and Al
     assert.doesNotMatch(rowOf('Filipino citizen'), /Add photo|type="file"|ml-9/, path)
   }
 })
+
+test('formatCheckedDate uses en-PH for English and fil-PH for Filipino via the current language state', () => {
+  const prevStorage = globalThis.localStorage
+  const store = new Map<string, string>()
+  globalThis.localStorage = {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => void store.set(k, v),
+    removeItem: (k: string) => void store.delete(k),
+  } as Storage
+
+  try {
+    assert.equal(helpersMod.formatCheckedDate('2026-12-20'), 'Dec 20, 2026')
+    assert.equal(helpersMod.formatCheckedDate('2026-10-01'), 'Oct 1, 2026')
+
+    store.set('asikago.lang', 'fil')
+    assert.equal(helpersMod.formatCheckedDate('2026-12-20'), 'Dis 20, 2026')
+    assert.equal(helpersMod.formatCheckedDate('2026-10-01'), 'Okt 1, 2026')
+    assert.equal(helpersMod.formatCheckedDate('2026-01-05T12:00:00'), 'Ene 5, 2026')
+
+    store.set('asikago.lang', 'en')
+    assert.equal(helpersMod.formatCheckedDate('2026-01-05T12:00:00'), 'Jan 5, 2026')
+
+    assert.equal(helpersMod.formatCheckedDate('2026-12-20', 'fil'), 'Dis 20, 2026')
+    assert.equal(helpersMod.formatCheckedDate('2026-12-20', 'en'), 'Dec 20, 2026')
+  } finally {
+    globalThis.localStorage = prevStorage
+  }
+})
