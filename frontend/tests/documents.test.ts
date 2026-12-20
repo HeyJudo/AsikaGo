@@ -444,19 +444,13 @@ async function renderRoadmap(overrides: Record<string, unknown> = {}) {
     createElement(Auth, null, createElement(MemoryRouter, null, createElement(RoadmapPage)))))
 }
 
-test('the roadmap shows remaining items for only the next step below the button, followed by a separate View all documents link', async () => {
+test('the roadmap shows remaining items for only the next step in the Journey Card with a separate View all documents link', async () => {
   const html = await renderRoadmap()
 
   // Derived only from Step 2 (3 - 1 = 2), not summed across all 3 steps (2 of 9)
-  assert.match(
-    html,
-    /href="\/roadmap\/steps\/2"[\s\S]*?<p[^>]*>2 items left for this step<\/p><a[^>]*href="\/roadmap\/documents"[^>]*>[\s\S]*?View all documents[\s\S]*?<\/a>/,
-  )
-  // Only the action row needs to stay stacked across breakpoints.
-  const row = html.slice(html.indexOf('role="progressbar"')).split('</section>')[1]
-  const classes = row.match(/^<div class="([^"]+)"/)?.[1] ?? ''
-  assert.match(classes, /\bflex-col\b/)
-  assert.doesNotMatch(classes, /\bflex-row\b/)
+  assert.match(html, /Step 2 · 2 items left<\/p><a[^>]*href="\/roadmap\/documents"[^>]*>[\s\S]*?View all documents/)
+  assert.match(html, /href="\/roadmap\/steps\/2"/)
+  assert.match(html, /flex-col[^"]*md:flex-row/)
   // Old summed copy and approval-implying wording are gone
   assert.doesNotMatch(html, /See all documents to bring/)
   assert.doesNotMatch(html, /2 of 9 ready/)
@@ -471,7 +465,7 @@ test('roadmap step item count handles numeric strings, singular, and zero remain
       { number: '2', stepId: 'step-2', name: 'Step 2', agency: 'Agency', conditionNote: null, requirementCount: '3', preparedCount: '2', status: 'InProgress' },
     ],
   })
-  assert.match(singularHtml, /<p[^>]*>1 item left for this step<\/p>/)
+  assert.match(singularHtml, /Step 2 · 1 item left<\/p>/)
   assert.match(singularHtml, /href="\/roadmap\/documents"[^>]*>[\s\S]*?View all documents/)
 
   const pluralStringsHtml = await renderRoadmap({
@@ -480,7 +474,7 @@ test('roadmap step item count handles numeric strings, singular, and zero remain
       { number: '2', stepId: 'step-2', name: 'Step 2', agency: 'Agency', conditionNote: null, requirementCount: '4', preparedCount: '2', status: 'InProgress' },
     ],
   })
-  assert.match(pluralStringsHtml, /<p[^>]*>2 items left for this step<\/p>/)
+  assert.match(pluralStringsHtml, /Step 2 · 2 items left<\/p>/)
 
   const zeroLeftHtml = await renderRoadmap({
     nextStepNumber: 1,
@@ -488,7 +482,7 @@ test('roadmap step item count handles numeric strings, singular, and zero remain
       { number: 1, stepId: 'step-1', name: 'Step 1', agency: 'Agency', conditionNote: null, requirementCount: '2', preparedCount: '2', status: 'InProgress' },
     ],
   })
-  assert.match(zeroLeftHtml, /<p[^>]*>No items left for this step<\/p>/)
+  assert.match(zeroLeftHtml, /Step 1 · No items left<\/p>/)
   assert.match(zeroLeftHtml, /href="\/roadmap\/documents"[^>]*>[\s\S]*?View all documents/)
 
   // Regression: preparedCount exceeding requirementCount clamps to zero, never negative
@@ -498,7 +492,7 @@ test('roadmap step item count handles numeric strings, singular, and zero remain
       { number: 1, stepId: 'step-1', name: 'Step 1', agency: 'Agency', conditionNote: null, requirementCount: 2, preparedCount: 3, status: 'InProgress' },
     ],
   })
-  assert.match(overPreparedHtml, /<p[^>]*>No items left for this step<\/p>/)
+  assert.match(overPreparedHtml, /Step 1 · No items left<\/p>/)
 })
 
 test('roadmap omits step item count and keeps View all documents link when step has no requirements, no next step, or missing data', async () => {
@@ -508,7 +502,7 @@ test('roadmap omits step item count and keeps View all documents link when step 
       { number: 1, stepId: 'step-1', name: 'Step 1', agency: 'Agency', conditionNote: null, requirementCount: 0, preparedCount: 0, status: 'NotStarted' },
     ],
   })
-  assert.doesNotMatch(noRequirementsHtml, /items? left for this step/i)
+  assert.doesNotMatch(noRequirementsHtml, /items? left/i)
   assert.match(noRequirementsHtml, /href="\/roadmap\/documents"[^>]*>[\s\S]*?View all documents/)
 
   const allDoneHtml = await renderRoadmap({
@@ -519,7 +513,7 @@ test('roadmap omits step item count and keeps View all documents link when step 
       { number: 1, stepId: 'step-1', name: 'Step 1', agency: 'Agency', conditionNote: null, requirementCount: 2, preparedCount: 1, status: 'Completed' },
     ],
   })
-  assert.doesNotMatch(allDoneHtml, /items? left for this step/i)
+  assert.doesNotMatch(allDoneHtml, /items? left/i)
   assert.match(allDoneHtml, /href="\/roadmap\/documents"[^>]*>[\s\S]*?View all documents/)
 
   const unmatchedNextHtml = await renderRoadmap({
@@ -528,7 +522,7 @@ test('roadmap omits step item count and keeps View all documents link when step 
       { number: 1, stepId: 'step-1', name: 'Step 1', agency: 'Agency', conditionNote: null, requirementCount: 2, preparedCount: 0, status: 'NotStarted' },
     ],
   })
-  assert.doesNotMatch(unmatchedNextHtml, /items? left for this step/i)
+  assert.doesNotMatch(unmatchedNextHtml, /items? left/i)
   assert.match(unmatchedNextHtml, /href="\/roadmap\/documents"[^>]*>[\s\S]*?View all documents/)
 
   const missingCountsHtml = await renderRoadmap({
@@ -537,14 +531,14 @@ test('roadmap omits step item count and keeps View all documents link when step 
       { number: 1, stepId: 'step-1', name: 'Step 1', agency: 'Agency', conditionNote: null, requirementCount: '', preparedCount: undefined, status: 'NotStarted' },
     ],
   })
-  assert.doesNotMatch(missingCountsHtml, /items? left for this step/i)
+  assert.doesNotMatch(missingCountsHtml, /items? left/i)
   assert.match(missingCountsHtml, /href="\/roadmap\/documents"[^>]*>[\s\S]*?View all documents/)
 
   const blankNextHtml = await renderRoadmap({
     nextStepNumber: '   ',
     steps: [],
   })
-  assert.doesNotMatch(blankNextHtml, /items? left for this step/i)
+  assert.doesNotMatch(blankNextHtml, /items? left/i)
   assert.match(blankNextHtml, /href="\/roadmap\/documents"[^>]*>[\s\S]*?View all documents/)
 
   const nonNumericRequirementHtml = await renderRoadmap({
@@ -553,7 +547,7 @@ test('roadmap omits step item count and keeps View all documents link when step 
       { number: 1, stepId: 'step-1', name: 'Step 1', agency: 'Agency', conditionNote: null, requirementCount: 'abc', preparedCount: 0, status: 'NotStarted' },
     ],
   })
-  assert.doesNotMatch(nonNumericRequirementHtml, /items? left for this step/i)
+  assert.doesNotMatch(nonNumericRequirementHtml, /items? left/i)
   assert.match(nonNumericRequirementHtml, /href="\/roadmap\/documents"[^>]*>[\s\S]*?View all documents/)
 
   const negativePreparedHtml = await renderRoadmap({
@@ -562,7 +556,7 @@ test('roadmap omits step item count and keeps View all documents link when step 
       { number: 1, stepId: 'step-1', name: 'Step 1', agency: 'Agency', conditionNote: null, requirementCount: 2, preparedCount: -1, status: 'NotStarted' },
     ],
   })
-  assert.doesNotMatch(negativePreparedHtml, /items? left for this step/i)
+  assert.doesNotMatch(negativePreparedHtml, /items? left/i)
   assert.match(negativePreparedHtml, /href="\/roadmap\/documents"[^>]*>[\s\S]*?View all documents/)
 })
 

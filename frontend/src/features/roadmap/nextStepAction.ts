@@ -1,26 +1,10 @@
+import { roadmapStrings } from './roadmapStrings'
 import type { RoadmapResponse } from '@/lib/queries'
 
 export type RoadmapStepSummary = Pick<
   RoadmapResponse['steps'][number],
   'number' | 'stepId' | 'name'
->
-
-export const FALLBACK_STEP_ACTION_LABEL = 'Open step guide'
-
-export const STEP_ACTION_LABELS: Readonly<Record<string, string>> = {
-  '44444444-4444-4444-4444-00000000001a': 'Register your business name',
-  '44444444-4444-4444-4444-00000000001b': 'Register your company with SEC',
-  '44444444-4444-4444-4444-000000000002': 'Get your barangay clearance',
-  '44444444-4444-4444-4444-000000000003': 'Check Certificate of Conformance',
-  '44444444-4444-4444-4444-000000000004': 'Check fire safety for occupancy',
-  '44444444-4444-4444-4444-000000000005': 'Apply for your business permit',
-  '44444444-4444-4444-4444-000000000006': 'Get your Tax Order of Payment',
-  '44444444-4444-4444-4444-000000000007': 'Pay your local taxes and fees',
-  '44444444-4444-4444-4444-000000000008': 'Get health, environment, and fire permits',
-  '44444444-4444-4444-4444-000000000009': 'Claim your business permit',
-  '44444444-4444-4444-4444-00000000010a': 'Register your business with BIR',
-  '44444444-4444-4444-4444-00000000010b': 'Register your company with BIR',
-}
+> & { status?: string }
 
 export function parseStepNumber(value: number | string | null | undefined): number | null {
   if (value == null) return null
@@ -32,18 +16,21 @@ export function parseStepNumber(value: number | string | null | undefined): numb
 
 export function stepActionLabel(
   step: Pick<RoadmapStepSummary, 'stepId' | 'name'> | null | undefined,
+  strings = roadmapStrings.en,
 ): string {
+  const labels: Record<string, string> = strings.labels
   const id = step?.stepId?.trim().toLowerCase()
-  if (id && Object.hasOwn(STEP_ACTION_LABELS, id)) {
-    return STEP_ACTION_LABELS[id]
+  if (id && Object.hasOwn(labels, id)) {
+    return labels[id]
   }
   const name = step?.name?.trim()
-  return name ? name : FALLBACK_STEP_ACTION_LABEL
+  return name ? name : strings.fallback
 }
 
 export interface NextStepActionModel {
   stepNumber: number
   stepLabel: string
+  title: string
   actionLabel: string
   to: string
 }
@@ -51,6 +38,7 @@ export interface NextStepActionModel {
 export function resolveNextStepAction(
   steps: readonly RoadmapStepSummary[],
   nextStepNumber: number | string | null | undefined,
+  strings = roadmapStrings.en,
 ): NextStepActionModel | null {
   const stepNumber = parseStepNumber(nextStepNumber)
   if (stepNumber == null) return null
@@ -58,8 +46,9 @@ export function resolveNextStepAction(
   const nextStep = steps.find((step) => parseStepNumber(step.number) === stepNumber)
   return {
     stepNumber,
-    stepLabel: `Step ${stepNumber}`,
-    actionLabel: stepActionLabel(nextStep),
+    stepLabel: `${strings.step} ${stepNumber}`,
+    title: stepActionLabel(nextStep, strings),
+    actionLabel: nextStep?.status === 'InProgress' ? strings.resume(stepNumber) : strings.start(stepNumber),
     to: `/roadmap/steps/${stepNumber}`,
   }
 }

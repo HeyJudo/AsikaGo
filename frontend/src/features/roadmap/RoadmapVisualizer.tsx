@@ -1,3 +1,5 @@
+import { useStrings } from '@/lib/language'
+import { roadmapStrings } from './roadmapStrings'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform } from 'motion/react'
@@ -20,6 +22,7 @@ const reachedAt = (f: number) => DRAW * (1 - Math.cbrt(1 - f))
 // Animated A-to-Biz road above the step list on /roadmap. Decorative: the list carries the content,
 // so the drawing is aria-hidden and only "Replay" is focusable. Done stops show gold with a check.
 export function RoadmapVisualizer({ steps, nextStepNumber }: { steps: Step[]; nextStepNumber: number | null }) {
+  const strings = useStrings(roadmapStrings)
   const navigate = useNavigate()
   const reduced = useReducedMotion()
   const pts = useMemo(() => waypoints(steps.length), [steps.length])
@@ -79,7 +82,7 @@ export function RoadmapVisualizer({ steps, nextStepNumber }: { steps: Step[]; ne
 
   useLayoutEffect(() => {
     if (tip !== null && tipText.current) setTipW(tipText.current.getBBox().width + 28)
-  }, [tip])
+  }, [tip, strings])
 
   function replay() {
     setPassed(0)
@@ -99,9 +102,9 @@ export function RoadmapVisualizer({ steps, nextStepNumber }: { steps: Step[]; ne
       <div className="relative">
         <div className="flex items-center justify-between gap-3 px-1">
           <p className="font-bold">
-            Your route from A to Biz
+            {strings.route}
             <span className="block text-[13px] font-normal text-white/80">
-              {overflows && 'Swipe to see the whole route. '}Tap a stop to open that step.
+              {overflows && `${strings.swipe} `}{strings.tap}
             </span>
           </p>
           {!reduced && (
@@ -112,7 +115,7 @@ export function RoadmapVisualizer({ steps, nextStepNumber }: { steps: Step[]; ne
               className="h-11 shrink-0 rounded-full border-white/70 bg-transparent px-3.5 text-[13px] font-semibold text-white hover:bg-white/10 hover:text-white"
             >
               <RotateCw />
-              Replay
+              {strings.replay}
             </Button>
           )}
         </div>
@@ -154,7 +157,7 @@ export function RoadmapVisualizer({ steps, nextStepNumber }: { steps: Step[]; ne
               <g transform={`translate(${ax} ${ay})`}>
                 <circle r={22} strokeWidth={4} className="fill-white stroke-gold" />
                 <text y={6} textAnchor="middle" className="fill-navy text-[18px] font-extrabold">A</text>
-                <text y={46} textAnchor="middle" className="fill-white/85 text-[13px] font-semibold">Point A</text>
+                <text y={46} textAnchor="middle" className="fill-white/85 text-[13px] font-semibold">{strings.point}</text>
               </g>
 
               {steps.map((s, i) => {
@@ -240,7 +243,7 @@ export function RoadmapVisualizer({ steps, nextStepNumber }: { steps: Step[]; ne
                   <rect x={-34} y={-20} width={68} height={40} rx={20} className="fill-gold" />
                   <text y={6} textAnchor="middle" className="fill-navy text-[18px] font-extrabold">Biz</text>
                 </motion.g>
-                <text y={46} textAnchor="middle" className="fill-white/85 text-[13px] font-semibold">Registered</text>
+                <text y={46} textAnchor="middle" className="fill-white/85 text-[13px] font-semibold">{strings.registered}</text>
               </g>
 
               {!reduced && (
@@ -277,14 +280,14 @@ export function RoadmapVisualizer({ steps, nextStepNumber }: { steps: Step[]; ne
               <circle cx={12} cy={12} r={10} fill="none" strokeWidth={3} className="stroke-white/45" />
               <circle cx={12} cy={12} r={6} className="fill-white" />
             </svg>
-            Step
+            {strings.step}
           </span>
           <span className="inline-flex items-center gap-2">
             <svg viewBox="0 0 24 24" className="size-5.5">
               <circle cx={12} cy={12} r={10} fill="none" strokeWidth={2.5} strokeDasharray="3.5 3" className="stroke-gold" />
               <circle cx={12} cy={12} r={6} className="fill-white" />
             </svg>
-            May not apply to you
+            {strings.conditional}
           </span>
           <span className="inline-flex items-center gap-2">
             <svg viewBox="0 0 24 24" className="size-5.5">
@@ -292,7 +295,7 @@ export function RoadmapVisualizer({ steps, nextStepNumber }: { steps: Step[]; ne
               <circle cx={12} cy={12} r={8} className="fill-gold" />
               <path d="M8.5 12l2.3 2.3 4.7-4.7" fill="none" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="stroke-navy" />
             </svg>
-            Done
+            {strings.done}
           </span>
         </div>
       </div>
@@ -313,6 +316,7 @@ function Tooltip({
   width: number
   textRef: React.RefObject<SVGGElement | null>
 }) {
+  const strings = useStrings(roadmapStrings)
   const h = step.conditionNote ? 70 : 54
   const tx = Math.min(Math.max(x - width / 2, 8), VIEW_W - width - 8)
   const ty = y - 34 - h > 4 ? y - 34 - h : y + 34
@@ -321,14 +325,14 @@ function Tooltip({
       <rect x={tx} y={ty} width={width} height={h} rx={12} className="fill-white" />
       <g ref={textRef}>
         <text x={tx + 14} y={ty + 20} className="fill-brand text-[12px] font-bold uppercase tracking-wide">
-          Step {step.number} of {total}
+          {strings.position(step.number, total)}
         </text>
         <text x={tx + 14} y={ty + 40} className="fill-navy text-[15px] font-semibold">
           {step.name}
         </text>
         {step.conditionNote && (
           <text x={tx + 14} y={ty + 58} className="fill-amber-700 text-[12px] font-semibold">
-            May not apply to you
+            {strings.conditional}
           </text>
         )}
       </g>

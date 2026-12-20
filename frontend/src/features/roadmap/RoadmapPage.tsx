@@ -1,9 +1,10 @@
 import { createElement, useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { AnimatePresence } from 'motion/react'
-import { ArrowRight, Check, ChevronRight, ClipboardList, Flag, Info, PartyPopper } from 'lucide-react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { ArrowRight, Check, ChevronRight, Flag, Info } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { ProgressBar } from '@/components/Motion'
+import { useStrings } from '@/lib/language'
+import { roadmapStrings } from './roadmapStrings'
 import { StatusIcon } from '@/components/StatusIcon'
 import { GuestBanner } from '@/features/auth/GuestBanner'
 import { Centered, FullPageError, FullPageLoader } from '@/components/PageStates'
@@ -56,16 +57,17 @@ function NoStartIllustration() {
 }
 
 export function NoProfileState() {
+  const s = useStrings(roadmapStrings)
   return (
     <Centered>
       <NoStartIllustration />
-      <h1 className="text-navy text-xl font-bold">Answer a few questions first</h1>
+      <h1 className="text-navy text-xl font-bold">{s.profile}</h1>
       <p className="text-muted-foreground max-w-sm text-sm">
-        We need to know about your business to build your roadmap.
+        {s.why}
       </p>
       <Button asChild className="h-11 rounded-full px-6 font-semibold">
         <Link to="/assessment">
-          Answer the questions
+          {s.answer}
           <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
       </Button>
@@ -74,38 +76,6 @@ export function NoProfileState() {
 }
 
 type RoadmapStep = RoadmapResponse['steps'][number]
-
-function parseCount(value: unknown): number | null {
-  if (typeof value === 'number') {
-    return Number.isFinite(value) ? value : null
-  }
-  if (typeof value === 'string') {
-    const trimmed = value.trim()
-    if (trimmed === '') return null
-    const parsed = Number(trimmed)
-    return Number.isFinite(parsed) ? parsed : null
-  }
-  return null
-}
-
-function formatNextStepItemsLeft(
-  roadmap: Pick<RoadmapResponse, 'nextStepNumber' | 'steps'>,
-): string | null {
-  const nextNum = parseCount(roadmap.nextStepNumber)
-  if (nextNum === null || !Array.isArray(roadmap.steps)) return null
-
-  const nextStep = roadmap.steps.find((step) => parseCount(step.number) === nextNum)
-  if (!nextStep) return null
-
-  const requirementCount = parseCount(nextStep.requirementCount)
-  const preparedCount = parseCount(nextStep.preparedCount)
-  if (requirementCount === null || preparedCount === null) return null
-  if (requirementCount <= 0 || preparedCount < 0) return null
-
-  const remaining = Math.max(0, requirementCount - preparedCount)
-  if (remaining === 0) return 'No items left for this step'
-  return remaining === 1 ? '1 item left for this step' : `${remaining} items left for this step`
-}
 
 function RoadmapStepItem({
   step,
@@ -116,6 +86,7 @@ function RoadmapStepItem({
   num: number
   isNext: boolean
 }) {
+  const s = useStrings(roadmapStrings)
   const { active: iconActive, handlers: iconHandlers } = useStepIconTrigger()
   const done = step.status === 'Completed'
   const inProgress = step.status === 'InProgress'
@@ -137,11 +108,11 @@ function RoadmapStepItem({
           {done ? (
             <>
               <Check className="size-4.5" strokeWidth={3} aria-hidden="true" />
-              <span className="sr-only">Step {num}, done</span>
+              <span className="sr-only">{s.finished(num)}</span>
             </>
           ) : (
             <>
-              <span className="sr-only">Step </span>
+              <span className="sr-only">{s.step} </span>
               {num}
             </>
           )}
@@ -162,19 +133,19 @@ function RoadmapStepItem({
                 {done && (
                   <span className="bg-gold text-navy inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold">
                     <StatusIcon kind="done" className="size-3.5 shrink-0" />
-                    Done
+                    {s.done}
                   </span>
                 )}
                 {isNext && !done && (
                   <span className="bg-brand inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold text-white">
                     <StatusIcon kind="next" className="size-3.5 shrink-0" />
-                    Next
+                    {s.next}
                   </span>
                 )}
                 {inProgress && (
                   <span className="bg-brand/10 text-brand inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold">
                     <span className="border-brand size-2 rounded-full border-2 border-r-transparent" aria-hidden="true" />
-                    In progress · {step.preparedCount} of {step.requirementCount} ready
+                    {s.ready(Number(step.preparedCount), Number(step.requirementCount))}
                   </span>
                 )}
               </div>
@@ -194,6 +165,8 @@ function RoadmapStepItem({
 }
 
 export function RoadmapPage() {
+  const s = useStrings(roadmapStrings)
+  const reduced = useReducedMotion()
   const { data: roadmap, isLoading, isError, refetch } = useRoadmap()
   const [dismissedRoadmaps, setDismissedRoadmaps] = useState<Set<string>>(() => new Set())
   const [retryChecklistRoadmapId, setRetryChecklistRoadmapId] = useState<string | null>(null)
@@ -209,15 +182,15 @@ export function RoadmapPage() {
   }, [roadmap])
 
   if (isLoading) {
-    return <FullPageLoader label="Finding your route…" message="We're putting your registration steps in order." />
+    return <FullPageLoader label={s.loading} message={s.ordering} />
   }
 
   if (isError) {
     return (
       <FullPageError
         onRetry={() => void refetch()}
-        message="We couldn't load your roadmap. Check your connection and try again."
-        retryLabel="Try again"
+        message={s.error}
+        retryLabel={s.retry}
       />
     )
   }
@@ -243,7 +216,7 @@ export function RoadmapPage() {
     })
   }
 
-  const nextStepItemsLabel = formatNextStepItemsLeft(roadmap)
+  const summary = s.summary(Number(roadmap.completedSteps), roadmap.steps.length)
 
   return (
     <AskChat className="bg-cream min-h-[calc(100svh-4rem)] px-6 py-8 md:px-8 md:py-12">
@@ -252,15 +225,15 @@ export function RoadmapPage() {
 
         <div>
           <h1 className="text-navy text-3xl font-extrabold md:text-4xl">
-            Your registration roadmap:
+            {s.title}
           </h1>
           <p className="text-muted-foreground mt-2 text-base md:text-lg">
-            Up to {roadmap.steps.length} steps to register your {roadmap.categoryName} business in {roadmap.cityName} City.
+            {s.subtitle(roadmap.steps.length, roadmap.categoryName, roadmap.cityName)}
           </p>
           {roadmap.registrationStatus === 'Started' && !showStartedChecklist && roadmap.nextStepNumber != null && (
             <div className="bg-gold/15 text-navy mt-3 flex items-start gap-2 rounded-lg px-3 py-2 text-sm">
               <Info className="text-brand mt-0.5 size-4.5 shrink-0" aria-hidden="true" />
-              <p>Already done some steps? Open a step and mark it as done.</p>
+              <p>{s.hint}</p>
             </div>
           )}
         </div>
@@ -277,58 +250,31 @@ export function RoadmapPage() {
           )}
         </AnimatePresence>
 
-        {/* Progress card */}
-        <section
-          className="rounded-xl border bg-white p-4 shadow-xs md:px-6 md:py-5"
-          role="progressbar"
-          aria-label="Steps done"
-          aria-valuemin={0}
-          aria-valuemax={roadmap.steps.length}
-          aria-valuenow={Number(roadmap.completedSteps)}
-          aria-valuetext={`${roadmap.completedSteps} of ${roadmap.steps.length} steps done`}
-        >
-          <div className="mb-2.5 flex items-baseline justify-between gap-3">
-            <b className="text-navy font-bold">{roadmap.completedSteps} of {roadmap.steps.length} steps done</b>
-            <span className="text-brand text-2xl font-extrabold leading-none">{roadmap.progressPercent}%</span>
-          </div>
-          <ProgressBar percent={Number(roadmap.progressPercent)} className="h-3" />
-        </section>
-
-        {/* Main action row */}
-        <div className="flex flex-col items-start gap-2">
-          {roadmap.nextStepNumber != null ? (
-            <RoadmapNextStepAction
-              steps={roadmap.steps}
-              nextStepNumber={roadmap.nextStepNumber}
-            />
-          ) : (
-            <div
-              role="status"
-              className="border-gold/60 bg-gold/15 flex items-center gap-3 rounded-xl border px-4 py-3.5 font-semibold text-navy"
-            >
-              <span className="bg-gold grid size-10 shrink-0 place-items-center rounded-full">
-                <PartyPopper className="text-navy size-5" aria-hidden="true" />
-              </span>
-              <div>
-                <p>You're done. Every step is marked as done.</p>
-                <p className="text-muted-foreground mt-1 text-sm font-normal">
-                  Document checkmarks are only for preparing. They don't affect your registration.
-                </p>
-              </div>
+        <div className="border-navy/8 overflow-hidden rounded-[20px] border bg-white shadow-xs">
+          <div
+            className="p-5 md:p-6"
+            role="progressbar"
+            aria-label={s.progress}
+            aria-valuemin={0}
+            aria-valuemax={roadmap.steps.length}
+            aria-valuenow={Number(roadmap.completedSteps)}
+            aria-valuetext={summary}
+          >
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <span className="text-navy font-semibold">{summary}</span>
+              <span className="text-brand text-2xl leading-none font-extrabold md:text-[28px]">{roadmap.progressPercent}%</span>
             </div>
-          )}
-          <div className="flex flex-col items-start">
-            {nextStepItemsLabel && (
-              <p className="text-muted-foreground text-sm">{nextStepItemsLabel}</p>
-            )}
-            <Link
-              to="/roadmap/documents"
-              className="text-brand inline-flex min-h-11 items-center gap-2 font-semibold hover:underline"
-            >
-              <ClipboardList className="size-4.5 shrink-0" aria-hidden="true" />
-              <span>View all documents</span>
-            </Link>
+            <div className="bg-cream-deep h-2.5 overflow-hidden rounded-full">
+              <motion.div
+                className="bg-gold h-full origin-left rounded-full"
+                style={{ width: `${roadmap.progressPercent}%` }}
+                initial={reduced ? false : { scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 225, damping: 30 }}
+              />
+            </div>
           </div>
+          <RoadmapNextStepAction steps={roadmap.steps} nextStepNumber={roadmap.nextStepNumber} />
         </div>
 
         {/* Route illustration below the next action, so the Next button is in the first phone screen (S7-UX-14). */}
@@ -348,12 +294,12 @@ export function RoadmapPage() {
             </span>
             <div className="border-gold/60 bg-gold/15 flex min-w-0 flex-1 items-center justify-between gap-3 rounded-xl border px-4 py-3">
               <div className="min-w-0">
-                <p className="text-navy font-bold leading-snug">Point A – Profile saved</p>
-                <p className="text-muted-foreground text-sm leading-normal">You told us about your business.</p>
+                <p className="text-navy font-bold leading-snug">{s.saved}</p>
+                <p className="text-muted-foreground text-sm leading-normal">{s.told}</p>
               </div>
               <span className="bg-gold text-navy inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold">
                 <StatusIcon kind="done" className="size-3.5 shrink-0" />
-                Done
+                {s.done}
               </span>
             </div>
           </div>
@@ -380,9 +326,9 @@ export function RoadmapPage() {
             <div className="bg-brand flex min-w-0 flex-1 items-center justify-between gap-3 rounded-xl p-3.5 text-white shadow-lg md:p-4">
               <div className="min-w-0">
                 <p className="font-bold leading-snug text-white">
-                  <span className="text-gold">Biz</span> – Registered
+                  <span className="text-gold">Biz</span> – {s.registered}
                 </p>
-                <p className="text-sm leading-normal text-white/80">Your destination.</p>
+                <p className="text-sm leading-normal text-white/80">{s.destination}</p>
               </div>
             </div>
           </div>
