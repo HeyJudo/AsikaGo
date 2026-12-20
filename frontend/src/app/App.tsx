@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MotionConfig, useReducedMotion } from 'motion/react'
 import { RouterProvider } from 'react-router'
 import { AuthProvider } from './AuthProvider'
+import { LanguageProvider } from '@/lib/language'
 import { router } from './router'
 
 const queryClient = new QueryClient()
@@ -13,9 +14,11 @@ export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <MotionConfig reducedMotion="user" skipAnimations={reducedMotion}>
-        <AuthProvider>
-          <RouterProvider router={router} />
-        </AuthProvider>
+        <LanguageProvider>
+          <AuthProvider>
+            <RouterProvider router={router} />
+          </AuthProvider>
+        </LanguageProvider>
       </MotionConfig>
     </QueryClientProvider>
   )

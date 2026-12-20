@@ -12,6 +12,8 @@ namespace AsikaGo.Tests;
 
 public class CustomWebApplicationFactory : WebApplicationFactory<Program>
 {
+    protected virtual string DatabaseName => "InMemoryDbForTesting";
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         // Set the environment to Development for testing
@@ -34,7 +36,7 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
             // Add InMemory database for testing
             services.AddDbContext<AppDbContext>(options =>
             {
-                options.UseInMemoryDatabase("InMemoryDbForTesting");
+                options.UseInMemoryDatabase(DatabaseName);
                 options.UseSnakeCaseNamingConvention();
             });
 

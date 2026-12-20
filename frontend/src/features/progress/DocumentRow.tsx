@@ -1,12 +1,15 @@
-import { useEffect, useId, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { AlertCircle, Check, ChevronDown, Download, ExternalLink, Info } from 'lucide-react'
+import { AlertCircle, Check, ChevronDown, Download, ExternalLink, Eye, Info, Link2, ListChecks } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { formatCheckedDate } from '@/features/progress/documentHelpers'
+import { DocumentSampleDialog } from '@/features/progress/samples/DocumentSampleDialog'
+import { type SampleKind, sampleKindFor, sampleViewFor } from '@/features/progress/samples/documentSamples'
+import { documentStrings, formatDocDate } from '@/features/progress/strings'
+import { useLanguage, useStrings } from '@/lib/language'
 import { SMOOTH_SPRING } from '@/lib/motion'
 import type { Requirement } from '@/lib/queries'
 import { cn } from '@/lib/utils'
@@ -26,6 +29,39 @@ export interface DocumentRowProps {
   children?: ReactNode
 }
 
+function ReusePill({ steps }: { steps: readonly number[] }) {
+  const s = useStrings(documentStrings)
+  return (
+    <span className="bg-cream-deep text-muted-foreground inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-xs">
+      <Link2 className="size-3 shrink-0" aria-hidden="true" />
+      <span className="min-w-0 break-words">{s.alsoNeededIn(steps)}</span>
+    </span>
+  )
+}
+
+function SampleButton({ kind, name }: { kind: SampleKind; name: string }) {
+  const s = useStrings(documentStrings)
+  const [open, setOpen] = useState(false)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const checklist = sampleViewFor(kind) === 'checklist'
+  const Icon = checklist ? ListChecks : Eye
+  return (
+    <>
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-label={checklist ? s.whatToCheckAria(name) : s.seeSampleAria(name)}
+        onClick={() => setOpen(true)}
+        className="text-brand hover:text-brand-dark focus-visible:ring-brand -ml-1 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md px-1 text-[13px] font-semibold focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+      >
+        <Icon className="size-4 shrink-0" aria-hidden="true" />
+        {checklist ? s.whatToCheck : s.seeSample}
+      </button>
+      <DocumentSampleDialog kind={kind} name={name} open={open} onOpenChange={setOpen} returnFocusTo={buttonRef} />
+    </>
+  )
+}
+
 export function DocumentRow({
   requirement,
   onToggle,
@@ -37,6 +73,8 @@ export function DocumentRow({
   notApplicableError = false,
   children,
 }: DocumentRowProps) {
+  const s = useStrings(documentStrings)
+  const { lang } = useLanguage()
   const errorId = useId()
   const reducedMotion = useReducedMotion()
   // The saved data reaches this row a few frames after a tap. Show the tapped value until then, or the
@@ -49,6 +87,8 @@ export function DocumentRow({
   const checked = tapped ?? requirement.isPrepared
   const showSourceButton = requirement.source !== null && !hideSource
   const notApplicableReason = requirement.notApplicableReason ?? null
+  const alsoNeeded = (requirement.alsoNeededInSteps ?? []).map(Number)
+  const sampleKind = sampleKindFor(requirement.name)
 
   return (
     <li className="border-border/70 min-w-0 border-t py-1 first:border-t-0 first:pt-0 last:pb-0">
@@ -112,7 +152,7 @@ export function DocumentRow({
             <PopoverTrigger asChild>
               <button
                 type="button"
-                aria-label={`Source for ${requirement.name}`}
+                aria-label={s.sourceFor(requirement.name)}
                 className="text-muted-foreground hover:bg-brand/10 hover:text-brand focus-visible:ring-brand -mr-2 inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-[transform,background-color,color] duration-100 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-90 motion-reduce:transition-none motion-reduce:active:scale-100"
               >
                 <Info className="size-4" aria-hidden="true" />
@@ -132,7 +172,7 @@ export function DocumentRow({
                   {requirement.source.name}
                 </p>
                 <p className="text-muted-foreground mt-1 text-xs">
-                  Checked {formatCheckedDate(requirement.source.dateVerified)}
+                  {s.checkedOn(formatDocDate(lang, requirement.source.dateVerified))}
                 </p>
                 <a
                   href={requirement.source.url}
@@ -140,15 +180,22 @@ export function DocumentRow({
                   rel="noopener noreferrer"
                   className="text-brand hover:text-brand-dark mt-1 -ml-1 inline-flex min-h-11 items-center gap-1.5 rounded-md px-1 text-sm font-semibold underline underline-offset-2"
                 >
-                  View official source
+                  {s.viewSource}
                   <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
-                  <span className="sr-only"> (opens in a new tab)</span>
+                  <span className="sr-only">{s.newTab}</span>
                 </a>
               </motion.div>
             </PopoverContent>
           </Popover>
         )}
       </div>
+
+      {(alsoNeeded.length > 0 || sampleKind) && (
+        <div className="ml-9 flex flex-wrap items-center gap-x-3 gap-y-0.5 pb-0.5">
+          {alsoNeeded.length > 0 && <ReusePill steps={alsoNeeded} />}
+          {sampleKind && <SampleButton kind={sampleKind} name={requirement.name} />}
+        </div>
+      )}
 
       {requirement.formUrl && (
         <a
@@ -158,8 +205,8 @@ export function DocumentRow({
           className="text-brand hover:text-brand-dark focus-visible:ring-brand ml-9 inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm font-semibold underline underline-offset-2 focus-visible:ring-2 focus-visible:ring-offset-2"
         >
           <Download className="size-4 shrink-0" aria-hidden="true" />
-          Download form (PDF)
-          <span className="sr-only"> for {requirement.name} (opens in a new tab)</span>
+          {s.downloadForm}
+          <span className="sr-only">{s.forNameNewTab(requirement.name)}</span>
         </a>
       )}
 
@@ -179,7 +226,7 @@ export function DocumentRow({
       {isError && (
         <Alert id={errorId} variant="destructive" className="mb-2 ml-9 w-auto">
           <AlertCircle className="size-4" />
-          <AlertDescription>We couldn't save this. Check your connection and try again.</AlertDescription>
+          <AlertDescription>{s.saveError}</AlertDescription>
         </Alert>
       )}
     </li>
@@ -200,6 +247,7 @@ function NotApplicableControl({
   isError: boolean
   onSave: (reason: string | null) => void
 }) {
+  const s = useStrings(documentStrings)
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState('')
   const inputId = useId()
@@ -208,7 +256,7 @@ function NotApplicableControl({
   const error = isError && (
     <Alert variant="destructive" className="mt-1 w-auto">
       <AlertCircle className="size-4" />
-      <AlertDescription>We couldn't save this. Check your connection and try again.</AlertDescription>
+      <AlertDescription>{s.saveError}</AlertDescription>
     </Alert>
   )
 
@@ -216,10 +264,10 @@ function NotApplicableControl({
     return (
       <div className="ml-9 pb-2">
         <p className="text-muted-foreground text-sm leading-normal break-words">
-          <span className="text-navy font-semibold">Doesn't apply:</span> {reason}
+          <span className="text-navy font-semibold">{s.doesntApplyLabel}</span> {reason}
         </p>
         <button type="button" disabled={pending} onClick={() => onSave(null)} className={linkClass}>
-          It applies to me
+          {s.itApplies}
         </button>
         {error}
       </div>
@@ -229,8 +277,8 @@ function NotApplicableControl({
   if (!open) {
     return (
       <div className="ml-9 -mt-1 pb-1">
-        <button type="button" onClick={() => setOpen(true)} className={linkClass} aria-label={`${name}: doesn't apply to me?`}>
-          Doesn't apply to me?
+        <button type="button" onClick={() => setOpen(true)} className={linkClass} aria-label={s.doesntApplyAria(name)}>
+          {s.doesntApplyQuestion}
         </button>
       </div>
     )
@@ -246,14 +294,14 @@ function NotApplicableControl({
       }}
     >
       <Label htmlFor={inputId} className="text-navy text-sm font-semibold">
-        Why doesn't it apply to you?
+        {s.whyDoesntApply}
       </Label>
       <Input
         id={inputId}
         value={draft}
         maxLength={200}
         autoFocus
-        placeholder="For example: my place is not newly built."
+        placeholder={s.placeholder}
         onChange={(event) => setDraft(event.target.value)}
         className="h-11 bg-white"
       />
@@ -264,7 +312,7 @@ function NotApplicableControl({
           aria-busy={pending}
           className="bg-brand hover:bg-brand-dark h-11 rounded-full px-5 font-semibold text-white"
         >
-          {pending ? 'Saving…' : "Save, it doesn't apply"}
+          {pending ? s.saving : s.saveDoesntApply}
         </Button>
         <Button
           type="button"
@@ -273,7 +321,7 @@ function NotApplicableControl({
           onClick={() => setOpen(false)}
           className="text-navy h-11 rounded-full px-5 font-semibold"
         >
-          Cancel
+          {s.cancel}
         </Button>
       </div>
       {error}
@@ -288,6 +336,8 @@ export function SharedSource({
   source: NonNullable<Requirement['source']>
   className?: string
 }) {
+  const s = useStrings(documentStrings)
+  const { lang } = useLanguage()
   return (
     <div className={cn('text-muted-foreground flex flex-wrap items-center gap-x-1.5 text-xs leading-relaxed', className)}>
       <a
@@ -296,11 +346,11 @@ export function SharedSource({
         rel="noopener noreferrer"
         className="text-brand hover:text-brand-dark -my-1.5 inline-flex min-h-11 items-center gap-1 py-1.5 font-medium underline underline-offset-2"
       >
-        <span className="break-words">Source: {source.name}</span>
+        <span className="break-words">{s.sourceLine(source.name)}</span>
         <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
-        <span className="sr-only"> (opens in a new tab)</span>
+        <span className="sr-only">{s.newTab}</span>
       </a>
-      <span>(checked {formatCheckedDate(source.dateVerified)})</span>
+      <span>{s.checkedParen(formatDocDate(lang, source.dateVerified))}</span>
     </div>
   )
 }

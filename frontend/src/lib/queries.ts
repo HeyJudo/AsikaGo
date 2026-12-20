@@ -132,7 +132,7 @@ export function useUpdateRequirement(stepNumber: number) {
     onSettled: async (_, error) => {
       const refresh = Promise.all([
         queryClient.invalidateQueries({ queryKey: ['roadmap'] }),
-        queryClient.invalidateQueries({ queryKey: ['roadmap-step', stepNumber] }),
+        queryClient.invalidateQueries({ queryKey: ['roadmap-step'] }),
         queryClient.invalidateQueries({ queryKey: ['roadmap-documents'] }),
       ])
       // A failed save must roll back immediately, without waiting for a GET.

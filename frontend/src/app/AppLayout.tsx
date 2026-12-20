@@ -22,6 +22,8 @@ import {
 } from '@/components/ui/alert-dialog'
 import { GoogleButton } from '@/components/GoogleButton'
 import { useLinkGoogle } from '@/features/auth/useLinkGoogle'
+import { LanguageSwitch, useStrings } from '@/lib/language'
+import { shellStrings } from './shellStrings'
 import { PAGE_FADE } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import { supabase } from '@/lib/supabase'
@@ -31,17 +33,18 @@ const NAV_LINK =
   'hidden min-h-11 items-center rounded-sm px-1 text-sm font-semibold text-white decoration-gold decoration-2 underline-offset-8 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-white md:inline-flex'
 
 const MENU_LINKS = [
-  { to: '/my-business', label: 'My Business', Icon: Store },
-  { to: '/roadmap', label: 'My Roadmap', Icon: MapIcon },
-]
+  { to: '/my-business', label: 'myBusiness', Icon: Store },
+  { to: '/roadmap', label: 'myRoadmap', Icon: MapIcon },
+] as const
 
 function SiteHeader() {
   const { user, loading } = useAuth()
+  const s = useStrings(shellStrings)
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const onSignIn = pathname === '/sign-in'
-  const name = user?.email || 'Guest'
+  const name = user?.email || s.guest
   const onBusiness = pathname === '/my-business'
   // A guest's progress is tied to this browser session, so signing out loses it for good (S7-UX-07).
   const [confirmGuestSignOut, setConfirmGuestSignOut] = useState(false)
@@ -59,62 +62,65 @@ function SiteHeader() {
         to="/"
         className="flex min-h-11 items-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-white"
       >
-        <img src={logo} alt="AsikaGo" className={cn('h-8 w-auto sm:h-9 md:h-12', onBusiness && 'max-sm:h-6')} />
+        <img src={logo} alt="AsikaGo" className={cn('h-8 w-auto sm:h-9 md:h-12', user && 'max-sm:h-7', onBusiness && 'max-sm:h-6')} />
       </Link>
 
       {!loading &&
         (user ? (
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              aria-label="Account menu"
-              className="flex min-h-11 min-w-0 items-center gap-2 rounded-full p-0.5 text-white outline-none hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white data-[state=open]:bg-white/15 sm:pr-3"
-            >
-              <span className="bg-gold text-navy flex size-10 shrink-0 items-center justify-center rounded-full">
-                <UserRound className="size-5" aria-hidden="true" />
-              </span>
-              <span className={cn('min-w-0 max-w-48 truncate text-sm font-semibold', !onBusiness && 'hidden sm:block')}>
-                {onBusiness ? 'Account' : name}
-              </span>
-              <ChevronDown className="size-4 shrink-0 mr-1 sm:mr-0" aria-hidden="true" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-60 rounded-xl p-1.5">
-              <DropdownMenuLabel className="text-xs text-muted-foreground wrap-anywhere">
-                {name}
-                {onBusiness && user.created_at && (
-                  <span className="mt-1 block">
-                    Account created {new Date(user.created_at).toLocaleDateString('en-PH', { dateStyle: 'long' })}
-                  </span>
-                )}
-              </DropdownMenuLabel>
-              {MENU_LINKS.map(({ to, label, Icon }) => {
-                const current = pathname === to
-                return (
-                  <DropdownMenuItem
-                    key={to}
-                    asChild
-                    className={cn(
-                      'min-h-11 rounded-lg px-3 text-sm',
-                      current && 'bg-brand/10 font-semibold text-brand',
-                    )}
-                  >
-                    <Link to={to} aria-current={current ? 'page' : undefined}>
-                      <Icon aria-hidden="true" />
-                      {label}
-                    </Link>
-                  </DropdownMenuItem>
-                )
-              })}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                variant="destructive"
-                className="min-h-11 rounded-lg px-3 text-sm"
-                onSelect={() => (user.is_anonymous ? setConfirmGuestSignOut(true) : void signOut())}
+          <div className="flex min-w-0 items-center gap-2 sm:gap-4">
+            <LanguageSwitch />
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                aria-label={s.accountMenu}
+                className="flex min-h-11 min-w-0 max-sm:shrink-0 items-center gap-2 rounded-full p-0.5 text-white outline-none hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white data-[state=open]:bg-white/15 sm:pr-3"
               >
-                <LogOut aria-hidden="true" />
-                Sign Out
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+                <span className="bg-gold text-navy flex size-10 shrink-0 items-center justify-center rounded-full">
+                  <UserRound className="size-5" aria-hidden="true" />
+                </span>
+                <span className={'hidden min-w-0 max-w-48 truncate text-sm font-semibold sm:block'}>
+                  {onBusiness ? s.account : name}
+                </span>
+                <ChevronDown className="size-4 shrink-0 max-sm:hidden" aria-hidden="true" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-60 rounded-xl p-1.5">
+                <DropdownMenuLabel className="text-xs text-muted-foreground wrap-anywhere">
+                  {name}
+                  {onBusiness && user.created_at && (
+                    <span className="mt-1 block">
+                      {s.accountCreated(new Date(user.created_at).toLocaleDateString('en-PH', { dateStyle: 'long' }))}
+                    </span>
+                  )}
+                </DropdownMenuLabel>
+                {MENU_LINKS.map(({ to, label, Icon }) => {
+                  const current = pathname === to
+                  return (
+                    <DropdownMenuItem
+                      key={to}
+                      asChild
+                      className={cn(
+                        'min-h-11 rounded-lg px-3 text-sm',
+                        current && 'bg-brand/10 font-semibold text-brand',
+                      )}
+                    >
+                      <Link to={to} aria-current={current ? 'page' : undefined}>
+                        <Icon aria-hidden="true" />
+                        {s[label]}
+                      </Link>
+                    </DropdownMenuItem>
+                  )
+                })}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  variant="destructive"
+                  className="min-h-11 rounded-lg px-3 text-sm"
+                  onSelect={() => (user.is_anonymous ? setConfirmGuestSignOut(true) : void signOut())}
+                >
+                  <LogOut aria-hidden="true" />
+                  {s.signOut}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         ) : (
           <nav className="flex items-center gap-6">
             <Link to="/#how-it-works" className={NAV_LINK}>
@@ -143,24 +149,23 @@ function SiteHeader() {
         ))}
       <AlertDialog open={confirmGuestSignOut} onOpenChange={setConfirmGuestSignOut}>
         <AlertDialogContent>
-          <AlertDialogTitle className="text-lg font-bold">Sign out as a guest?</AlertDialogTitle>
+          <AlertDialogTitle className="text-lg font-bold">{s.guestSignOutTitle}</AlertDialogTitle>
           <AlertDialogDescription className="text-muted-foreground mt-1 text-sm">
-            Your roadmap and checklist are saved only in this browser. If you sign out now, you can't get them back.
-            Save with Google first to keep them.
+            {s.guestSignOutBody}
           </AlertDialogDescription>
           <div className="mt-4 flex flex-col gap-2">
             <GoogleButton onClick={() => void link()} disabled={pending}>
-              Save with Google
+              {s.saveWithGoogle}
             </GoogleButton>
             {error && <p role="alert" className="text-destructive text-sm">{error}</p>}
             <AlertDialogAction
               onClick={() => void signOut()}
               className="text-destructive inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full px-4 text-sm font-semibold hover:bg-destructive/10"
             >
-              Sign out anyway
+              {s.signOutAnyway}
             </AlertDialogAction>
             <AlertDialogCancel className="text-navy inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full px-4 text-sm font-semibold hover:bg-muted">
-              Cancel
+              {s.cancel}
             </AlertDialogCancel>
           </div>
         </AlertDialogContent>

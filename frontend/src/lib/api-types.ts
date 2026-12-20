@@ -1150,6 +1150,8 @@ export interface components {
             isPrepared: boolean;
             allowsPhoto: boolean;
             photos?: components["schemas"]["PhotoResponse"][];
+            sharedDocumentKey?: null | string;
+            alsoNeededInSteps?: (number | string)[];
             formUrl?: null | string;
             mayNotApply?: boolean;
             notApplicableReason?: null | string;
