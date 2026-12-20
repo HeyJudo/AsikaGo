@@ -19,6 +19,8 @@ import {
 } from '@/features/progress/documentHelpers'
 import { NoProfileState } from '@/features/roadmap/RoadmapPage'
 import { GuestBanner } from '@/features/auth/GuestBanner'
+import { documentStrings } from '@/features/progress/strings'
+import { useStrings } from '@/lib/language'
 import { CONTENT_FADE, SMOOTH_SPRING } from '@/lib/motion'
 import { type Documents, type Requirement, useDocuments, useSetNotApplicable, useSetRequirementPrepared } from '@/lib/queries'
 
@@ -80,12 +82,13 @@ function DocumentsPageRow({
 }
 
 function StepSubtitle({ step }: { step: DocumentStep }) {
+  const s = useStrings(documentStrings)
   const { missing, ready, total, notApplicable } = computeStepDocumentCounts(step.requirements)
 
   if (total === 0) {
     return (
       <p className="text-muted-foreground mt-0.5 text-sm font-medium">
-        {notApplicable > 0 ? "Doesn't apply to you" : 'Only for some businesses'}
+        {notApplicable > 0 ? s.doesntApplyToYou : s.onlyForSome}
       </p>
     )
   }
@@ -95,24 +98,23 @@ function StepSubtitle({ step }: { step: DocumentStep }) {
       <p className="text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-1.5 text-sm font-medium">
         <span className="text-brand inline-flex items-center gap-1 font-semibold">
           <Check className="size-3.5" strokeWidth={2.75} aria-hidden="true" />
-          All ready
+          {s.allReady}
         </span>
         <span aria-hidden="true">·</span>
-        <span>
-          {ready} of {total} ready
-        </span>
+        <span>{s.readyOf(ready, total)}</span>
       </p>
     )
   }
 
   return (
     <p className="text-muted-foreground mt-0.5 text-sm font-medium">
-      <span className="text-navy font-semibold">{missing} missing</span> · {ready} of {total} ready
+      <span className="text-navy font-semibold">{s.missing(missing)}</span> · {s.readyOf(ready, total)}
     </p>
   )
 }
 
 function StepDocumentsContent({ step }: { step: DocumentStep }) {
+  const s = useStrings(documentStrings)
   const num = Number(step.number)
   const sharedSource = getSharedSource(step.requirements)
   const { standard, someBusinesses, notApplicable } = partitionDocuments(step.requirements)
@@ -148,7 +150,7 @@ function StepDocumentsContent({ step }: { step: DocumentStep }) {
 
       {foldedReadyDocs.length > 0 && (
         <DocumentFold
-          label="Ready"
+          label={s.ready}
           count={foldedReadyDocs.length}
           className={directDocs.length > 0 ? 'mt-1.5' : 'border-t-0'}
         >
@@ -167,7 +169,7 @@ function StepDocumentsContent({ step }: { step: DocumentStep }) {
 
       {notApplicable.length > 0 && (
         <DocumentFold
-          label="Doesn't apply to you"
+          label={s.doesntApplyToYou}
           count={notApplicable.length}
           className={directDocs.length > 0 || foldedReadyDocs.length > 0 ? 'mt-1' : 'border-t-0'}
         >
@@ -181,7 +183,7 @@ function StepDocumentsContent({ step }: { step: DocumentStep }) {
 
       {someBusinesses.length > 0 && (
         <DocumentFold
-          label="Only for some businesses"
+          label={s.onlyForSome}
           count={someBusinesses.length}
           className={directDocs.length > 0 || foldedReadyDocs.length > 0 ? 'mt-1' : 'border-t-0'}
         >
@@ -197,7 +199,7 @@ function StepDocumentsContent({ step }: { step: DocumentStep }) {
         to={`/roadmap/steps/${num}`}
         className="bg-brand hover:bg-brand-dark focus-visible:ring-brand mt-3.5 inline-flex min-h-11 items-center gap-1.5 rounded-full px-5 text-sm font-semibold text-white shadow-xs transition-[transform,background-color] duration-150 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100"
       >
-        Open step {num}
+        {s.openStep(num)}
         <ArrowRight className="size-4" aria-hidden="true" />
       </Link>
     </div>
@@ -205,14 +207,15 @@ function StepDocumentsContent({ step }: { step: DocumentStep }) {
 }
 
 function ComingUpRow({ step }: { step: DocumentStep }) {
+  const s = useStrings(documentStrings)
   const [open, setOpen] = useState(false)
   const panelId = useId()
   const reducedMotion = useReducedMotion()
   const num = Number(step.number)
   const { missing, total, notApplicable } = computeStepDocumentCounts(step.requirements)
   const statusText = total === 0
-    ? notApplicable > 0 ? "Doesn't apply" : 'Optional'
-    : missing === 0 ? 'All ready' : `${missing} missing`
+    ? notApplicable > 0 ? s.doesntApplyShort : s.optional
+    : missing === 0 ? s.allReady : s.missing(missing)
 
   return (
     <div>
@@ -277,6 +280,7 @@ function ComingUpRow({ step }: { step: DocumentStep }) {
 }
 
 function DoneStepRow({ step }: { step: DocumentStep }) {
+  const s = useStrings(documentStrings)
   const [open, setOpen] = useState(false)
   const panelId = useId()
   const reducedMotion = useReducedMotion()
@@ -293,17 +297,17 @@ function DoneStepRow({ step }: { step: DocumentStep }) {
         className="hover:bg-navy/5 focus-visible:ring-brand -mx-2 flex min-h-11 w-[calc(100%+1rem)] cursor-pointer items-center gap-1.5 sm:gap-2.5 rounded-xl px-2 py-2.5 text-left transition-[transform,background-color] duration-100 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.99] motion-reduce:transition-none motion-reduce:active:scale-100"
       >
         <span className="sr-only">
-          Step {num}, {step.name}, done, {ready} of {total} ready
+          {s.stepDoneSr(num, step.name, ready, total)}
         </span>
         <StatusIcon kind="done" className="text-brand size-4 shrink-0" />
         <span className="text-navy line-clamp-2 min-w-0 flex-1 text-sm font-medium" aria-hidden="true">
-          Step {num} {step.name}
+          {s.stepLine(num, step.name)}
         </span>
         <span
           className="text-muted-foreground shrink-0 self-start text-xs leading-5 font-medium whitespace-nowrap tabular-nums"
           aria-hidden="true"
         >
-          {ready} of {total}
+          {s.readyOf(ready, total)}
         </span>
         <motion.span
           initial={false}
@@ -350,6 +354,7 @@ function DoneStepRow({ step }: { step: DocumentStep }) {
 }
 
 export function DocumentsView({ docs }: { docs: Documents }) {
+  const s = useStrings(documentStrings)
   const summary = computeDocumentsSummary(docs.steps)
   const readyPercent = summary.total === 0 ? 0 : (summary.ready / summary.total) * 100
   const { nextStep, comingUpSteps, doneSteps } = groupDocumentSteps(docs.steps)
@@ -362,18 +367,18 @@ export function DocumentsView({ docs }: { docs: Documents }) {
           className="text-brand hover:bg-brand/10 -ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-sm font-semibold transition-colors"
         >
           <ArrowLeft className="size-4.5" aria-hidden="true" />
-          My roadmap
+          {s.myRoadmap}
         </Link>
 
         <h1 className="text-navy mt-1 text-2xl font-extrabold tracking-tight break-words md:text-3xl">
-          All documents
+          {s.allDocuments}
         </h1>
 
         {/* Summary card: flat white, gold progress bar is the only gold on screen */}
         <section className="border-border/80 mt-3 rounded-2xl border bg-white px-4 py-3.5 md:px-5 md:py-4">
           <div className="flex items-baseline justify-between gap-3">
             <span className="text-navy text-base font-bold">
-              {summary.ready} of {summary.total} ready
+              {s.readyOf(summary.ready, summary.total)}
             </span>
             <span className="text-navy text-base font-extrabold tabular-nums">
               {summary.percent}%
@@ -383,16 +388,16 @@ export function DocumentsView({ docs }: { docs: Documents }) {
             percent={readyPercent}
             className="mt-2.5 h-2.5"
             role="progressbar"
-            aria-label="Documents ready"
+            aria-label={s.documentsReady}
             aria-valuemin={0}
             aria-valuemax={summary.total}
             aria-valuenow={summary.ready}
-            aria-valuetext={`${summary.ready} of ${summary.total} documents ready`}
+            aria-valuetext={s.documentsReadyText(summary.ready, summary.total)}
           />
           {summary.uncheckedSomeBusinesses > 0 && (
             <p className="text-muted-foreground mt-2 flex items-center gap-1.5 text-xs font-medium">
               <StatusIcon kind="mayNotApply" className="text-brand size-3.5 shrink-0" />
-              <span>+{summary.uncheckedSomeBusinesses} only for some businesses</span>
+              <span>{s.plusOnlyForSome(summary.uncheckedSomeBusinesses)}</span>
             </p>
           )}
         </section>
@@ -405,7 +410,7 @@ export function DocumentsView({ docs }: { docs: Documents }) {
               className="text-muted-foreground mb-2 inline-flex items-center gap-1.5 text-xs font-bold tracking-wider uppercase"
             >
               <StatusIcon kind="next" className="text-brand size-3.5 shrink-0" />
-              Next
+              {s.next}
             </h2>
             <div className="ring-border/70 rounded-2xl bg-white p-4 shadow-md shadow-navy/8 ring-1 md:p-6">
               <div className="mb-3 flex items-start gap-3">
@@ -438,7 +443,7 @@ export function DocumentsView({ docs }: { docs: Documents }) {
               id="documents-coming-up-heading"
               className="text-muted-foreground mb-2.5 text-xs font-bold tracking-wider uppercase"
             >
-              Coming up
+              {s.comingUp}
             </h2>
             <div className="border-border/80 divide-border/70 divide-y overflow-hidden rounded-2xl border bg-white">
               {comingUpSteps.map((step) => (
@@ -455,7 +460,7 @@ export function DocumentsView({ docs }: { docs: Documents }) {
               id="documents-done-heading"
               className="text-muted-foreground mb-1.5 text-xs font-bold tracking-wider uppercase"
             >
-              Done
+              {s.done}
             </h2>
             <div className="divide-border/60 divide-y">
               {doneSteps.map((step) => (
@@ -477,10 +482,11 @@ export function DocumentsView({ docs }: { docs: Documents }) {
 }
 
 export function DocumentsPage() {
+  const s = useStrings(documentStrings)
   const { data: docs, isPending, isError, refetch } = useDocuments()
 
   if (isPending) {
-    return <FullPageLoader label="Finding your documents…" />
+    return <FullPageLoader label={s.loading} />
   }
 
   if (isError) {
@@ -497,9 +503,9 @@ export function DocumentsPage() {
     return (
       <Centered>
         <EmptyIllustration />
-        <h1 className="text-navy text-xl font-bold">Nothing to bring yet.</h1>
+        <h1 className="text-navy text-xl font-bold">{s.nothingYet}</h1>
         <Button asChild className="h-11 rounded-full px-6 font-semibold">
-          <Link to="/roadmap">Back to my roadmap</Link>
+          <Link to="/roadmap">{s.backToRoadmap}</Link>
         </Button>
       </Centered>
     )

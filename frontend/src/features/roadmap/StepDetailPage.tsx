@@ -20,7 +20,6 @@ import { DocumentFold, DocumentRow, SharedSource } from '@/features/progress/Doc
 import { DocumentPhotos } from '@/features/progress/DocumentPhotos'
 import {
   computeStepDocumentCounts,
-  formatCheckedDate,
   getSharedSource,
   partitionDocuments,
 } from '@/features/progress/documentHelpers'
@@ -30,7 +29,10 @@ import { isOnlineOnly, WhereToGo } from '@/features/roadmap/WhereToGo'
 import { stepIcon, useStepIconTrigger } from '@/features/roadmap/stepIcons'
 import { GuestBanner } from '@/features/auth/GuestBanner'
 import { AskChat } from '@/features/assistant/AskChat'
+import { formatDocDate } from '@/features/progress/strings'
+import { stepStrings } from '@/features/roadmap/stepStrings'
 import { buzz } from '@/lib/feedback'
+import { useLanguage, useStrings } from '@/lib/language'
 import { type Requirement, type RoadmapResponse, useRoadmapStep, useSetNotApplicable, useUpdateRequirement, useUpdateStepStatus } from '@/lib/queries'
 
 export function onMarkDone(
@@ -88,6 +90,8 @@ export function StepDetailPage() {
 }
 
 function StepDetailContent({ number }: { number: number }) {
+  const s = useStrings(stepStrings)
+  const { lang } = useLanguage()
   const { data: step, isLoading, isError, refetch } = useRoadmapStep(number)
   const { mutate: updateStatus, isPending, isError: saveError } = useUpdateStepStatus(number)
   const doneRef = useRef<StatusIconHandle>(null)
@@ -99,7 +103,7 @@ function StepDetailContent({ number }: { number: number }) {
   const queryClient = useQueryClient()
 
   if (isLoading) {
-    return <FullPageLoader label="Finding your step…" />
+    return <FullPageLoader label={s.loading} />
   }
 
   if (isError) {
@@ -134,7 +138,7 @@ function StepDetailContent({ number }: { number: number }) {
   const saveErrorAlert = (
     <Alert variant="destructive" className="mt-3">
       <AlertCircle className="size-4" />
-      <AlertDescription>We couldn't save this. Check your connection and try again.</AlertDescription>
+      <AlertDescription>{s.saveError}</AlertDescription>
     </Alert>
   )
 
@@ -147,7 +151,7 @@ function StepDetailContent({ number }: { number: number }) {
           className="text-brand hover:bg-brand/10 -ml-2 inline-flex min-h-[44px] items-center gap-1.5 self-start rounded-full px-2 text-sm font-semibold"
         >
           <ArrowLeft className="size-4.5" />
-          My roadmap
+          {s.myRoadmap}
         </Link>
 
         <GuestBanner />
@@ -155,18 +159,18 @@ function StepDetailContent({ number }: { number: number }) {
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="bg-gold text-navy inline-block rounded-full px-3 py-0.5 text-sm font-bold">
-              Step {step.number} of {step.totalSteps}
+              {s.stepOf(step.number, step.totalSteps)}
             </span>
             {done && (
               <span className="bg-gold text-navy inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold">
                 <StatusIcon kind="done" className="size-3.5 shrink-0" />
-                Done
+                {s.done}
               </span>
             )}
             {step.status === 'InProgress' && (
               <span className="bg-brand/10 text-brand inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold">
                 <span className="border-brand size-2 rounded-full border-2 border-r-transparent" aria-hidden="true" />
-                In progress · {docCounts.ready} of {docCounts.total} ready
+                {s.inProgress(docCounts.ready, docCounts.total)}
               </span>
             )}
           </div>
@@ -197,7 +201,7 @@ function StepDetailContent({ number }: { number: number }) {
               <span className="bg-gold grid size-8 shrink-0 place-items-center rounded-full">
                 <StatusIcon kind="done" className="text-navy size-4.5" />
               </span>
-              You marked this step as done{step.completedAt ? ` on ${formatCheckedDate(step.completedAt)}` : ''}.
+              {s.markedDone(step.completedAt ? formatDocDate(lang, step.completedAt) : null)}
             </p>
             <Button
               variant="outline"
@@ -205,14 +209,14 @@ function StepDetailContent({ number }: { number: number }) {
               disabled={isPending}
               onClick={() => markNotDone('top')}
             >
-              Mark as not done
+              {s.markNotDone}
             </Button>
           </div>
         )}
         {done && saveError && savedFrom === 'top' && (
           <Alert variant="destructive">
             <AlertCircle className="size-4" />
-            <AlertDescription>We couldn't save this. Check your connection and try again.</AlertDescription>
+            <AlertDescription>{s.saveError}</AlertDescription>
           </Alert>
         )}
 
@@ -229,7 +233,7 @@ function StepDetailContent({ number }: { number: number }) {
         <section className="border-border rounded-2xl border bg-white p-4 shadow-sm md:p-6">
           <h2 className="text-navy mb-3 flex items-center gap-2.5 text-lg font-bold">
             <Info className="text-brand size-5" />
-            Why you need this
+            {s.whyYouNeedThis}
           </h2>
           <p className="leading-relaxed text-navy break-words">{step.description}</p>
         </section>
@@ -237,7 +241,7 @@ function StepDetailContent({ number }: { number: number }) {
         <section className="border-border rounded-2xl border bg-white p-4 shadow-sm md:p-6">
           <h2 className="text-navy mb-3 flex items-center gap-2.5 text-lg font-bold">
             <ListChecks className="text-brand size-5" />
-            What to do
+            {s.whatToDo}
           </h2>
           <ol className="flex flex-col gap-3 list-none">
             {step.actions.map((action, index) => (
@@ -254,11 +258,11 @@ function StepDetailContent({ number }: { number: number }) {
         <section className="border-brand rounded-2xl border-2 bg-white p-4 shadow-lg shadow-brand/15 md:p-6">
           <h2 className="text-navy mb-2 flex items-center gap-2.5 text-xl font-bold">
             <ClipboardList className="text-brand size-5" />
-            What to bring
+            {s.whatToBring}
             <span className="text-brand ml-auto whitespace-nowrap text-sm font-medium">
               {docCounts.total === 0 && docCounts.notApplicable > 0
-                ? "Doesn't apply to you"
-                : `${docCounts.ready} of ${docCounts.total} ready`}
+                ? s.doesntApplyToYou
+                : s.readyOf(docCounts.ready, docCounts.total)}
             </span>
           </h2>
           {step.requirements.length > 0 && (
@@ -266,22 +270,22 @@ function StepDetailContent({ number }: { number: number }) {
               percent={docCounts.total === 0 ? 0 : (docCounts.ready / docCounts.total) * 100}
               className="mb-3 h-2.5"
               role="progressbar"
-              aria-label="Documents ready"
+              aria-label={s.documentsReady}
               aria-valuemin={0}
               aria-valuemax={docCounts.total}
               aria-valuenow={docCounts.ready}
-              aria-valuetext={`${docCounts.ready} of ${docCounts.total} documents ready`}
+              aria-valuetext={s.documentsReadyText(docCounts.ready, docCounts.total)}
             />
           )}
           {docCounts.uncheckedSomeBusinesses > 0 && (
             <p className="text-muted-foreground -mt-1 mb-3 flex items-center gap-1.5 text-xs font-medium">
               <StatusIcon kind="mayNotApply" className="text-brand size-3.5 shrink-0" />
-              <span>+{docCounts.uncheckedSomeBusinesses} only for some businesses</span>
+              <span>{s.plusOnlyForSome(docCounts.uncheckedSomeBusinesses)}</span>
             </p>
           )}
           {sharedSource && <SharedSource source={sharedSource} className="mb-3" />}
           {step.requirements.length === 0 && (
-            <p className="text-muted-foreground">Nothing to bring for this step.</p>
+            <p className="text-muted-foreground">{s.nothingToBring}</p>
           )}
           {standardRequirements.length > 0 && (
             <ul className="flex flex-col list-none">
@@ -297,7 +301,7 @@ function StepDetailContent({ number }: { number: number }) {
           )}
           {notApplicableRequirements.length > 0 && (
             <DocumentFold
-              label="Doesn't apply to you"
+              label={s.doesntApplyToYou}
               count={notApplicableRequirements.length}
               className={standardRequirements.length > 0 ? 'mt-2' : 'border-t-0'}
             >
@@ -315,7 +319,7 @@ function StepDetailContent({ number }: { number: number }) {
           )}
           {someBusinessesRequirements.length > 0 && (
             <DocumentFold
-              label="Only for some businesses"
+              label={s.onlyForSome}
               count={someBusinessesRequirements.length}
               className={standardRequirements.length > 0 ? 'mt-2' : 'border-t-0'}
             >
@@ -340,9 +344,9 @@ function StepDetailContent({ number }: { number: number }) {
           <section className="border-gold/70 bg-gold/20 rounded-2xl border p-4 shadow-sm md:p-6">
             <h2 className="text-navy mb-2 flex items-center gap-2.5 text-lg font-bold">
               <StatusIcon kind="done" className="text-brand size-5 shrink-0" />
-              This step is marked as done
+              {s.stepMarkedDone}
             </h2>
-            <p className="text-navy mb-3 leading-relaxed">Tapped it by mistake? You can undo it.</p>
+            <p className="text-navy mb-3 leading-relaxed">{s.undoHint}</p>
             <Button
               variant="outline"
               className="border-brand text-brand hover:bg-brand/5 h-11 w-full rounded-full bg-white px-6 font-semibold md:w-auto"
@@ -350,7 +354,7 @@ function StepDetailContent({ number }: { number: number }) {
               aria-busy={isPending}
               onClick={() => markNotDone('bottom')}
             >
-              {isPending ? 'Saving…' : 'Mark as not done'}
+              {isPending ? s.saving : s.markNotDone}
             </Button>
             {saveError && savedFrom === 'bottom' && saveErrorAlert}
           </section>
@@ -358,12 +362,12 @@ function StepDetailContent({ number }: { number: number }) {
           <section className="border-border rounded-2xl border bg-white p-4 shadow-sm md:p-6">
             <h2 className="text-navy mb-2 flex items-center gap-2.5 text-lg font-bold">
               <CircleCheck className="text-brand size-5" />
-              Done with this step?
+              {s.doneWithStep}
             </h2>
             <p className="text-navy mb-3 leading-relaxed">
               {isOnlineOnly(step.offices)
-                ? 'Mark it as done when you have your certificate or confirmation.'
-                : 'Mark it as done after you finish at the office.'}
+                ? s.markDoneOnline
+                : s.markDoneOffice}
             </p>
             <Button
               className="bg-brand hover:bg-brand-dark h-11 w-full rounded-full px-6 font-semibold text-white md:w-auto"
@@ -385,7 +389,7 @@ function StepDetailContent({ number }: { number: number }) {
               }
             >
               <StatusIcon ref={doneRef} kind="done" className="size-4 shrink-0" />
-              {isPending ? 'Saving…' : 'Mark this step as done'}
+              {isPending ? s.saving : s.markThisDone}
             </Button>
             {saveError && saveErrorAlert}
           </section>
@@ -393,7 +397,7 @@ function StepDetailContent({ number }: { number: number }) {
 
         <nav
           className="mt-2 flex flex-col gap-3 md:flex-row-reverse md:justify-between"
-          aria-label="Steps"
+          aria-label={s.stepsNav}
         >
           {step.nextNumber ? (
             <Button
@@ -405,7 +409,7 @@ function StepDetailContent({ number }: { number: number }) {
               variant={done ? 'default' : 'outline'}
             >
               <Link to={`/roadmap/steps/${step.nextNumber}`}>
-                See step {step.nextNumber}
+                {s.seeStep(step.nextNumber)}
                 <ArrowRight className="ml-1 size-4" />
               </Link>
             </Button>
@@ -418,7 +422,7 @@ function StepDetailContent({ number }: { number: number }) {
               }
               variant={done ? 'default' : 'outline'}
             >
-              <Link to="/roadmap">Back to my roadmap</Link>
+              <Link to="/roadmap">{s.backToRoadmap}</Link>
             </Button>
           )}
 
@@ -430,7 +434,7 @@ function StepDetailContent({ number }: { number: number }) {
             >
               <Link to={`/roadmap/steps/${step.previousNumber}`}>
                 <ArrowLeft className="mr-1 size-4" />
-                Back to step {step.previousNumber}
+                {s.backToStep(step.previousNumber)}
               </Link>
             </Button>
           )}
