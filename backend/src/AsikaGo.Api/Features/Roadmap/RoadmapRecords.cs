@@ -62,6 +62,10 @@ public sealed record RequirementResponse(
 {
     public IReadOnlyList<PhotoResponse> Photos { get; init; } = [];
 
+    // Release 1 (D49): the same physical document can be listed in several steps.
+    public string? SharedDocumentKey { get; init; }
+    public IReadOnlyList<int> AlsoNeededInSteps { get; init; } = [];
+
     // Several supporting documents cite the same PDF. Only the form itself is downloadable.
     public string? FormUrl => Id.ToString() switch
     {

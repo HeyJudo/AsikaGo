@@ -174,7 +174,14 @@ public static class RoadmapEndpoints
         if (!exists)
             return TypedResults.Problem(statusCode: StatusCodes.Status404NotFound, detail: $"Requirement {requirementId} is not in your roadmap.");
 
-        await SaveRequirementProgress(db, roadmap.Id, requirementId,
+        // Release 1 (D49): a shared document is one physical paper, so every requirement with its key changes together.
+        var key = SharedDocuments.KeyOf(requirementId);
+        HashSet<Guid> ids = key is null
+            ? [requirementId]
+            : roadmap.Steps.SelectMany(s => s.Requirements).Select(r => r.Requirement.Id)
+                .Where(id => SharedDocuments.KeyOf(id) == key).ToHashSet();
+
+        await SaveRequirementProgress(db, roadmap.Id, ids,
             rp => rp.SetPrepared(request.IsPrepared.Value, DateTimeOffset.UtcNow), ct);
         return TypedResults.NoContent();
     }
@@ -202,7 +209,7 @@ public static class RoadmapEndpoints
         if (!requirement.MayNotApply)
             return Invalid("requirementId", "This document always applies, so it can't be marked as not applying.");
 
-        await SaveRequirementProgress(db, roadmap.Id, requirementId,
+        await SaveRequirementProgress(db, roadmap.Id, new HashSet<Guid> { requirementId },
             rp => rp.SetNotApplicable(reason, DateTimeOffset.UtcNow), ct);
         return TypedResults.NoContent();
     }
@@ -211,34 +218,33 @@ public static class RoadmapEndpoints
         TypedResults.ValidationProblem(new Dictionary<string, string[]> { { field, [message] } });
 
     private static async Task SaveRequirementProgress(
-        AppDbContext db, Guid roadmapId, Guid requirementId, Action<RequirementProgress> apply, CancellationToken ct)
+        AppDbContext db, Guid roadmapId, IReadOnlySet<Guid> requirementIds, Action<RequirementProgress> apply, CancellationToken ct)
     {
-        var reqProgress = await db.RequirementProgress
-            .FirstOrDefaultAsync(rp => rp.RoadmapId == roadmapId && rp.RequirementId == requirementId, ct);
-
-        if (reqProgress is null)
+        for (var attempt = 0; ; attempt++)
         {
-            var created = new RequirementProgress(roadmapId, requirementId);
-            apply(created);
-            db.RequirementProgress.Add(created);
+            var existing = await db.RequirementProgress
+                .Where(rp => rp.RoadmapId == roadmapId && requirementIds.Contains(rp.RequirementId))
+                .ToListAsync(ct);
+
+            foreach (var rp in existing) apply(rp);
+            foreach (var id in requirementIds.Except(existing.Select(rp => rp.RequirementId)))
+            {
+                var created = new RequirementProgress(roadmapId, id);
+                apply(created);
+                db.RequirementProgress.Add(created);
+            }
 
             try
             {
                 await db.SaveChangesAsync(ct);
                 return;
             }
-            catch (DbUpdateException)
+            catch (DbUpdateException) when (attempt == 0)
             {
-                // A parallel first save for this document saved its row first (PK roadmap_id + requirement_id). Update that one.
+                // A parallel first save for one of these documents saved its row first (PK roadmap_id + requirement_id). Reload and update those.
                 db.ChangeTracker.Clear();
-                reqProgress = await db.RequirementProgress
-                    .FirstOrDefaultAsync(rp => rp.RoadmapId == roadmapId && rp.RequirementId == requirementId, ct);
-                if (reqProgress is null) throw;
             }
         }
-
-        apply(reqProgress);
-        await db.SaveChangesAsync(ct);
     }
 
     private static async Task<Results<Ok<DocumentsResponse>, UnauthorizedHttpResult, ProblemHttpResult>> GetDocuments(
@@ -254,10 +260,11 @@ public static class RoadmapEndpoints
         var preparedReqIds = GetPreparedRequirementIds(roadmap);
         var notApplicableReasons = GetNotApplicableReasons(roadmap);
 
+        var stepsByKey = StepsBySharedKey(roadmap);
         var stepResponses = roadmap.Steps.Select((s, i) =>
         {
             var reqs = s.Requirements
-                .Select(r => ToRequirementResponse(r, categoryName, preparedReqIds, notApplicableReasons)).ToList();
+                .Select(r => ToRequirementResponse(r, categoryName, preparedReqIds, notApplicableReasons, i + 1, stepsByKey)).ToList();
 
             return new DocumentStepResponse(
                 i + 1,
