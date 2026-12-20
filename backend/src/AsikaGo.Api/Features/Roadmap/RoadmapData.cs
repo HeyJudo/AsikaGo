@@ -139,7 +139,8 @@ internal static class RoadmapData
 
     internal static RequirementResponse ToRequirementResponse(
         EngineRequirementResult r, string categoryName,
-        IReadOnlySet<Guid> preparedRequirementIds, IReadOnlyDictionary<Guid, string> notApplicableReasons) =>
+        IReadOnlySet<Guid> preparedRequirementIds, IReadOnlyDictionary<Guid, string> notApplicableReasons,
+        int stepNumber = 0, ILookup<string, int>? stepsByKey = null) =>
         new(
             r.Requirement.Id,
             r.Requirement.Name,
@@ -151,7 +152,24 @@ internal static class RoadmapData
         {
             MayNotApply = r.Requirement.MayNotApply,
             NotApplicableReason = r.Requirement.MayNotApply ? notApplicableReasons.GetValueOrDefault(r.Requirement.Id) : null,
+            SharedDocumentKey = SharedDocuments.KeyOf(r.Requirement.Id),
+            AlsoNeededInSteps = AlsoNeededIn(r.Requirement.Id, stepNumber, stepsByKey),
         };
+
+    // Step numbers in this roadmap by shared document key.
+    internal static ILookup<string, int> StepsBySharedKey(LoadedRoadmap roadmap) =>
+        roadmap.Steps
+            .SelectMany((s, i) => s.Requirements
+                .Select(r => SharedDocuments.KeyOf(r.Requirement.Id))
+                .OfType<string>()
+                .Distinct()
+                .Select(key => (key, step: i + 1)))
+            .ToLookup(x => x.key, x => x.step);
+
+    private static IReadOnlyList<int> AlsoNeededIn(Guid requirementId, int stepNumber, ILookup<string, int>? stepsByKey) =>
+        SharedDocuments.KeyOf(requirementId) is { } key && stepsByKey is not null
+            ? stepsByKey[key].Where(n => n != stepNumber).Order().ToList()
+            : [];
 
     internal static (int Ready, int Total) CountDocuments(IEnumerable<RequirementResponse> requirements) =>
         CountDocuments(requirements.Select(r => (r.Name, r.IsPrepared, r.NotApplicableReason != null)));
@@ -164,8 +182,9 @@ internal static class RoadmapData
         var total = roadmap.Steps.Count;
         var categoryName = roadmap.Profile.Category!.Name;
         var notApplicableReasons = GetNotApplicableReasons(roadmap);
+        var stepsByKey = StepsBySharedKey(roadmap);
         var requirementResponses = requirements
-            .Select(r => ToRequirementResponse(r, categoryName, preparedRequirementIds, notApplicableReasons)).ToList();
+            .Select(r => ToRequirementResponse(r, categoryName, preparedRequirementIds, notApplicableReasons, number, stepsByKey)).ToList();
 
         return new StepDetailResponse(
             number,
